@@ -569,8 +569,23 @@ function buildScoresPayload() {
   return JSON.stringify(out);
 }
 
-const ABBR_REMAP = { 'IMCO': 'IMK' };
+const ABBR_REMAP = { 'IMCO': 'IMK', 'NOT': 'NOA' };
 function remapAbbr(t) { if (t && t.abbr && ABBR_REMAP[t.abbr]) t.abbr = ABBR_REMAP[t.abbr]; }
+
+/* 로고 경로가 변경/삭제된 팀 강제 보정 */
+function fixBrokenLogos() {
+  const LP = '../assets/teams/VCT 2027/VCT Pacific/Pacific_OQ/Korea/';
+  const fix = { 'NOA': LP+'NOA.png', '서른어택': LP+'30A.webp' };
+  ['A','B'].forEach(g => {
+    ALL_RNDS.forEach(rnd => {
+      MATCHES[g][rnd].forEach(m => {
+        if (m.t1 && fix[m.t1.abbr]) m.t1.logo = fix[m.t1.abbr];
+        if (m.t2 && fix[m.t2.abbr]) m.t2.logo = fix[m.t2.abbr];
+      });
+    });
+    if (MATCHES[g].winner && fix[MATCHES[g].winner.abbr]) MATCHES[g].winner.logo = fix[MATCHES[g].winner.abbr];
+  });
+}
 
 function applyScoresData(raw) {
   if (!raw) return;
@@ -609,7 +624,7 @@ function saveScores() {
 function loadScores() {
   fetch('/api/data/' + encodeURIComponent(DB_KEY))
     .then(r=>r.json())
-    .then(raw=>{ applyScoresData(raw); renderContent(); })
+    .then(raw=>{ applyScoresData(raw); fixBrokenLogos(); renderContent(); })
     .catch(()=>{});
 }
 
