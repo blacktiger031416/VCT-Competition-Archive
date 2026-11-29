@@ -112,6 +112,11 @@ body::after{content:'';position:fixed;inset:0;
   display:flex;align-items:center;justify-content:space-between}
 .bcard-edit-hint{font-size:7px;letter-spacing:.08em;color:rgba(0,210,190,.4)}
 .bcard.has-result .bcard-edit-hint{color:rgba(0,210,190,.55)}
+.bcard-detail-link{font-family:'Barlow Condensed',sans-serif;font-size:7px;font-weight:700;
+  letter-spacing:.06em;color:rgba(0,210,190,.45);text-decoration:none;
+  border:1px solid rgba(0,210,190,.2);border-radius:2px;padding:1px 4px;margin-left:4px;
+  display:inline-block;vertical-align:middle;line-height:1.4}
+.bcard-detail-link:hover{color:var(--g);border-color:rgba(0,210,190,.5);background:rgba(0,210,190,.06)}
 
 /* bracket layout */
 .bracket-outer{overflow-x:auto;overflow-y:visible;padding:1rem 1.2rem 1.4rem}
@@ -358,9 +363,7 @@ function triggerCrtOff(e) {
 }
 
 /* Auth */
-let IS_ADMIN = false;
-function checkAdmin() { try { IS_ADMIN = !!localStorage.getItem('vct_admin_ok'); } catch(e) {} }
-checkAdmin();
+function isAdmin() { return !!(window.vctIsAdmin && window.vctIsAdmin()); }
 
 /* Teams */
 const _KLP = '../assets/teams/VCT 2027/VCT Pacific/Pacific_OQ/Korea/';
@@ -434,11 +437,15 @@ function cardRow(tm, side, m) {
 
 function mkCard(m, key, label) {
   const hasRes = m.w !== null;
-  const click = IS_ADMIN ? `onclick="openModal('${key}')"` : '';
-  const noCursor = IS_ADMIN ? '' : 'style="cursor:default"';
-  const hint = IS_ADMIN ? (hasRes?'클릭하여 수정':'클릭하여 입력') : '';
-  return `<div class="bcard${hasRes?' has-result':''}" ${click} ${noCursor}>
-    <div class="bcard-num">${label}<span class="bcard-edit-hint">${hint}</span></div>
+  const admin = isAdmin();
+  const tA = encodeURIComponent(m.t1?.name || m.t1?.abbr || 'TBD');
+  const tB = encodeURIComponent(m.t2?.name || m.t2?.abbr || 'TBD');
+  const detailUrl = `kr-oq-playoff-match.html?teamA=${tA}&teamB=${tB}&from=kr_oq_playoff&date=${key}`;
+  const clickAttr = admin ? `onclick="openModal('${key}')"` : `onclick="location.href='${detailUrl}'"`;
+  const hint = admin ? (hasRes?'클릭하여 수정':'클릭하여 입력') : '';
+  const detailBtn = admin ? `<a class="bcard-detail-link" href="${detailUrl}" onclick="event.stopPropagation()">상세 ↗</a>` : '';
+  return `<div class="bcard${hasRes?' has-result':''}" ${clickAttr} style="cursor:pointer">
+    <div class="bcard-num">${label}<span class="bcard-edit-hint">${hint}</span>${detailBtn}</div>
     ${cardRow(m.t1,1,m)}<div class="bcard-sep"></div>${cardRow(m.t2,2,m)}
   </div>`;
 }
@@ -589,7 +596,7 @@ function getMatch(key) {
 /* Score Modal */
 let _curKey=null;
 function openModal(key) {
-  if (!IS_ADMIN) return;
+  if (!isAdmin()) return;
   _curKey = key;
   const m = getMatch(key);
   if (!m) return;
