@@ -1577,7 +1577,7 @@ const OQ_STAGE_DATA = (function(){
         bracketUrl:'kr-oq1-qualifier.html', bracketUrlLabel:'QUALIFIER 1',
         bracketUrl2:'kr-oq2-qualifier.html', bracketUrl2Label:'QUALIFIER 2',
         hideTeams:true},
-      {key:'playoff',name:'OQ<br>PLAYOFF',     meta:'초청 4팀 + OQ 통과팀',       invites:4,desc:'초청팀 4팀 + OQ 통과팀<br>1위 팀 → KickOff 진출',
+      {key:'playoff',name:'OQ<br>PLAYOFF',     meta:'초청 4팀 + OQ 통과팀',       invites:4,desc:'초청팀 4팀 + OQ 통과팀<br>1위 팀 → KickOff 진출', bracketUrl:'kr-oq-playoff.html',bracketUrlLabel:'OQ PLAYOFF',
         invitedTeams:[
           {abbr:'NS',  name:'Nongshim RedForce', logo:'../assets/teams/VCT 2027/VCT Pacific/Pacific_OQ/Korea/NS.png'},
           {abbr:'2B',  name:'ToBe Gaming',       logo:'../assets/teams/VCT 2027/VCT Pacific/Pacific_OQ/Korea/2B.webp'},
@@ -1990,6 +1990,10 @@ function buildOQPanelHTML(data, color, activeIdx) {
     ${bracketUrl4     ? mkBracketBtn(bracketUrl4, s0.bracketUrl4Label || 'QUALIFIER 4') : ''}
     ${bracketUrl4Soon ? mkBracketBtnSoon(s0.bracketUrl4Label || 'QUALIFIER 4') : ''}
   </div>` : '';
+  const s1 = data.stages[1] || {};
+  const playoffBracketHTML = s1.bracketUrl ? `<div id="playoffBracketWrap" style="${activeIdx===1?'':'display:none'}">
+    ${mkBracketBtn(s1.bracketUrl, s1.bracketUrlLabel || 'OQ PLAYOFF')}
+  </div>` : '';
   return `<div class="oq-panel">
     <div class="oq-stage-header">
       <div class="oq-structure-label">TOURNAMENT STRUCTURE</div>
@@ -1997,6 +2001,7 @@ function buildOQPanelHTML(data, color, activeIdx) {
     </div>
     <div class="oq-content" id="oqContent" style="--mc:${color}">${buildOQStageContentHTML(data.stages[activeIdx], color)}</div>
     ${bracketBtnHTML}
+    ${playoffBracketHTML}
   </div>`;
 }
 
@@ -2035,6 +2040,8 @@ function bindOQStageEvents(data, color) {
       /* bracket button visibility */
       const bracketWrap = document.getElementById('euBracketWrap');
       if (bracketWrap) bracketWrap.style.display = idx === 0 ? '' : 'none';
+      const playoffWrap = document.getElementById('playoffBracketWrap');
+      if (playoffWrap) playoffWrap.style.display = idx === 1 ? '' : 'none';
     });
   });
 }

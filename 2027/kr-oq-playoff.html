@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Korea OQ Playoff — VCT 2027 Pacific</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g:#00D2BE;--bg:#030c0e;--s1:#0a1418;
+  --bdr:rgba(0,210,190,.1);--bdr2:rgba(0,210,190,.22);
+  --txt:#d8eeea;--muted:rgba(160,220,210,.42);--muted2:rgba(160,220,210,.14);
+  color-scheme:dark;
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--txt);font-family:'Barlow',sans-serif}
+
+body::before{content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 70% 55% at 15% 30%,rgba(0,180,165,.12) 0%,transparent 65%),
+    radial-gradient(ellipse 50% 50% at 88% 72%,rgba(55,8,110,.16) 0%,transparent 62%),
+    radial-gradient(ellipse 40% 30% at 55% 100%,rgba(0,130,118,.06) 0%,transparent 55%);
+  pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;inset:0;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.04) 0,rgba(0,0,0,.04) 1px,transparent 1px,transparent 3px);
+  pointer-events:none;z-index:1;opacity:.5}
+
+#screen{position:relative;z-index:10;height:100vh;display:flex;flex-direction:column;
+  transform:scaleY(.02);opacity:0;transform-origin:center;
+  animation:crtOn .55s cubic-bezier(.16,1,.3,1) .08s forwards}
+#screen::after{content:'';position:absolute;left:0;right:0;top:0;height:4px;
+  background:linear-gradient(to bottom,transparent,rgba(0,210,190,.6),transparent);
+  animation:scanSweep .7s .35s linear forwards;z-index:100;opacity:0}
+
+@keyframes crtOn{
+  0%  {transform:scaleY(.02);filter:brightness(8);opacity:.9}
+  18% {transform:scaleY(.02);filter:brightness(10)}
+  34% {transform:scaleY(1);filter:brightness(2.5)}
+  70% {filter:brightness(1.1)}
+  100%{transform:scaleY(1);filter:brightness(1);opacity:1}}
+@keyframes crtOff{
+  0%  {transform:scaleY(1);filter:brightness(1);opacity:1}
+  35% {transform:scaleY(1);filter:brightness(4) saturate(2)}
+  55% {transform:scaleY(.04);filter:brightness(9) saturate(0)}
+  80% {transform:scaleY(.02);filter:brightness(.4)}
+  100%{transform:scaleY(0);filter:brightness(0);opacity:0}}
+@keyframes scanSweep{0%{top:-4px;opacity:1}100%{top:100%;opacity:.3}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes glowPulse{
+  0%,100%{box-shadow:0 0 8px rgba(0,210,190,.2),0 0 20px rgba(0,210,190,.07)}
+  50%    {box-shadow:0 0 16px rgba(0,210,190,.38),0 0 40px rgba(0,210,190,.13)}}
+@keyframes matchIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* ── top bar ── */
+#topbar{
+  display:flex;align-items:center;gap:1rem;
+  padding:.65rem 1.5rem;border-bottom:1px solid var(--bdr);
+  background:rgba(3,12,14,.92);backdrop-filter:blur(8px);flex-shrink:0;
+  position:relative;overflow:hidden}
+#topbar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--g),transparent);opacity:.4}
+.tb-back{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+  text-decoration:none;border:1px solid rgba(0,210,190,.15);
+  padding:4px 12px;border-radius:2px;transition:all .15s;flex-shrink:0}
+.tb-back:hover{color:var(--g);border-color:rgba(0,210,190,.4)}
+.tb-sep{width:1px;height:20px;background:var(--bdr);flex-shrink:0}
+.tb-logo{height:32px;width:auto;opacity:.9;
+  filter:drop-shadow(0 0 10px rgba(0,210,190,.4));flex-shrink:0}
+.tb-eyebrow{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--g);opacity:.65}
+.tb-title{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:900;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--txt)}
+.tb-right{margin-left:auto;font-family:'Barlow Condensed',sans-serif;font-size:10px;
+  letter-spacing:.08em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+
+/* ── layout ── */
+#body{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* ── main scroll area ── */
+#main{flex:1;overflow:hidden;display:flex;flex-direction:column}
+
+/* ── region banner ── */
+#region-banner{
+  position:relative;overflow:hidden;flex-shrink:0;
+  height:88px;display:flex;align-items:center;gap:1.2rem;
+  padding:0 1.5rem;border-bottom:1px solid var(--bdr);
+  background:linear-gradient(135deg,rgba(0,30,28,.9) 0%,rgba(10,8,22,.9) 100%)}
+.rb-bg-text{position:absolute;right:-0.5rem;top:50%;transform:translateY(-50%);
+  font-family:'Barlow Condensed',sans-serif;font-size:88px;font-weight:900;
+  letter-spacing:-.02em;text-transform:uppercase;
+  color:transparent;-webkit-text-stroke:1px rgba(0,210,190,.06);
+  user-select:none;pointer-events:none;white-space:nowrap}
+.rb-wave-svg{position:absolute;bottom:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
+#rw1{animation:waveBob1 10s ease-in-out infinite;transform-origin:center}
+#rw2{animation:waveBob2 14s ease-in-out infinite .6s;transform-origin:center}
+.rb-diamond{animation:diamondPulse 4s ease-in-out infinite}
+@keyframes waveBob1{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes waveBob2{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+@keyframes diamondPulse{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:.2;transform:scale(.82)}}
+.rb-logo{height:52px;width:auto;position:relative;z-index:2;
+  filter:drop-shadow(0 0 12px rgba(0,210,190,.35));flex-shrink:0}
+.rb-divider{width:1px;height:40px;background:linear-gradient(to bottom,transparent,rgba(0,210,190,.3),transparent);
+  flex-shrink:0;position:relative;z-index:2}
+.rb-info{position:relative;z-index:2;display:flex;flex-direction:column;gap:2px}
+.rb-label{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--g);opacity:.7}
+.rb-name{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--txt);line-height:1}
+.rb-sub{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rb-map{position:absolute;right:160px;top:0;bottom:0;width:220px;
+  display:flex;align-items:center;justify-content:flex-end;
+  pointer-events:none;z-index:1;overflow:hidden}
+.rb-kr-map{height:100%;width:auto;display:block;pointer-events:none;user-select:none;opacity:.95}
+.rb-stats{position:absolute;right:1.5rem;top:50%;transform:translateY(-50%);
+  display:flex;gap:1.2rem;z-index:2}
+.rb-stat{display:flex;flex-direction:column;align-items:center;gap:1px}
+.rb-stat-num{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;
+  color:var(--g);line-height:1}
+.rb-stat-lbl{font-family:'Barlow Condensed',sans-serif;font-size:8px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* ── bracket scroll ── */
+#bracket-scroll{flex:1;overflow:auto;padding:0}
+#bracket-scroll::-webkit-scrollbar{width:3px;height:3px}
+#bracket-scroll::-webkit-scrollbar-thumb{background:rgba(0,210,190,.2);border-radius:2px}
+
+/* ── bracket layout ── */
+.bracket-wrap{display:flex;flex-direction:column;gap:0;min-width:max-content;padding:1rem 1.4rem 1.4rem}
+
+/* Section labels */
+.bracket-section-label{
+  font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;
+  letter-spacing:.18em;text-transform:uppercase;padding:6px 0 4px;
+  border-bottom:1px solid var(--bdr);margin-bottom:8px}
+.bracket-section-label.wb{color:var(--g)}
+.bracket-section-label.lb{color:rgba(255,160,60,.7)}
+.bracket-section-label.gf{color:rgba(220,180,255,.8)}
+
+/* Round columns */
+.bracket-row{display:flex;align-items:flex-start;gap:0}
+.b-round{display:flex;flex-direction:column;gap:0;min-width:200px}
+.b-round-label{
+  font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);
+  text-align:center;padding:4px 0 8px;width:200px}
+.b-round-matches{display:flex;flex-direction:column}
+
+/* Connector columns */
+.b-connector{width:28px;flex-shrink:0;position:relative}
+
+/* Match card */
+.bcard{width:174px;border:1px solid var(--bdr);border-radius:3px;overflow:hidden;
+  background:var(--s1);cursor:pointer;transition:border-color .15s;
+  animation:matchIn .25s ease both}
+.bcard:hover{border-color:rgba(0,210,190,.3)}
+.bcard.has-result{border-color:rgba(0,210,190,.18)}
+.bcard.admin-hidden{cursor:default;pointer-events:none}
+.bcard-row{display:flex;align-items:center;gap:.4rem;padding:.25rem .5rem .1rem;min-height:30px}
+.bcard-row.win{background:rgba(0,210,190,.07)}
+.bcard.has-result .bcard-row:not(.win) .bcard-logo{opacity:.35}
+.bcard.has-result .bcard-row:not(.win) .bcard-abbr{color:var(--muted2)}
+.bcard.has-result .bcard-row:not(.win) .bcard-score{color:var(--muted2)}
+.bcard-logo{width:18px;height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.bcard-logo img{width:100%;height:100%;object-fit:contain}
+.bcard-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.bcard-abbr{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:800;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--txt);line-height:1.1}
+.bcard-fullname{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:500;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted2);line-height:1.1}
+.bcard-row.win .bcard-abbr{color:var(--g)}
+.bcard-row.win .bcard-fullname{color:rgba(0,210,190,.6)}
+.bcard-score{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:900;
+  color:var(--txt);flex-shrink:0;min-width:16px;text-align:right;line-height:1}
+.bcard-row.win .bcard-score{color:var(--g)}
+.bcard-sep{height:1px;background:var(--bdr)}
+
+/* Match wrapper with margin */
+.bm{padding:4px 12px 4px 0;position:relative}
+.bm-lb{padding:4px 12px 4px 0;position:relative}
+
+/* GF section */
+.gf-section{display:flex;flex-direction:column;align-items:center;
+  padding:12px 0 4px;gap:4px}
+.gf-label{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:900;
+  letter-spacing:.18em;text-transform:uppercase;color:rgba(220,180,255,.85);
+  text-align:center;padding:4px 32px;border:1px solid rgba(220,180,255,.18);
+  border-radius:2px;background:rgba(220,180,255,.04);margin-bottom:4px}
+
+/* Champion display */
+.champion-wrap{display:flex;align-items:center;gap:.7rem;
+  padding:.4rem .8rem;border:1px solid rgba(255,215,0,.25);border-radius:3px;
+  background:rgba(255,215,0,.04);margin-top:6px}
+.champion-logo{width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+.champion-logo img{width:100%;height:100%;object-fit:contain}
+.champion-info{display:flex;flex-direction:column;gap:1px}
+.champion-label{font-family:'Barlow Condensed',sans-serif;font-size:7px;font-weight:700;
+  letter-spacing:.18em;text-transform:uppercase;color:rgba(255,215,0,.6)}
+.champion-name{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:900;
+  color:rgba(255,215,0,.95)}
+
+/* SVG connectors */
+.conn-svg{position:absolute;top:0;left:0;overflow:visible;pointer-events:none}
+
+/* Score modal */
+#scoreOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);
+  z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+#scoreOverlay.open{display:flex}
+#scoreBox{background:#0d1e22;border:1px solid var(--bdr2);border-radius:4px;
+  width:320px;animation:matchIn .2s ease}
+.sb-header{display:flex;align-items:center;justify-content:space-between;
+  padding:.7rem 1rem;border-bottom:1px solid var(--bdr)}
+.sb-title{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:900;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--txt)}
+.sb-close{background:none;border:none;color:var(--muted);cursor:pointer;
+  font-size:14px;padding:2px 6px;border-radius:2px;transition:color .15s}
+.sb-close:hover{color:var(--txt)}
+.sb-body{padding:1rem}
+.sb-label{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem}
+.sb-teams{display:flex;align-items:center;gap:.5rem;margin-bottom:.8rem}
+.sb-team{flex:1;display:flex;flex-direction:column;align-items:center;gap:.3rem}
+.sb-team-logo{width:36px;height:36px}
+.sb-team-logo img{width:100%;height:100%;object-fit:contain}
+.sb-team-name{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:800;
+  text-transform:uppercase;color:var(--txt);text-align:center;line-height:1.1}
+.sb-vs{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:900;
+  color:var(--muted2)}
+.sb-scores{display:flex;align-items:center;gap:.5rem;margin-bottom:.8rem}
+.sb-score-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:.3rem}
+.sb-score-input{width:60px;text-align:center;background:rgba(0,210,190,.05);
+  border:1px solid var(--bdr2);border-radius:3px;color:var(--txt);
+  font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;
+  padding:.3rem .5rem;outline:none}
+.sb-score-input:focus{border-color:var(--g)}
+.sb-sep-v{font-family:'Barlow Condensed',sans-serif;font-size:14px;color:var(--muted2)}
+.sb-actions{display:flex;gap:.5rem}
+.sb-btn{flex:1;padding:.45rem 0;border-radius:3px;border:none;cursor:pointer;
+  font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:800;
+  letter-spacing:.1em;text-transform:uppercase;transition:all .15s}
+.sb-btn-confirm{background:rgba(0,210,190,.15);color:var(--g);border:1px solid rgba(0,210,190,.3)}
+.sb-btn-confirm:hover{background:rgba(0,210,190,.25)}
+.sb-btn-cancel{background:rgba(255,255,255,.04);color:var(--muted);border:1px solid var(--bdr)}
+.sb-btn-cancel:hover{color:var(--txt)}
+.sb-btn-reset{background:rgba(255,80,80,.07);color:rgba(255,120,120,.7);border:1px solid rgba(255,80,80,.2)}
+.sb-btn-reset:hover{background:rgba(255,80,80,.14)}
+</style>
+</head>
+<body>
+<div id="screen">
+
+  <div id="topbar">
+    <a class="tb-back" href="index.html" onclick="triggerCrtOff(event)">← BACK</a>
+    <div class="tb-sep"></div>
+    <img class="tb-logo" src="../assets/vct-pacific.webp" alt="VCT Pacific">
+    <div>
+      <div class="tb-eyebrow">VCT 2027 · PACIFIC KICKOFF OQ · KOREA</div>
+      <div class="tb-title">KR OQ PLAYOFF — DOUBLE ELIMINATION</div>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-right">8팀 · 더블 엘리미네이션 · 1위 → KickOff 2027</div>
+  </div>
+
+  <div id="body">
+    <div id="main">
+      <div id="region-banner">
+        <div class="rb-bg-text">PLAYOFF</div>
+        <svg class="rb-wave-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 130" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="rwg" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#00D2BE" stop-opacity="0"/>
+              <stop offset="22%" stop-color="#00D2BE" stop-opacity="0.75"/>
+              <stop offset="65%" stop-color="#6218CC" stop-opacity="0.52"/>
+              <stop offset="100%" stop-color="#A020F0" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="rwg2" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#00D2BE" stop-opacity="0"/>
+              <stop offset="30%" stop-color="#00C4B0" stop-opacity="0.32"/>
+              <stop offset="68%" stop-color="#7828D8" stop-opacity="0.26"/>
+              <stop offset="100%" stop-color="#A020F0" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="wglow" x="-10%" y="-100%" width="120%" height="300%">
+              <feGaussianBlur stdDeviation="3.5" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <path id="rw1" d="M-50,96 C220,46 480,148 760,80 S1060,118 1260,72"
+            fill="none" stroke="url(#rwg)" stroke-width="2" filter="url(#wglow)"/>
+          <path id="rw2" d="M-50,114 C220,62 480,164 760,98 S1060,136 1260,90"
+            fill="none" stroke="url(#rwg2)" stroke-width="1.2"/>
+          <polygon class="rb-diamond" points="92,30 106,44 92,58 78,44"
+            fill="none" stroke="rgba(0,210,190,0.45)" stroke-width="1"/>
+          <polygon class="rb-diamond" points="720,22 736,38 720,54 704,38"
+            fill="none" stroke="rgba(130,30,210,0.38)" stroke-width="1" style="animation-delay:1.8s"/>
+        </svg>
+        <img class="rb-logo" src="../assets/vct-pacific.webp" alt="VCT Pacific">
+        <div class="rb-divider"></div>
+        <div class="rb-info">
+          <span class="rb-label">VCT 2027 · South Korea</span>
+          <span class="rb-name">OQ PLAYOFF</span>
+          <span class="rb-sub">Double Elimination · 1위 → Pacific KickOff</span>
+        </div>
+        <div class="rb-map">
+          <img class="rb-kr-map" src="../assets/pacific-korea.svg" alt="VCT Pacific Korea Network Map">
+        </div>
+        <div class="rb-stats">
+          <div class="rb-stat"><span class="rb-stat-num">8</span><span class="rb-stat-lbl">Teams</span></div>
+          <div class="rb-stat"><span class="rb-stat-num">DE</span><span class="rb-stat-lbl">Format</span></div>
+          <div class="rb-stat"><span class="rb-stat-num">1</span><span class="rb-stat-lbl">Advance</span></div>
+        </div>
+      </div>
+      <div id="bracket-scroll">
+        <div id="bracket-content"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Score Modal -->
+<div id="scoreOverlay">
+  <div id="scoreBox">
+    <div class="sb-header">
+      <div class="sb-title" id="sbTitle">결과 입력</div>
+      <button class="sb-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="sb-body">
+      <div class="sb-label">팀 스코어</div>
+      <div class="sb-teams">
+        <div class="sb-team">
+          <div class="sb-team-logo"><img id="sbLogo1" src="" alt=""></div>
+          <div class="sb-team-name" id="sbName1">-</div>
+        </div>
+        <div class="sb-vs">VS</div>
+        <div class="sb-team">
+          <div class="sb-team-logo"><img id="sbLogo2" src="" alt=""></div>
+          <div class="sb-team-name" id="sbName2">-</div>
+        </div>
+      </div>
+      <div class="sb-scores">
+        <div class="sb-score-col">
+          <input type="number" class="sb-score-input" id="sbS1" min="0" max="99" placeholder="0">
+        </div>
+        <div class="sb-sep-v">—</div>
+        <div class="sb-score-col">
+          <input type="number" class="sb-score-input" id="sbS2" min="0" max="99" placeholder="0">
+        </div>
+      </div>
+      <div class="sb-actions">
+        <button class="sb-btn sb-btn-confirm" onclick="confirmResult()">확인</button>
+        <button class="sb-btn sb-btn-reset" onclick="resetMatch()">초기화</button>
+        <button class="sb-btn sb-btn-cancel" onclick="closeModal()">취소</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── CRT off ── */
+function triggerCrtOff(e) {
+  e.preventDefault();
+  const href = e.currentTarget.href;
+  document.getElementById('screen').style.animation = 'crtOff .45s ease forwards';
+  setTimeout(() => { window.location.href = href; }, 400);
+}
+
+/* ── Auth ── */
+let IS_ADMIN = false;
+function checkAdmin() {
+  try { IS_ADMIN = !!localStorage.getItem('vct_admin_ok'); } catch(e) {}
+}
+checkAdmin();
+
+/* ── Team data ── */
+const _KLP = '../assets/teams/VCT 2027/VCT Pacific/Pacific_OQ/Korea/';
+const baseLogo = '../assets/teams/default.png';
+const t = (abbr, name, logo) => ({abbr, name, logo: logo ? _KLP + logo : null});
+
+/* ── Match state ── */
+const MATCHES = {
+  wb: {
+    r1: [
+      {t1:t('NS','Nongshim RedForce','NS.png'),   t2:t('NOT','NOT','NOT.png'),              s1:null,s2:null,w:null},
+      {t1:t('VL','VARREL','VL.png'),              t2:t('DK','Dplus Esports','DK.png'),      s1:null,s2:null,w:null},
+      {t1:t('2B','ToBe Gaming','2B.webp'),        t2:t('FY','For You','FY.webp'),           s1:null,s2:null,w:null},
+      {t1:t('KRX','Kiwoom DRX','KRX.png'),        t2:t('서른어택','서른어택','30A.webp'),   s1:null,s2:null,w:null},
+    ],
+    r2: [
+      {t1:null,t2:null,s1:null,s2:null,w:null},
+      {t1:null,t2:null,s1:null,s2:null,w:null},
+    ],
+    final: [{t1:null,t2:null,s1:null,s2:null,w:null}]
+  },
+  lb: {
+    r1: [
+      {t1:null,t2:null,s1:null,s2:null,w:null},
+      {t1:null,t2:null,s1:null,s2:null,w:null},
+    ],
+    r2: [
+      {t1:null,t2:null,s1:null,s2:null,w:null},
+      {t1:null,t2:null,s1:null,s2:null,w:null},
+    ],
+    sf: [{t1:null,t2:null,s1:null,s2:null,w:null}],
+    final: [{t1:null,t2:null,s1:null,s2:null,w:null}]
+  },
+  gf: [{t1:null,t2:null,s1:null,s2:null,w:null}],
+  champion: null
+};
+
+/* ── Propagate results ── */
+function winner(m){ return m.w === 1 ? m.t1 : m.w === 2 ? m.t2 : null; }
+function loser(m){  return m.w === 1 ? m.t2 : m.w === 2 ? m.t1 : null; }
+function assign(m, slot, team){ if(team) m[slot] = {...team}; }
+
+function propagate() {
+  const wb = MATCHES.wb, lb = MATCHES.lb, gf = MATCHES.gf;
+
+  /* WBR1 → WBR2 */
+  assign(wb.r2[0],'t1', winner(wb.r1[0]));
+  assign(wb.r2[0],'t2', winner(wb.r1[1]));
+  assign(wb.r2[1],'t1', winner(wb.r1[2]));
+  assign(wb.r2[1],'t2', winner(wb.r1[3]));
+
+  /* WBR1 losers → LBR1 */
+  assign(lb.r1[0],'t1', loser(wb.r1[0]));
+  assign(lb.r1[0],'t2', loser(wb.r1[1]));
+  assign(lb.r1[1],'t1', loser(wb.r1[2]));
+  assign(lb.r1[1],'t2', loser(wb.r1[3]));
+
+  /* WBR2 → WB Final */
+  assign(wb.final[0],'t1', winner(wb.r2[0]));
+  assign(wb.final[0],'t2', winner(wb.r2[1]));
+
+  /* WBR2 losers → LBR2 */
+  assign(lb.r2[0],'t2', loser(wb.r2[0]));
+  assign(lb.r2[1],'t2', loser(wb.r2[1]));
+
+  /* LBR1 winners → LBR2 */
+  assign(lb.r2[0],'t1', winner(lb.r1[0]));
+  assign(lb.r2[1],'t1', winner(lb.r1[1]));
+
+  /* LBR2 → LB Semi */
+  assign(lb.sf[0],'t1', winner(lb.r2[0]));
+  assign(lb.sf[0],'t2', winner(lb.r2[1]));
+
+  /* WB Final loser → LB Final */
+  assign(lb.final[0],'t1', loser(wb.final[0]));
+
+  /* LB Semi winner → LB Final */
+  assign(lb.final[0],'t2', winner(lb.sf[0]));
+
+  /* GF */
+  assign(gf[0],'t1', winner(wb.final[0]));
+  assign(gf[0],'t2', winner(lb.final[0]));
+
+  /* Champion */
+  MATCHES.champion = winner(gf[0]) || null;
+}
+
+/* ── Render helpers ── */
+function teamHTML(team) {
+  if (!team) return `
+    <div class="bcard-logo"><div style="width:18px;height:18px;background:var(--bdr);border-radius:2px"></div></div>
+    <div class="bcard-info">
+      <div class="bcard-abbr" style="color:rgba(255,255,255,.18)">TBD</div>
+    </div>`;
+  const logoSrc = team.logo || baseLogo;
+  return `
+    <div class="bcard-logo"><img src="${logoSrc}" alt="" onerror="this.onerror=null;this.src='${baseLogo}'"></div>
+    <div class="bcard-info">
+      <div class="bcard-abbr">${team.abbr}</div>
+      <div class="bcard-fullname">${team.name}</div>
+    </div>`;
+}
+
+function matchCard(m, bracketKey, roundKey, idx) {
+  const hasResult = m.w != null;
+  const w1 = hasResult && m.w === 1, w2 = hasResult && m.w === 2;
+  const clickAttr = IS_ADMIN ? `onclick="openModal('${bracketKey}','${roundKey}',${idx})"` : '';
+  const adminClass = IS_ADMIN ? '' : 'admin-hidden';
+  return `<div class="bcard ${hasResult?'has-result':''} ${adminClass}" ${clickAttr}>
+    <div class="bcard-row ${w1?'win':''}">
+      ${teamHTML(m.t1)}
+      <div class="bcard-score">${m.s1 != null ? m.s1 : ''}</div>
+    </div>
+    <div class="bcard-sep"></div>
+    <div class="bcard-row ${w2?'win':''}">
+      ${teamHTML(m.t2)}
+      <div class="bcard-score">${m.s2 != null ? m.s2 : ''}</div>
+    </div>
+  </div>`;
+}
+
+/* ── Render bracket ── */
+function render() {
+  propagate();
+  const wb = MATCHES.wb, lb = MATCHES.lb, gf = MATCHES.gf;
+
+  const mcWrap = (m, bk, rk, i) => `<div class="bm">${matchCard(m, bk, rk, i)}</div>`;
+  const mcWrapLB = (m, bk, rk, i) => `<div class="bm-lb">${matchCard(m, bk, rk, i)}</div>`;
+
+  /* WB column heights for alignment */
+  const WBR1_H = 76; /* ~height of one match card with margin */
+
+  let html = `<div class="bracket-wrap">`;
+
+  /* ── WINNERS BRACKET ── */
+  html += `<div class="bracket-section-label wb">◆ WINNERS BRACKET</div>`;
+  html += `<div class="bracket-row">`;
+
+  /* WB R1 */
+  html += `<div class="b-round">
+    <div class="b-round-label">Round 1</div>
+    <div class="b-round-matches">
+      ${mcWrap(wb.r1[0],'wb','r1',0)}
+      ${mcWrap(wb.r1[1],'wb','r1',1)}
+      ${mcWrap(wb.r1[2],'wb','r1',2)}
+      ${mcWrap(wb.r1[3],'wb','r1',3)}
+    </div>
+  </div>`;
+
+  /* connector */
+  html += `<div class="b-connector" style="padding-top:38px">
+    <svg width="28" height="${WBR1_H*4}" viewBox="0 0 28 ${WBR1_H*4}" style="display:block">
+      <line x1="0" y1="${WBR1_H*0.5}" x2="14" y2="${WBR1_H*0.5}" stroke="rgba(0,210,190,.2)" stroke-width="1"/>
+      <line x1="0" y1="${WBR1_H*1.5}" x2="14" y2="${WBR1_H*1.5}" stroke="rgba(0,210,190,.2)" stroke-width="1"/>
+      <line x1="14" y1="${WBR1_H*0.5}" x2="14" y2="${WBR1_H*1.5}" stroke="rgba(0,210,190,.2)" stroke-width="1"/>
+      <line x1="14" y1="${WBR1_H}" x2="28" y2="${WBR1_H}" stroke="rgba(0,210,190,.2)" stroke-width="1"/>
+      <line x1="0" y1="${WBR1_H*2.5}" x2="14" y2="${WBR1_H*2.5}" stroke="rgba(0,210,190,.2)" stroke-width="1"/>
+      <line x1="0" y1="${WBR1_H*3.5}" x2="14" y2="${WBR1_H*3.5}" stroke="rgba(0,210,190,.2)" stroke-width="1"/>
+      <line x1="14" y1="${WBR1_H*2.5}" x2="14" y2="${WBR1_H*3.5}" stroke="rgba(0,210,190,.2)" stroke-width="1"/>
+      <line x1="14" y1="${WBR1_H*3}" x2="28" y2="${WBR1_H*3}" stroke="rgba(0,210,190,.2)" stroke-width="1"/>
+    </svg>
+  </div>`;
+
+  /* WB R2 */
+  const r2Top = WBR1_H + 4;
+  html += `<div class="b-round" style="padding-top:${r2Top}px">
+    <div class="b-round-label">Quarter Final</div>
+    <div class="b-round-matches">
+      ${mcWrap(wb.r2[0],'wb','r2',0)}
+      <div style="height:${WBR1_H*2}px"></div>
+      ${mcWrap(wb.r2[1],'wb','r2',1)}
+    </div>
+  </div>`;
+
+  /* connector */
+  const c2h = WBR1_H * 2 + 76;
+  html += `<div class="b-connector" style="padding-top:${r2Top + 38}px">
+    <svg width="28" height="${c2h}" viewBox="0 0 28 ${c2h}" style="display:block">
+      <line x1="0" y1="38" x2="14" y2="38" stroke="rgba(0,210,190,.2)" stroke-width="1"/>
+      <line x1="0" y1="${c2h-38}" x2="14" y2="${c2h-38}" stroke="rgba(0,210,190,.2)" stroke-width="1"/>
+      <line x1="14" y1="38" x2="14" y2="${c2h-38}" stroke="rgba(0,210,190,.2)" stroke-width="1"/>
+      <line x1="14" y1="${c2h/2}" x2="28" y2="${c2h/2}" stroke="rgba(0,210,190,.2)" stroke-width="1"/>
+    </svg>
+  </div>`;
+
+  /* WB Final */
+  const wfTop = WBR1_H * 2 + r2Top;
+  html += `<div class="b-round" style="padding-top:${wfTop}px">
+    <div class="b-round-label">Winners Final</div>
+    <div class="b-round-matches">
+      ${mcWrap(wb.final[0],'wb','final',0)}
+    </div>
+  </div>`;
+
+  /* connector to GF */
+  html += `<div class="b-connector" style="padding-top:${wfTop + 38}px">
+    <svg width="28" height="40" viewBox="0 0 28 40" style="display:block">
+      <line x1="0" y1="20" x2="28" y2="20" stroke="rgba(220,180,255,.3)" stroke-width="1.5"/>
+    </svg>
+  </div>`;
+
+  /* GF (inline with WB Final row) */
+  html += `<div class="b-round" style="padding-top:${wfTop}px">
+    <div class="b-round-label" style="color:rgba(220,180,255,.8)">Grand Final</div>
+    <div class="b-round-matches">
+      ${mcWrap(gf[0],'gf','gf',0)}
+    </div>`;
+
+  /* Champion */
+  if (MATCHES.champion) {
+    const c = MATCHES.champion;
+    const cLogo = c.logo || baseLogo;
+    html += `<div class="champion-wrap" style="margin-top:8px">
+      <div class="champion-logo"><img src="${cLogo}" alt="" onerror="this.onerror=null;this.src='${baseLogo}'"></div>
+      <div class="champion-info">
+        <div class="champion-label">🏆 KickOff 진출</div>
+        <div class="champion-name">${c.abbr}</div>
+      </div>
+    </div>`;
+  }
+  html += `</div>`;
+
+  html += `</div>`; /* end wb bracket-row */
+
+  /* ── LOSERS BRACKET ── */
+  html += `<div style="height:16px"></div>`;
+  html += `<div class="bracket-section-label lb">◆ LOSERS BRACKET</div>`;
+  html += `<div class="bracket-row">`;
+
+  /* LB R1 */
+  html += `<div class="b-round">
+    <div class="b-round-label" style="color:rgba(255,160,60,.6)">Round 1</div>
+    <div class="b-round-matches">
+      ${mcWrapLB(lb.r1[0],'lb','r1',0)}
+      ${mcWrapLB(lb.r1[1],'lb','r1',1)}
+    </div>
+  </div>`;
+
+  /* connector */
+  const lbRH = 76;
+  html += `<div class="b-connector" style="padding-top:38px">
+    <svg width="28" height="${lbRH*2}" viewBox="0 0 28 ${lbRH*2}" style="display:block">
+      <line x1="0" y1="${lbRH*0.5}" x2="14" y2="${lbRH*0.5}" stroke="rgba(255,160,60,.2)" stroke-width="1"/>
+      <line x1="0" y1="${lbRH*1.5}" x2="14" y2="${lbRH*1.5}" stroke="rgba(255,160,60,.2)" stroke-width="1"/>
+      <line x1="14" y1="${lbRH*0.5}" x2="14" y2="${lbRH*1.5}" stroke="rgba(255,160,60,.2)" stroke-width="1"/>
+      <line x1="14" y1="${lbRH}" x2="28" y2="${lbRH}" stroke="rgba(255,160,60,.2)" stroke-width="1"/>
+    </svg>
+  </div>`;
+
+  /* LB R2 */
+  html += `<div class="b-round" style="padding-top:${lbRH/2 - 4}px">
+    <div class="b-round-label" style="color:rgba(255,160,60,.6)">Round 2</div>
+    <div class="b-round-matches">
+      ${mcWrapLB(lb.r2[0],'lb','r2',0)}
+      <div style="height:8px"></div>
+      ${mcWrapLB(lb.r2[1],'lb','r2',1)}
+    </div>
+  </div>`;
+
+  /* connector */
+  html += `<div class="b-connector" style="padding-top:${lbRH/2+32}px">
+    <svg width="28" height="${lbRH*2}" viewBox="0 0 28 ${lbRH*2}" style="display:block">
+      <line x1="0" y1="${lbRH*0.5}" x2="14" y2="${lbRH*0.5}" stroke="rgba(255,160,60,.2)" stroke-width="1"/>
+      <line x1="0" y1="${lbRH*1.5}" x2="14" y2="${lbRH*1.5}" stroke="rgba(255,160,60,.2)" stroke-width="1"/>
+      <line x1="14" y1="${lbRH*0.5}" x2="14" y2="${lbRH*1.5}" stroke="rgba(255,160,60,.2)" stroke-width="1"/>
+      <line x1="14" y1="${lbRH}" x2="28" y2="${lbRH}" stroke="rgba(255,160,60,.2)" stroke-width="1"/>
+    </svg>
+  </div>`;
+
+  /* LB Semi */
+  html += `<div class="b-round" style="padding-top:${lbRH - 4}px">
+    <div class="b-round-label" style="color:rgba(255,160,60,.6)">Semi Final</div>
+    <div class="b-round-matches">
+      ${mcWrapLB(lb.sf[0],'lb','sf',0)}
+    </div>
+  </div>`;
+
+  /* connector */
+  html += `<div class="b-connector" style="padding-top:${lbRH + 34}px">
+    <svg width="28" height="40" viewBox="0 0 28 40" style="display:block">
+      <line x1="0" y1="20" x2="28" y2="20" stroke="rgba(255,160,60,.2)" stroke-width="1"/>
+    </svg>
+  </div>`;
+
+  /* LB Final */
+  html += `<div class="b-round" style="padding-top:${lbRH - 4}px">
+    <div class="b-round-label" style="color:rgba(255,160,60,.6)">Losers Final</div>
+    <div class="b-round-matches">
+      ${mcWrapLB(lb.final[0],'lb','final',0)}
+    </div>
+  </div>`;
+
+  html += `</div>`; /* end lb bracket-row */
+  html += `</div>`; /* end bracket-wrap */
+
+  document.getElementById('bracket-content').innerHTML = html;
+}
+
+/* ── Modal ── */
+let _curBracket, _curRound, _curIdx;
+function getMatch(bk, rk, idx) {
+  if (bk === 'wb') return MATCHES.wb[rk][idx];
+  if (bk === 'lb') return MATCHES.lb[rk][idx];
+  if (bk === 'gf') return MATCHES.gf[idx];
+}
+
+function openModal(bk, rk, idx) {
+  if (!IS_ADMIN) return;
+  _curBracket = bk; _curRound = rk; _curIdx = parseInt(idx);
+  const m = getMatch(bk, rk, _curIdx);
+  document.getElementById('sbName1').textContent = m.t1 ? m.t1.abbr : 'TBD';
+  document.getElementById('sbName2').textContent = m.t2 ? m.t2.abbr : 'TBD';
+  const fb = baseLogo;
+  const img1 = document.getElementById('sbLogo1');
+  const img2 = document.getElementById('sbLogo2');
+  img1.src = m.t1?.logo || fb; img1.onerror = () => img1.src = fb;
+  img2.src = m.t2?.logo || fb; img2.onerror = () => img2.src = fb;
+  document.getElementById('sbS1').value = m.s1 != null ? m.s1 : '';
+  document.getElementById('sbS2').value = m.s2 != null ? m.s2 : '';
+  document.getElementById('scoreOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('scoreOverlay').classList.remove('open');
+}
+
+function confirmResult() {
+  const s1 = parseInt(document.getElementById('sbS1').value);
+  const s2 = parseInt(document.getElementById('sbS2').value);
+  if (isNaN(s1) || isNaN(s2)) return;
+  const m = getMatch(_curBracket, _curRound, _curIdx);
+  m.s1 = s1; m.s2 = s2;
+  m.w = s1 > s2 ? 1 : s2 > s1 ? 2 : null;
+  saveState();
+  closeModal();
+  render();
+}
+
+function resetMatch() {
+  const m = getMatch(_curBracket, _curRound, _curIdx);
+  m.s1 = null; m.s2 = null; m.w = null;
+  saveState();
+  closeModal();
+  render();
+}
+
+/* ── LocalStorage ── */
+const LS_KEY = 'vct27_kr_oq_playoff';
+
+function saveState() {
+  try {
+    const out = {
+      wb: {
+        r1: MATCHES.wb.r1.map(m => ({s1:m.s1,s2:m.s2,w:m.w})),
+        r2: MATCHES.wb.r2.map(m => ({s1:m.s1,s2:m.s2,w:m.w})),
+        final: MATCHES.wb.final.map(m => ({s1:m.s1,s2:m.s2,w:m.w})),
+      },
+      lb: {
+        r1: MATCHES.lb.r1.map(m => ({s1:m.s1,s2:m.s2,w:m.w})),
+        r2: MATCHES.lb.r2.map(m => ({s1:m.s1,s2:m.s2,w:m.w})),
+        sf: MATCHES.lb.sf.map(m => ({s1:m.s1,s2:m.s2,w:m.w})),
+        final: MATCHES.lb.final.map(m => ({s1:m.s1,s2:m.s2,w:m.w})),
+      },
+      gf: MATCHES.gf.map(m => ({s1:m.s1,s2:m.s2,w:m.w})),
+    };
+    localStorage.setItem(LS_KEY, JSON.stringify(out));
+  } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    const merge = (src, dst) => {
+      if (!src) return;
+      src.forEach((s, i) => { if (dst[i]) { dst[i].s1=s.s1; dst[i].s2=s.s2; dst[i].w=s.w; }});
+    };
+    merge(d.wb?.r1, MATCHES.wb.r1);
+    merge(d.wb?.r2, MATCHES.wb.r2);
+    merge(d.wb?.final, MATCHES.wb.final);
+    merge(d.lb?.r1, MATCHES.lb.r1);
+    merge(d.lb?.r2, MATCHES.lb.r2);
+    merge(d.lb?.sf, MATCHES.lb.sf);
+    merge(d.lb?.final, MATCHES.lb.final);
+    merge(d.gf, MATCHES.gf);
+  } catch(e) {}
+}
+
+/* ── Keyboard ── */
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ── Init ── */
+loadState();
+render();
+</script>
+<script src="../auth.js"></script>
+</body>
+</html>
