@@ -443,21 +443,23 @@ function mkCard(m, key, label) {
   </div>`;
 }
 
-/* Render Upper Bracket */
+/* Render Upper Bracket + Grand Final as 4th column */
 function renderUB() {
   const rnds = [
     { key:'ub_r1', label:'Round 1',      arr:UB_R1, ri:0 },
     { key:'ub_qf', label:'Quarter Final',arr:UB_QF, ri:1 },
     { key:'ub_wf', label:'Winners Final',arr:UB_WF, ri:2 },
   ];
-  const H = 4*SLOT_H;
-  const W = rnds.length*COL - CONN_W + CARD_W; /* 3*216-28+188=620 */
+  const H = 4*SLOT_H; /* 344 */
+  /* 4 columns total (3 UB + GF): width = 4*COL - CONN_W = 836 */
+  const W = 4*COL - CONN_W;
   const c = 'rgba(0,210,190,.14)';
+  const cg = 'rgba(220,180,255,.35)';
 
   let labels='', svgL='', cards='';
   rnds.forEach((r,vi) => {
     const colX = vi*COL;
-    labels += `<div style="width:${CARD_W}px;flex-shrink:0;${vi<rnds.length-1?`margin-right:${CONN_W}px`:''}"><div class="bcol-label">${r.label}</div></div>`;
+    labels += `<div style="width:${CARD_W}px;flex-shrink:0;margin-right:${CONN_W}px"><div class="bcol-label">${r.label}</div></div>`;
     r.arr.forEach((m,mi) => {
       cards += `<div class="bm-wrap" style="top:${ubTop(r.ri,mi)}px;left:${colX}px">${mkCard(m,r.key+'_'+mi,r.label+' · '+(mi+1))}</div>`;
     });
@@ -472,6 +474,30 @@ function renderUB() {
       }
     }
   });
+
+  /* GF as 4th column at same height as WF */
+  const gfColX = 3*COL;
+  const gfCY   = ubCY(2,0);  /* 172 */
+  const gfTop  = ubTop(2,0); /* 142 */
+  labels += `<div style="width:${CARD_W}px;flex-shrink:0"><div class="bcol-label" style="color:rgba(220,180,255,.75)">Grand Final</div></div>`;
+  /* WF → GF connector */
+  const wfSx = 2*COL + CARD_W; /* 620 */
+  svgL += `<line x1="${wfSx}" y1="${gfCY}" x2="${gfColX}" y2="${gfCY}" stroke="${cg}" stroke-width="1.5"/>`;
+  cards += `<div class="bm-wrap" style="top:${gfTop}px;left:${gfColX}px">${mkCard(GF[0],'gf_0','Grand Final')}</div>`;
+
+  /* Champion display below GF card */
+  const ch = win(GF[0]);
+  if (ch) {
+    const chLogoSrc = ch.logo||BASE_LOGO;
+    cards += `<div class="bm-wrap" style="top:${gfTop+CARD_H+22}px;left:${gfColX}px;width:${CARD_W}px">
+      <div class="winner-wrap" style="margin:0;padding:.6rem .7rem;border-color:rgba(255,215,0,.3)">
+        <div class="winner-logo" style="width:28px;height:28px"><img src="${chLogoSrc}" alt="${ch.abbr}" onerror="this.onerror=null;this.src='${BASE_LOGO}'"></div>
+        <div><div class="winner-label" style="margin:0 0 2px">🏆 KickOff 2027</div>
+          <div class="winner-name" style="font-size:13px">${ch.abbr}</div>
+        </div>
+      </div>
+    </div>`;
+  }
 
   return `<div class="bracket-rnd-labels" style="width:${W}px">${labels}</div>
     <div class="bracket-inner" style="width:${W}px;height:${H}px">
@@ -525,25 +551,6 @@ function renderLB() {
     </div>`;
 }
 
-/* Render Grand Final */
-function renderGF() {
-  const gf = GF[0];
-  const ch = win(gf);
-  const chLogoSrc = ch?.logo||BASE_LOGO;
-  const champHTML = ch ? `<div class="winner-wrap">
-    <div class="winner-logo"><img src="${chLogoSrc}" alt="${ch.abbr}" onerror="this.onerror=null;this.src='${BASE_LOGO}'"></div>
-    <div>
-      <div class="winner-label">🏆 OQ PLAYOFF CHAMPION</div>
-      <div class="winner-name">${ch.name||ch.abbr}</div>
-    </div>
-    <div class="winner-badge">Pacific KickOff 2027 진출</div>
-  </div>` : '';
-
-  return `<div style="padding:0 1.2rem 0">
-    ${mkCard(gf,'gf_0','Grand Final')}
-  </div>${champHTML}`;
-}
-
 /* Render all */
 function render() {
   propagate();
@@ -551,23 +558,16 @@ function render() {
     <div class="section-title first">
       <div class="section-dot ub"></div>
       <div class="section-name ub">UPPER BRACKET</div>
-      <div class="section-desc">Winner → Grand Final (어드밴티지)</div>
+      <div class="section-desc">Winner → Grand Final (어드밴티지) · Loser → Lower Bracket</div>
     </div>
     <div class="bracket-outer">${renderUB()}</div>
 
     <div class="section-title">
       <div class="section-dot lb"></div>
       <div class="section-name lb">LOWER BRACKET</div>
-      <div class="section-desc">Winner → Grand Final</div>
+      <div class="section-desc">Winner → Grand Final · 1위 → Pacific KickOff 2027</div>
     </div>
-    <div class="bracket-outer">${renderLB()}</div>
-
-    <div class="section-title">
-      <div class="section-dot gf"></div>
-      <div class="section-name gf">GRAND FINAL</div>
-      <div class="section-desc">1위 → Pacific KickOff 2027</div>
-    </div>
-    <div class="bracket-outer" style="padding-bottom:2rem">${renderGF()}</div>
+    <div class="bracket-outer" style="padding-bottom:2rem">${renderLB()}</div>
   `;
 }
 
