@@ -117,6 +117,11 @@ body::after{content:'';position:fixed;inset:0;
   border:1px solid rgba(0,210,190,.2);border-radius:2px;padding:1px 4px;margin-left:4px;
   display:inline-block;vertical-align:middle;line-height:1.4}
 .bcard-detail-link:hover{color:var(--g);border-color:rgba(0,210,190,.5);background:rgba(0,210,190,.06)}
+.bcard-admin-btn{font-family:'Barlow Condensed',sans-serif;font-size:7px;font-weight:700;
+  letter-spacing:.06em;cursor:pointer;float:right;
+  color:rgba(255,180,60,.8);background:rgba(255,160,30,.08);
+  border:1px solid rgba(255,160,30,.3);border-radius:2px;padding:1px 5px;line-height:1.4}
+.bcard-admin-btn:hover{background:rgba(255,160,30,.18);border-color:rgba(255,160,30,.55)}
 
 /* bracket layout */
 .bracket-outer{overflow-x:auto;overflow-y:visible;padding:1rem 1.2rem 1.4rem}
@@ -441,11 +446,11 @@ function mkCard(m, key, label) {
   const tA = encodeURIComponent(m.t1?.name || m.t1?.abbr || 'TBD');
   const tB = encodeURIComponent(m.t2?.name || m.t2?.abbr || 'TBD');
   const detailUrl = `kr-oq-playoff-match.html?teamA=${tA}&teamB=${tB}&from=kr_oq_playoff&date=${key}`;
-  const clickAttr = admin ? `onclick="openModal('${key}')"` : `onclick="location.href='${detailUrl}'"`;
-  const hint = admin ? (hasRes?'클릭하여 수정':'클릭하여 입력') : '';
-  const detailBtn = admin ? `<a class="bcard-detail-link" href="${detailUrl}" onclick="event.stopPropagation()">상세 ↗</a>` : '';
-  return `<div class="bcard${hasRes?' has-result':''}" ${clickAttr} style="cursor:pointer">
-    <div class="bcard-num">${label}<span class="bcard-edit-hint">${hint}</span>${detailBtn}</div>
+  const adminBtn = admin
+    ? `<button class="bcard-admin-btn" onclick="event.stopPropagation();openModal('${key}')">${hasRes?'수정':'결과 입력'}</button>`
+    : '';
+  return `<div class="bcard${hasRes?' has-result':''}" onclick="location.href='${detailUrl}'" style="cursor:pointer">
+    <div class="bcard-num">${label}${adminBtn}</div>
     ${cardRow(m.t1,1,m)}<div class="bcard-sep"></div>${cardRow(m.t2,2,m)}
   </div>`;
 }
