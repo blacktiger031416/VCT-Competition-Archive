@@ -1485,21 +1485,44 @@ function buildOQStageContentHTML(stage, color) {
   }
   const teamsSection = stage.hideTeams ? '' :
     `<div class="oq-teams-label">PARTICIPATING TEAMS</div><div class="teams-grid">${slotsHTML}</div>`;
-  const stageBracketBtn = stage.bracketUrl
-    ? `<a href="${stage.bracketUrl}" class="eu-oq-btn" style="--btn-color:${color};margin:8px 0 4px">
-        <div class="eu-oq-corner tl"></div><div class="eu-oq-corner tr"></div>
-        <div class="eu-oq-corner bl"></div><div class="eu-oq-corner br"></div>
-        <div class="eu-oq-scan"></div>
-        <div class="eu-oq-inner">
-          <div class="eu-oq-live"><div class="eu-oq-dot"></div><span>LIVE</span></div>
-          <div class="eu-oq-sep"></div>
-          <div class="eu-oq-label">${stage.bracketUrlLabel || 'OQ PLAYOFF'}</div>
-          <div class="eu-oq-arrow">↗</div>
-        </div>
-      </a>` : '';
+  function mkBtn(url, label) {
+    return `<a href="${url}" class="eu-oq-btn" style="--btn-color:${color};margin:0">
+      <div class="eu-oq-corner tl"></div><div class="eu-oq-corner tr"></div>
+      <div class="eu-oq-corner bl"></div><div class="eu-oq-corner br"></div>
+      <div class="eu-oq-scan"></div>
+      <div class="eu-oq-inner">
+        <div class="eu-oq-live"><div class="eu-oq-dot"></div><span>LIVE</span></div>
+        <div class="eu-oq-sep"></div>
+        <div class="eu-oq-label">${label}</div>
+        <div class="eu-oq-arrow">↗</div>
+      </div>
+    </a>`;
+  }
+  function mkBtnSoon(label) {
+    return `<div class="eu-oq-btn-soon">
+      <div class="eu-oq-inner">
+        <div class="eu-oq-live"><div class="eu-oq-dot"></div><span>SOON</span></div>
+        <div class="eu-oq-sep"></div>
+        <div class="eu-oq-label">${label}</div>
+      </div>
+    </div>`;
+  }
+  const bracketParts = [
+    stage.bracketUrl      ? mkBtn(stage.bracketUrl,  stage.bracketUrlLabel  || 'QUALIFIER 1') : '',
+    stage.bracketUrl1Soon ? mkBtnSoon(stage.bracketUrl1Label || 'QUALIFIER 1') : '',
+    stage.bracketUrl2     ? mkBtn(stage.bracketUrl2, stage.bracketUrl2Label || 'QUALIFIER 2') : '',
+    stage.bracketUrl2Soon ? mkBtnSoon(stage.bracketUrl2Label || 'QUALIFIER 2') : '',
+    stage.bracketUrl3     ? mkBtn(stage.bracketUrl3, stage.bracketUrl3Label || 'QUALIFIER 3') : '',
+    stage.bracketUrl3Soon ? mkBtnSoon(stage.bracketUrl3Label || 'QUALIFIER 3') : '',
+    stage.bracketUrl4     ? mkBtn(stage.bracketUrl4, stage.bracketUrl4Label || 'QUALIFIER 4') : '',
+    stage.bracketUrl4Soon ? mkBtnSoon(stage.bracketUrl4Label || 'QUALIFIER 4') : '',
+  ].filter(Boolean);
+  const bracketSection = bracketParts.length
+    ? `<div style="display:flex;flex-direction:column;gap:6px;margin:8px 0 4px">${bracketParts.join('')}</div>`
+    : '';
   return `<div class="oq-sweep"></div>
     <div class="oq-stage-info" style="border-left-color:${color}">${stage.desc}${invTag}</div>
-    ${stageBracketBtn}
+    ${bracketSection}
     ${teamsSection}`;
 }
 
@@ -1533,54 +1556,12 @@ function buildOQPanelHTML(data, color, activeIdx) {
       <div class="oq-card-ghost" style="${act?`color:${color};opacity:.1`:''}">${String(i+1).padStart(2,'0')}</div>
     </div>`;
   });
-  const s0 = data.stages[0] || {};
-  const bracketUrl      = s0.bracketUrl;
-  const bracketUrl1Soon = s0.bracketUrl1Soon;
-  const bracketUrl2     = s0.bracketUrl2;
-  const bracketUrl2Soon = s0.bracketUrl2Soon;
-  const bracketUrl3     = s0.bracketUrl3;
-  const bracketUrl3Soon = s0.bracketUrl3Soon;
-  const bracketUrl4     = s0.bracketUrl4;
-  const bracketUrl4Soon = s0.bracketUrl4Soon;
-  function mkBracketBtn(url, label) {
-    return `<a href="${url}" class="eu-oq-btn" style="--btn-color:${color}">
-      <div class="eu-oq-corner tl"></div><div class="eu-oq-corner tr"></div>
-      <div class="eu-oq-corner bl"></div><div class="eu-oq-corner br"></div>
-      <div class="eu-oq-scan"></div>
-      <div class="eu-oq-inner">
-        <div class="eu-oq-live"><div class="eu-oq-dot"></div><span>LIVE</span></div>
-        <div class="eu-oq-sep"></div>
-        <div class="eu-oq-label">${label}</div>
-      </div>
-    </a>`;
-  }
-  function mkBracketBtnSoon(label) {
-    return `<div class="eu-oq-btn-soon">
-      <div class="eu-oq-inner">
-        <div class="eu-oq-live"><div class="eu-oq-dot"></div><span>SOON</span></div>
-        <div class="eu-oq-sep"></div>
-        <div class="eu-oq-label">${label}</div>
-      </div>
-    </div>`;
-  }
-  const bracketHasSomething = bracketUrl || bracketUrl1Soon || bracketUrl2Soon || bracketUrl3Soon || bracketUrl4Soon || bracketUrl3 || bracketUrl4;
-  const bracketBtnHTML = bracketHasSomething ? `<div id="euBracketWrap" style="${activeIdx===0?'':'display:none'}">
-    ${bracketUrl      ? mkBracketBtn(bracketUrl,  s0.bracketUrlLabel  || 'QUALIFIER 1') : ''}
-    ${bracketUrl1Soon ? mkBracketBtnSoon(s0.bracketUrl1Label || 'QUALIFIER 1') : ''}
-    ${bracketUrl2     ? mkBracketBtn(bracketUrl2, s0.bracketUrl2Label || 'QUALIFIER 2') : ''}
-    ${bracketUrl2Soon ? mkBracketBtnSoon(s0.bracketUrl2Label || 'QUALIFIER 2') : ''}
-    ${bracketUrl3     ? mkBracketBtn(bracketUrl3, s0.bracketUrl3Label || 'QUALIFIER 3') : ''}
-    ${bracketUrl3Soon ? mkBracketBtnSoon(s0.bracketUrl3Label || 'QUALIFIER 3') : ''}
-    ${bracketUrl4     ? mkBracketBtn(bracketUrl4, s0.bracketUrl4Label || 'QUALIFIER 4') : ''}
-    ${bracketUrl4Soon ? mkBracketBtnSoon(s0.bracketUrl4Label || 'QUALIFIER 4') : ''}
-  </div>` : '';
   return `<div class="oq-panel">
     <div class="oq-stage-header">
       <div class="oq-structure-label">TOURNAMENT STRUCTURE</div>
       <div class="oq-stage-flow">${flowHTML}</div>
     </div>
     <div class="oq-content" id="oqContent" style="--mc:${color}">${buildOQStageContentHTML(data.stages[activeIdx], color)}</div>
-    ${bracketBtnHTML}
   </div>`;
 }
 
@@ -1616,9 +1597,6 @@ function bindOQStageEvents(data, color) {
       oqC.style.animation = '';
       oqC.innerHTML = buildOQStageContentHTML(data.stages[idx], color);
       oqC.style.setProperty('--mc', color);
-      /* bracket button visibility */
-      const bracketWrap = document.getElementById('euBracketWrap');
-      if (bracketWrap) bracketWrap.style.display = idx === 0 ? '' : 'none';
     });
   });
 }
