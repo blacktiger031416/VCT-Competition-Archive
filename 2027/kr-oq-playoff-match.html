@@ -1118,7 +1118,7 @@
       color: rgba(255,255,255,0.25);
     }
     .mo-veto-grid {
-      display: grid; grid-template-columns: 1fr;
+      display: grid; grid-template-columns: repeat(7, 1fr);
       gap: 4px; padding: 0 8px 10px;
     }
     .mo-veto-cell {
@@ -1142,7 +1142,7 @@
       font-size: 13px; font-weight: 700;
       color: rgba(255,255,255,0.65); margin-top: 2px;
     }
-    .mo-veto-img-wrap { position: relative; height: 150px; overflow: hidden; }
+    .mo-veto-img-wrap { position: relative; height: 110px; overflow: hidden; }
     .mo-veto-img {
       width: 100%; height: 100%; object-fit: cover; display: block;
     }
@@ -1246,7 +1246,20 @@
     }
 
     /* ── MAP COUNT CONTROLS ──────────────────────── */
-    .map-count-bar { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 0 4px; }
+    .map-count-bar {
+      display: flex; align-items: center; justify-content: flex-end;
+      gap: 10px; padding: 24px 0 8px;
+      max-width: 900px; margin: 0 auto 10px;
+    }
+    .batch-input-btn {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(255,70,85,0.15); border: 1px solid rgba(255,70,85,0.4);
+      color: rgba(255,120,130,0.9); border-radius: 4px;
+      padding: 6px 14px; cursor: pointer; transition: all 0.12s;
+    }
+    .batch-input-btn:hover { background: rgba(255,70,85,0.25); color: #fff; }
     .map-count-label {
       font-family: 'Barlow Condensed', sans-serif;
       font-size: 13px; font-weight: 700; letter-spacing: 0.1em;
@@ -1778,6 +1791,7 @@
     <button class="map-count-btn" id="btn-map-minus" onclick="changeMapCount(-1)">−</button>
     <span class="map-count-label" id="map-count-label">1 / 3</span>
     <button class="map-count-btn" id="btn-map-plus"  onclick="changeMapCount(+1)">+</button>
+    <button class="batch-input-btn" id="btn-batch-input" onclick="openBatchModal && openBatchModal(0)">일괄 입력</button>
   </div>
 
   <!-- MAP CARDS CONTAINER -->
@@ -3215,12 +3229,14 @@ maps.forEach(function(m, i) { renderTeamStats(m, i); });
     if (el) el.addEventListener('change', saveSharedResult);
   });
 
-  /* view-only: 스코어 input readonly 처리 */
+  /* view-only: 스코어 input readonly 처리 + 어드민 전용 버튼 숨김 */
   if (!window.vctIsAdmin || !window.vctIsAdmin()) {
     document.querySelectorAll('.mo-score-num').forEach(function(el) {
       el.readOnly = true;
       el.style.pointerEvents = 'none';
     });
+    var batchBtn = document.getElementById('btn-batch-input');
+    if (batchBtn) batchBtn.style.display = 'none';
   }
 });
 
@@ -4133,6 +4149,7 @@ function toggleSlot(el, side) {
 function renderVeto() {
   const grid = document.getElementById("veto-grid");
   if (!grid) return;
+  grid.style.gridTemplateColumns = `repeat(${VETO_STEPS.length}, 1fr)`;
   grid.innerHTML = VETO_STEPS.map(function(step, idx) {
     const mapName  = vetoState.maps[idx] || ALL_MAPS[idx];
     const imgSrc   = MAP_IMGS[mapName] || "";
