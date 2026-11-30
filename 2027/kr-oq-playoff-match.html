@@ -3242,7 +3242,19 @@ maps.forEach(function(m, i) { renderTeamStats(m, i); });
 
   ['score-a', 'score-b'].forEach(function(id) {
     var el = document.getElementById(id);
-    if (el) el.addEventListener('change', saveSharedResult);
+    if (!el) return;
+    el.addEventListener('change', function() {
+      saveSharedResult();
+      var vA = parseInt(document.getElementById('score-a').value);
+      var vB = parseInt(document.getElementById('score-b').value);
+      if (!isNaN(vA) && !isNaN(vB) && vA >= 0 && vB >= 0) {
+        var total = vA + vB;
+        if (total >= 1 && total <= currentBo) {
+          var delta = total - activeMapCount;
+          if (delta !== 0) changeMapCount(delta);
+        }
+      }
+    });
   });
 
   /* view-only: 스코어 input readonly 처리 + 어드민 전용 버튼 숨김 */
