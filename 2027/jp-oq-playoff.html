@@ -436,10 +436,13 @@ function cardRow(tm, side, m) {
 function mkCard(m, key, label) {
   const hasRes = m.w !== null;
   const admin = isAdmin();
+  const tA = encodeURIComponent(m.t1?.name || m.t1?.abbr || 'TBD');
+  const tB = encodeURIComponent(m.t2?.name || m.t2?.abbr || 'TBD');
+  const detailUrl = `jp-oq-playoff-match.html?teamA=${tA}&teamB=${tB}&from=jp_oq_playoff&date=${key}`;
   const adminBtn = admin
     ? `<button class="bcard-admin-btn" onclick="event.stopPropagation();openModal('${key}')">${hasRes?'수정':'결과 입력'}</button>`
     : '';
-  return `<div class="bcard${hasRes?' has-result':''}">
+  return `<div class="bcard${hasRes?' has-result':''}" onclick="location.href='${detailUrl}'" style="cursor:pointer">
     <div class="bcard-num">${label}${adminBtn}</div>
     ${cardRow(m.t1,1,m)}<div class="bcard-sep"></div>${cardRow(m.t2,2,m)}
   </div>`;
