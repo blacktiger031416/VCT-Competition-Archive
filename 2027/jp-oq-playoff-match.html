@@ -2675,6 +2675,12 @@ var _ALL_ROSTERS = {
   "100 Thieves":   ["bang", "Ethan", "Asuna", "Will", "Derrek"],
   "Evil Geniuses": ["demons1", "Boostio", "C0M", "Jcstani", "jawgemo"],
 };
+/* JP OQ 팀 abbr 매핑 (2027) */
+var _JP_ABBR_MAP = {
+  "DetonatioN FocusMe":"DFM","QT DIG∞":"QTD","amenochihare":"AMHR",
+  "FENNEL":"FL","LFT":"LFT","Murash Gaming":"MRG","REJECT":"RC","SCARZ":"SZ",
+  "DFM":"DFM","QTD":"QTD","AMHR":"AMHR","FL":"FL","MRG":"MRG","RC":"RC","SZ":"SZ"
+};
 var TEAM_ROSTERS = {};
 function _loadRoster(teamFullName, code) {
   var _parseRoster = function(s) {
@@ -2685,6 +2691,15 @@ function _loadRoster(teamFullName, code) {
     } catch(e) {}
     return null;
   };
+  /* vct27_roster_JP_ 우선 체크 (2027 JP OQ 로컬 로스터) */
+  var _jpAbbr = _JP_ABBR_MAP[teamFullName] || _JP_ABBR_MAP[code] || code;
+  if (_jpAbbr) {
+    var _jp1 = localStorage.getItem("vct27_roster_JP_" + _jpAbbr);
+    if (_jp1) { var _rj1 = _parseRoster(_jp1); if (_rj1 && _rj1.length) return _rj1; }
+  }
+  var _jp2 = localStorage.getItem("vct27_roster_JP_" + teamFullName);
+  if (_jp2) { var _rj2 = _parseRoster(_jp2); if (_rj2 && _rj2.length) return _rj2; }
+  /* 기존 vct_roster: 체크 */
   var s1 = localStorage.getItem("vct_roster:" + teamFullName);
   if (s1) { var r1 = _parseRoster(s1); if (r1 && r1.length) return r1; }
   if (code && code !== teamFullName) {
@@ -3653,7 +3668,7 @@ function openRosterPicker(mapIdx, playerIdx) {
   const p = m.players[playerIdx];
   const teamCode = p.side === "a" ? m.teamA : m.teamB;
   var _teamFull = teamCode === TEAM_A_CODE ? MATCH_TEAM_A : MATCH_TEAM_B;
-  /* 클릭 시점에 storageKeys() 직접 스캔 — _loadRoster 버전 의존 없이 안전하게 */
+  /* 클릭 시점에 vct27_roster_JP_ 우선 체크 후 storageKeys() 스캔 */
   var roster = (function() {
     var _pr = function(s) {
       try {
@@ -3663,6 +3678,10 @@ function openRosterPicker(mapIdx, playerIdx) {
       } catch(e) {}
       return null;
     };
+    /* vct27_roster_JP_ 우선 (2027 로컬 로스터) */
+    var _jpAbbr = _JP_ABBR_MAP[_teamFull] || _JP_ABBR_MAP[teamCode] || teamCode;
+    var _jp27 = localStorage.getItem('vct27_roster_JP_' + _jpAbbr) || localStorage.getItem('vct27_roster_JP_' + _teamFull);
+    if (_jp27) { var _jpR = _pr(_jp27); if (_jpR && _jpR.length) return _jpR; }
     var _exactKeys = ['vct_roster:' + _teamFull, 'vct_roster:' + teamCode];
     for (var _ei = 0; _ei < _exactKeys.length; _ei++) {
       var _es = localStorage.getItem(_exactKeys[_ei]);

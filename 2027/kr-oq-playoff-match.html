@@ -2701,6 +2701,12 @@ var _ALL_ROSTERS = {
   "100 Thieves":   ["bang", "Ethan", "Asuna", "Will", "Derrek"],
   "Evil Geniuses": ["demons1", "Boostio", "C0M", "Jcstani", "jawgemo"],
 };
+/* KR OQ 팀 abbr 매핑 (2027) */
+var _KR_ABBR_MAP = {
+  "Nongshim RedForce":"NS","ToBe Gaming":"2B","Kiwoom DRX":"KRX","VARREL":"VL",
+  "Dplus Esports":"DK","서른어택":"서른어택","For You":"FY","Not Outdone Anywhere":"NOA",
+  "NS":"NS","2B":"2B","KRX":"KRX","VL":"VL","DK":"DK","FY":"FY","NOA":"NOA"
+};
 var TEAM_ROSTERS = {};
 function _loadRoster(teamFullName, code) {
   var _parseRoster = function(s) {
@@ -2711,6 +2717,15 @@ function _loadRoster(teamFullName, code) {
     } catch(e) {}
     return null;
   };
+  /* vct27_roster_KR_ 우선 체크 (2027 KR OQ 로컬 로스터) */
+  var _krAbbr = _KR_ABBR_MAP[teamFullName] || _KR_ABBR_MAP[code] || code;
+  if (_krAbbr) {
+    var _kr1 = localStorage.getItem("vct27_roster_KR_" + _krAbbr);
+    if (_kr1) { var _rk1 = _parseRoster(_kr1); if (_rk1 && _rk1.length) return _rk1; }
+  }
+  var _kr2 = localStorage.getItem("vct27_roster_KR_" + teamFullName);
+  if (_kr2) { var _rk2 = _parseRoster(_kr2); if (_rk2 && _rk2.length) return _rk2; }
+  /* 기존 vct_roster: 체크 */
   var s1 = localStorage.getItem("vct_roster:" + teamFullName);
   if (s1) { var r1 = _parseRoster(s1); if (r1 && r1.length) return r1; }
   if (code && code !== teamFullName) {
@@ -3679,7 +3694,7 @@ function openRosterPicker(mapIdx, playerIdx) {
   const p = m.players[playerIdx];
   const teamCode = p.side === "a" ? m.teamA : m.teamB;
   var _teamFull = teamCode === TEAM_A_CODE ? MATCH_TEAM_A : MATCH_TEAM_B;
-  /* 클릭 시점에 storageKeys() 직접 스캔 — _loadRoster 버전 의존 없이 안전하게 */
+  /* 클릭 시점에 vct27_roster_KR_ 우선 체크 후 storageKeys() 스캔 */
   var roster = (function() {
     var _pr = function(s) {
       try {
@@ -3689,6 +3704,10 @@ function openRosterPicker(mapIdx, playerIdx) {
       } catch(e) {}
       return null;
     };
+    /* vct27_roster_KR_ 우선 (2027 로컬 로스터) */
+    var _krAbbr = _KR_ABBR_MAP[_teamFull] || _KR_ABBR_MAP[teamCode] || teamCode;
+    var _kr27 = localStorage.getItem('vct27_roster_KR_' + _krAbbr) || localStorage.getItem('vct27_roster_KR_' + _teamFull);
+    if (_kr27) { var _krR = _pr(_kr27); if (_krR && _krR.length) return _krR; }
     var _exactKeys = ['vct_roster:' + _teamFull, 'vct_roster:' + teamCode];
     for (var _ei = 0; _ei < _exactKeys.length; _ei++) {
       var _es = localStorage.getItem(_exactKeys[_ei]);
