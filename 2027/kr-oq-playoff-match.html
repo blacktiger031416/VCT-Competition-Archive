@@ -4162,6 +4162,15 @@ function applySharedResult() {
   }
   if (data.scoreA !== undefined) document.getElementById('score-a').value = data.scoreA;
   if (data.scoreB !== undefined) document.getElementById('score-b').value = data.scoreB;
+  /* 복원된 스코어로 맵 수 재계산 */
+  var rA = parseInt(data.scoreA), rB = parseInt(data.scoreB);
+  if (!isNaN(rA) && !isNaN(rB) && rA >= 0 && rB >= 0) {
+    var total = rA + rB;
+    if (total >= 1 && total <= currentBo) {
+      var delta = total - activeMapCount;
+      if (delta !== 0) changeMapCount(delta);
+    }
+  }
 }
 // ────────────────────────────────────────────────────────────────
 
