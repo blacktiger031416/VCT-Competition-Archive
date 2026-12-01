@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Japan OQ Playoff — VCT 2027 Pacific</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g:#00D2BE;--bg:#030c0e;--s1:#0a1418;
+  --bdr:rgba(0,210,190,.1);--bdr2:rgba(0,210,190,.22);
+  --txt:#d8eeea;--muted:rgba(160,220,210,.42);--muted2:rgba(160,220,210,.14);
+  color-scheme:dark;
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--txt);font-family:'Barlow',sans-serif}
+
+body::before{content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 70% 55% at 15% 30%,rgba(0,180,165,.12) 0%,transparent 65%),
+    radial-gradient(ellipse 50% 50% at 88% 72%,rgba(55,8,110,.16) 0%,transparent 62%),
+    radial-gradient(ellipse 40% 30% at 55% 100%,rgba(0,130,118,.06) 0%,transparent 55%);
+  pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;inset:0;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.04) 0,rgba(0,0,0,.04) 1px,transparent 1px,transparent 3px);
+  pointer-events:none;z-index:1;opacity:.5}
+
+#screen{position:relative;z-index:10;height:100vh;display:flex;flex-direction:column;
+  transform:scaleY(.02);opacity:0;transform-origin:center;
+  animation:crtOn .55s cubic-bezier(.16,1,.3,1) .08s forwards}
+#screen::after{content:'';position:absolute;left:0;right:0;top:0;height:4px;
+  background:linear-gradient(to bottom,transparent,rgba(0,210,190,.6),transparent);
+  animation:scanSweep .7s .35s linear forwards;z-index:100;opacity:0}
+
+@keyframes crtOn{
+  0%  {transform:scaleY(.02);filter:brightness(8);opacity:.9}
+  18% {transform:scaleY(.02);filter:brightness(10)}
+  34% {transform:scaleY(1);filter:brightness(2.5)}
+  70% {filter:brightness(1.1)}
+  100%{transform:scaleY(1);filter:brightness(1);opacity:1}}
+@keyframes crtOff{
+  0%  {transform:scaleY(1);filter:brightness(1);opacity:1}
+  35% {transform:scaleY(1);filter:brightness(4) saturate(2)}
+  55% {transform:scaleY(.04);filter:brightness(9) saturate(0)}
+  80% {transform:scaleY(.02);filter:brightness(.4)}
+  100%{transform:scaleY(0);filter:brightness(0);opacity:0}}
+@keyframes scanSweep{0%{top:-4px;opacity:1}100%{top:100%;opacity:.3}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes glowPulse{
+  0%,100%{box-shadow:0 0 8px rgba(0,210,190,.2),0 0 20px rgba(0,210,190,.07)}
+  50%    {box-shadow:0 0 16px rgba(0,210,190,.38),0 0 40px rgba(0,210,190,.13)}}
+@keyframes matchIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* topbar */
+#topbar{
+  display:flex;align-items:center;gap:1rem;
+  padding:.65rem 1.5rem;border-bottom:1px solid var(--bdr);
+  background:rgba(3,12,14,.92);backdrop-filter:blur(8px);flex-shrink:0;
+  position:relative;overflow:hidden}
+#topbar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--g),transparent);opacity:.4}
+.tb-back{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+  text-decoration:none;border:1px solid rgba(0,210,190,.15);
+  padding:4px 12px;border-radius:2px;transition:all .15s;flex-shrink:0}
+.tb-back:hover{color:var(--g);border-color:rgba(0,210,190,.4)}
+.tb-sep{width:1px;height:20px;background:var(--bdr);flex-shrink:0}
+.tb-logo{height:32px;width:auto;opacity:.9;
+  filter:drop-shadow(0 0 10px rgba(0,210,190,.4));flex-shrink:0}
+.tb-eyebrow{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--g);opacity:.65}
+.tb-title{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:900;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--txt)}
+.tb-right{margin-left:auto;font-family:'Barlow Condensed',sans-serif;font-size:10px;
+  letter-spacing:.08em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+
+/* layout */
+#body{flex:1;display:flex;overflow:hidden}
+#main{flex:1;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;min-width:0}
+#main::-webkit-scrollbar{width:3px}
+#main::-webkit-scrollbar-thumb{background:rgba(0,210,190,.2);border-radius:2px}
+
+/* bracket cards */
+.bcard{width:188px;border:1px solid var(--bdr);border-radius:3px;overflow:hidden;
+  background:var(--s1);cursor:pointer;transition:border-color .15s}
+.bcard:hover{border-color:rgba(0,210,190,.3)}
+.bcard.has-result{border-color:rgba(0,210,190,.18)}
+.bcard-row{display:flex;align-items:center;gap:.4rem;padding:.25rem .5rem .1rem;min-height:30px}
+.bcard-row.win{background:rgba(0,210,190,.07)}
+.bcard.has-result .bcard-row:not(.win) .bcard-logo{opacity:.35}
+.bcard.has-result .bcard-row:not(.win) .bcard-abbr{color:var(--muted2)}
+.bcard.has-result .bcard-row:not(.win) .bcard-score{color:var(--muted2)}
+.bcard-logo{width:18px;height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.bcard-logo img{width:100%;height:100%;object-fit:contain}
+.bcard-logo-ph{width:18px;height:18px;background:var(--bdr);border-radius:2px}
+.bcard-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.bcard-abbr{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:800;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--txt);line-height:1.1}
+.bcard-fullname{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:500;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted2);line-height:1.1}
+.bcard-row.win .bcard-abbr{color:var(--g)}
+.bcard-row.win .bcard-fullname{color:rgba(0,210,190,.6)}
+.bcard-score{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:900;
+  color:var(--txt);flex-shrink:0;min-width:16px;text-align:right;line-height:1}
+.bcard-row.win .bcard-score{color:var(--g)}
+.bcard-sep{height:1px;background:var(--bdr)}
+.bcard-num{
+  font-family:'Barlow Condensed',sans-serif;font-size:7px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);
+  padding:.2rem .5rem;border-bottom:1px solid var(--bdr);background:rgba(255,255,255,.018);
+  display:flex;align-items:center;justify-content:space-between}
+.bcard-edit-hint{font-size:7px;letter-spacing:.08em;color:rgba(0,210,190,.4)}
+.bcard.has-result .bcard-edit-hint{color:rgba(0,210,190,.55)}
+.bcard-admin-btn{font-family:'Barlow Condensed',sans-serif;font-size:7px;font-weight:700;
+  letter-spacing:.06em;cursor:pointer;float:right;
+  color:rgba(255,180,60,.8);background:rgba(255,160,30,.08);
+  border:1px solid rgba(255,160,30,.3);border-radius:2px;padding:1px 5px;line-height:1.4}
+.bcard-admin-btn:hover{background:rgba(255,160,30,.18);border-color:rgba(255,160,30,.55)}
+
+/* bracket layout */
+.bracket-outer{overflow-x:auto;overflow-y:visible;padding:1rem 1.2rem 1.4rem}
+.bracket-outer::-webkit-scrollbar{height:3px}
+.bracket-outer::-webkit-scrollbar-thumb{background:rgba(0,210,190,.2);border-radius:2px}
+.bracket-rnd-labels{display:flex;padding:6px 0 10px}
+.bcol-label{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;
+  letter-spacing:.1em;color:var(--muted2);text-transform:uppercase;text-align:center}
+.bracket-inner{position:relative}
+.bm-wrap{position:absolute}
+.bracket-svg{position:absolute;top:0;left:0;overflow:visible;pointer-events:none}
+
+/* section headers */
+.section-title{
+  display:flex;align-items:center;gap:.7rem;
+  padding:.7rem 1.2rem .4rem;border-top:1px solid var(--bdr);flex-shrink:0;margin-top:.4rem}
+.section-title.first{border-top:none;margin-top:0}
+.section-dot{width:7px;height:7px;border-radius:0;transform:rotate(45deg);flex-shrink:0}
+.section-dot.ub{background:var(--g)}
+.section-dot.lb{background:rgba(255,160,60,.8)}
+.section-dot.gf{background:rgba(220,180,255,.85)}
+.section-name{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:.18em;text-transform:uppercase}
+.section-name.ub{color:var(--g)}
+.section-name.lb{color:rgba(255,160,60,.8)}
+.section-name.gf{color:rgba(220,180,255,.85)}
+.section-desc{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:500;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-left:.4rem}
+
+/* winner panel */
+.winner-wrap{margin:.6rem 1.2rem 1rem;padding:.85rem 1rem;border-radius:4px;
+  border:1px solid rgba(255,215,0,.3);background:rgba(255,215,0,.04);
+  position:relative;overflow:hidden;display:flex;align-items:center;gap:.9rem}
+.winner-wrap::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,rgba(255,215,0,.5),rgba(255,215,0,.2))}
+.winner-logo{width:44px;height:44px;border-radius:4px;border:1px solid rgba(255,215,0,.2);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.winner-logo img{width:100%;height:100%;object-fit:contain}
+.winner-label{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;
+  letter-spacing:.15em;text-transform:uppercase;color:rgba(255,215,0,.65);margin-bottom:.25rem}
+.winner-name{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:900;
+  letter-spacing:.05em;color:var(--txt)}
+.winner-badge{margin-left:auto;font-family:'Barlow Condensed',sans-serif;font-size:9px;
+  font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;
+  border-radius:2px;background:rgba(255,215,0,.12);color:rgba(255,215,0,.95);
+  border:1px solid rgba(255,215,0,.25);flex-shrink:0}
+
+/* score modal */
+#scoreOverlay{
+  display:none;position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,.72);backdrop-filter:blur(4px);
+  align-items:center;justify-content:center}
+#scoreOverlay.open{display:flex}
+#scoreBox{
+  background:#0a1418;border:1px solid rgba(0,210,190,.35);border-radius:6px;
+  width:min(360px,90vw);overflow:hidden;position:relative}
+#scoreBox::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--g)}
+.sb-header{
+  padding:.7rem 1rem;border-bottom:1px solid var(--bdr);
+  display:flex;align-items:center;justify-content:space-between}
+.sb-title{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:900;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--txt)}
+.sb-close{background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;line-height:1;padding:2px 4px}
+.sb-close:hover{color:var(--txt)}
+.sb-body{padding:.9rem 1rem}
+.sb-label{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;
+  letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem}
+.sb-round-wrap{display:flex;align-items:center;gap:.5rem;margin-bottom:.9rem}
+.sb-round-col{display:flex;flex-direction:column;align-items:center;gap:.35rem;flex:1}
+.sb-round-tname{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:800;
+  letter-spacing:.03em;color:var(--muted);max-width:88px;text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .15s}
+.sb-round-tname.win{color:var(--g)}
+.sb-round-input{width:64px;padding:.45rem .3rem;text-align:center;
+  font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;
+  background:rgba(255,255,255,.04);border:1px solid var(--bdr);border-radius:3px;
+  color:var(--txt);outline:none;transition:border-color .15s,color .15s;
+  -moz-appearance:textfield}
+.sb-round-input::-webkit-outer-spin-button,.sb-round-input::-webkit-inner-spin-button{-webkit-appearance:none}
+.sb-round-input:focus{border-color:rgba(0,210,190,.4)}
+.sb-round-input.win{border-color:rgba(0,210,190,.5);color:var(--g)}
+.sb-round-sep{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;
+  color:var(--muted2);flex-shrink:0;align-self:flex-end;padding-bottom:.5rem}
+.sb-footer{display:flex;gap:.5rem;padding:.7rem 1rem;border-top:1px solid var(--bdr)}
+.sb-btn{flex:1;padding:.5rem;border-radius:3px;border:1px solid var(--bdr);
+  font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .15s}
+.sb-btn.cancel{background:transparent;color:var(--muted)}
+.sb-btn.cancel:hover{border-color:rgba(255,255,255,.2);color:var(--txt)}
+.sb-btn.confirm{background:rgba(0,210,190,.12);color:var(--g);border-color:rgba(0,210,190,.4)}
+.sb-btn.confirm:hover{background:rgba(0,210,190,.22)}
+.sb-btn.reset{background:rgba(255,80,80,.07);color:rgba(255,120,120,.7);border-color:rgba(255,80,80,.2)}
+.sb-btn.reset:hover{background:rgba(255,80,80,.14)}
+
+/* region banner */
+#region-banner{
+  flex-shrink:0;
+  display:flex;align-items:stretch;gap:2rem;
+  min-height:300px;
+  padding:1.4rem 1.8rem 1.2rem;
+  position:relative;overflow:hidden;
+  border-bottom:1px solid rgba(0,210,190,.1)}
+#region-banner::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(105deg,rgba(0,185,170,.18) 0%,rgba(0,160,145,.08) 30%,transparent 60%,rgba(55,8,110,.12) 100%),
+    repeating-linear-gradient(to bottom,rgba(0,210,190,.012) 0,rgba(0,210,190,.012) 1px,transparent 1px,transparent 5px)}
+#region-banner::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(0,210,190,.5) 40%,rgba(0,210,190,.8) 50%,rgba(0,210,190,.5) 60%,transparent)}
+.rb-logo{
+  height:110px;width:auto;flex-shrink:0;position:relative;z-index:1;align-self:flex-start;
+  filter:drop-shadow(0 0 18px rgba(0,210,190,.5)) drop-shadow(0 0 50px rgba(0,210,190,.2));opacity:.92}
+.rb-info{position:relative;z-index:1;display:flex;flex-direction:column;gap:.35rem;align-self:flex-start}
+.rb-label{font-family:'Barlow Condensed',sans-serif;font-size:9px;letter-spacing:.22em;
+  text-transform:uppercase;color:rgba(0,210,190,.5)}
+.rb-name{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--txt);
+  text-shadow:0 0 30px rgba(0,210,190,.2);line-height:1}
+.rb-sub{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:400;
+  letter-spacing:.12em;text-transform:uppercase;color:rgba(0,210,190,.55)}
+.rb-divider{width:1px;height:60px;background:rgba(0,210,190,.14);flex-shrink:0;
+  position:relative;z-index:1;align-self:flex-start}
+.rb-map{flex:1;min-width:0;position:relative;z-index:1;overflow:hidden;
+  margin:0 1rem;display:flex;align-items:stretch;align-self:stretch}
+.rb-bg-text{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:clamp(55px,9vw,135px);font-weight:900;letter-spacing:.28em;
+  text-transform:uppercase;color:transparent;
+  -webkit-text-stroke:1px rgba(0,210,190,.055);
+  white-space:nowrap;pointer-events:none;z-index:0;user-select:none;line-height:1}
+.rb-wave-svg{position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:0;overflow:visible}
+#rw1{animation:waveBob1 10s ease-in-out infinite;transform-origin:center}
+#rw2{animation:waveBob2 14s ease-in-out infinite .6s;transform-origin:center}
+.rb-diamond{animation:diamondPulse 4s ease-in-out infinite}
+@keyframes waveBob1{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes waveBob2{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+@keyframes diamondPulse{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:.2;transform:scale(.82)}}
+.rb-jp-map{height:100%;width:auto;display:block;pointer-events:none;user-select:none;opacity:.95}
+</style>
+</head>
+<body>
+<div id="screen">
+
+  <div id="topbar">
+    <a class="tb-back" href="index.html" onclick="triggerCrtOff(event)">← BACK</a>
+    <div class="tb-sep"></div>
+    <img class="tb-logo" src="../assets/vct-pacific.webp" alt="VCT Pacific">
+    <div>
+      <div class="tb-eyebrow">VCT 2027 · PACIFIC KICKOFF OQ · JAPAN</div>
+      <div class="tb-title">JP OQ PLAYOFF — DOUBLE ELIMINATION</div>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-right">8팀 · 더블 엘리미네이션 · 1위 → KickOff 2027</div>
+  </div>
+
+  <div id="body">
+    <div id="main">
+      <div id="region-banner">
+        <div class="rb-bg-text">PLAYOFF</div>
+        <svg class="rb-wave-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 130" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="rwg" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#00D2BE" stop-opacity="0"/>
+              <stop offset="22%" stop-color="#00D2BE" stop-opacity="0.75"/>
+              <stop offset="65%" stop-color="#6218CC" stop-opacity="0.52"/>
+              <stop offset="100%" stop-color="#A020F0" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="rwg2" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#00D2BE" stop-opacity="0"/>
+              <stop offset="30%" stop-color="#00C4B0" stop-opacity="0.32"/>
+              <stop offset="68%" stop-color="#7828D8" stop-opacity="0.26"/>
+              <stop offset="100%" stop-color="#A020F0" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="wglow" x="-10%" y="-100%" width="120%" height="300%">
+              <feGaussianBlur stdDeviation="3.5" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <path id="rw1" d="M-50,96 C220,46 480,148 760,80 S1060,118 1260,72"
+            fill="none" stroke="url(#rwg)" stroke-width="2" filter="url(#wglow)"/>
+          <path id="rw2" d="M-50,114 C220,62 480,164 760,98 S1060,136 1260,90"
+            fill="none" stroke="url(#rwg2)" stroke-width="1.2"/>
+          <polygon class="rb-diamond" points="92,30 106,44 92,58 78,44"
+            fill="none" stroke="rgba(0,210,190,0.45)" stroke-width="1"/>
+          <polygon class="rb-diamond" points="720,22 736,38 720,54 704,38"
+            fill="none" stroke="rgba(130,30,210,0.38)" stroke-width="1" style="animation-delay:1.8s"/>
+        </svg>
+        <img class="rb-logo" src="../assets/vct-pacific.webp" alt="VCT Pacific">
+        <div class="rb-divider"></div>
+        <div class="rb-info">
+          <span class="rb-label">VCT 2027 · Japan</span>
+          <span class="rb-name">OQ PLAYOFF</span>
+          <span class="rb-sub">Double Elimination · 1위 → Pacific KickOff</span>
+        </div>
+        <div class="rb-map">
+          <img class="rb-jp-map" src="../assets/pacific-japan.svg" alt="VCT Pacific Japan Network Map">
+        </div>
+      </div>
+
+      <div id="content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Score Modal -->
+<div id="scoreOverlay">
+  <div id="scoreBox">
+    <div class="sb-header">
+      <div class="sb-title" id="sbTitle">결과 입력</div>
+      <button class="sb-close" onclick="closeScoreModal()">✕</button>
+    </div>
+    <div class="sb-body">
+      <div class="sb-label">세트 스코어</div>
+      <div class="sb-round-wrap">
+        <div class="sb-round-col">
+          <div class="sb-round-tname" id="sbT1name">-</div>
+          <input type="number" class="sb-round-input" id="sbS1" min="0" max="9" placeholder="0" oninput="onScoreInput()">
+        </div>
+        <div class="sb-round-sep">—</div>
+        <div class="sb-round-col">
+          <input type="number" class="sb-round-input" id="sbS2" min="0" max="9" placeholder="0" oninput="onScoreInput()">
+          <div class="sb-round-tname" id="sbT2name">-</div>
+        </div>
+      </div>
+    </div>
+    <div class="sb-footer">
+      <button class="sb-btn cancel" onclick="closeScoreModal()">취소</button>
+      <button class="sb-btn reset" onclick="resetCurrentMatch()">초기화</button>
+      <button class="sb-btn confirm" id="sbConfirm" onclick="confirmScore()" disabled>확인</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* CRT off */
+function triggerCrtOff(e) {
+  e.preventDefault();
+  const href = e.currentTarget.href;
+  document.getElementById('screen').style.animation = 'crtOff .45s ease forwards';
+  setTimeout(() => { window.location.href = href; }, 400);
+}
+
+/* Auth */
+function isAdmin() { return !!(window.vctIsAdmin && window.vctIsAdmin()); }
+
+/* Teams */
+const _JLP = '../assets/teams/VCT 2027/VCT Pacific/Pacific_OQ/Japan/';
+const BASE_LOGO = '../assets/teams/VCT 2027/Base_Logo.png';
+function mkT(abbr, name, file) { return { abbr, name, logo: file ? _JLP+file : null }; }
+function mkM() { return { t1:null, t2:null, s1:null, s2:null, w:null }; }
+
+/* Match data */
+const UB_R1  = [
+  { t1:mkT('DFM','DetonatioN FocusMe','DFM.png'), t2:mkT('QTD','Qutadas','QTD.png'),       s1:null,s2:null,w:null },
+  { t1:mkT('AMHR','AMHR','AMHR.png'),              t2:mkT('MRG','MRG','MRG.png'),            s1:null,s2:null,w:null },
+  { t1:mkT('FL','FL','FL.png'),                    t2:mkT('RC','RC','RC.png'),               s1:null,s2:null,w:null },
+  { t1:mkT('LFT','LFT','LFT.png'),                 t2:mkT('SZ','SZ','SZ.png'),               s1:null,s2:null,w:null },
+];
+const UB_QF  = [mkM(), mkM()];
+const UB_WF  = [mkM()];
+const LB_R1  = [mkM(), mkM()];
+const LB_R2  = [mkM(), mkM()];
+const LB_SF  = [mkM()];
+const LB_FIN = [mkM()];
+const GF     = [mkM()];
+
+/* Propagate */
+function win(m)  { return m.w===1 ? m.t1 : m.w===2 ? m.t2 : null; }
+function lose(m) { return m.w===1 ? m.t2 : m.w===2 ? m.t1 : null; }
+function put(m, slot, team) { m[slot] = team ? { ...team } : null; }
+
+function propagate() {
+  put(UB_QF[0],'t1', win(UB_R1[0]));  put(UB_QF[0],'t2', win(UB_R1[1]));
+  put(UB_QF[1],'t1', win(UB_R1[2]));  put(UB_QF[1],'t2', win(UB_R1[3]));
+  put(LB_R1[0],'t1', lose(UB_R1[0])); put(LB_R1[0],'t2', lose(UB_R1[1]));
+  put(LB_R1[1],'t1', lose(UB_R1[2])); put(LB_R1[1],'t2', lose(UB_R1[3]));
+  put(UB_WF[0],'t1', win(UB_QF[0]));  put(UB_WF[0],'t2', win(UB_QF[1]));
+  put(LB_R2[0],'t1', win(LB_R1[0]));  put(LB_R2[0],'t2', lose(UB_QF[0]));
+  put(LB_R2[1],'t1', win(LB_R1[1]));  put(LB_R2[1],'t2', lose(UB_QF[1]));
+  put(LB_SF[0],'t1', win(LB_R2[0]));  put(LB_SF[0],'t2', win(LB_R2[1]));
+  put(LB_FIN[0],'t1', lose(UB_WF[0]));put(LB_FIN[0],'t2', win(LB_SF[0]));
+  put(GF[0],'t1', win(UB_WF[0]));     put(GF[0],'t2', win(LB_FIN[0]));
+}
+
+/* Layout constants */
+const SLOT_H = 86, CARD_H = 60, CARD_W = 188, CONN_W = 28, COL = 216;
+
+function ubTop(ri,mi) { const s=Math.pow(2,ri); return mi*s*SLOT_H+Math.round((s*SLOT_H-CARD_H)/2); }
+function ubCY(ri,mi)  { const s=Math.pow(2,ri); return mi*s*SLOT_H+Math.round(s*SLOT_H/2); }
+
+const LB2_CY = [ubCY(1,0), ubCY(1,1)];
+const LB1_CY = ubCY(2,0);
+const LB2_TOP = LB2_CY.map(cy => cy - Math.round(CARD_H/2));
+const LB1_TOP = LB1_CY - Math.round(CARD_H/2);
+
+/* Card HTML */
+function cardRow(tm, side, m) {
+  const isWin = m.w === side;
+  const score = side===1 ? m.s1 : m.s2;
+  const hasRes = m.w !== null;
+  const logoH = tm
+    ? `<img src="${tm.logo||BASE_LOGO}" alt="" onerror="this.onerror=null;this.src='${BASE_LOGO}'">`
+    : '';
+  return `<div class="bcard-row${isWin?' win':''}">
+    <div class="bcard-logo${tm?'':' bcard-logo-ph'}">${logoH}</div>
+    <div class="bcard-info">
+      <div class="bcard-abbr">${tm?.abbr||'TBD'}</div>
+      ${tm?.name&&tm.name!==tm?.abbr?`<div class="bcard-fullname">${tm.name}</div>`:''}
+    </div>
+    ${hasRes?`<div class="bcard-score">${score}</div>`:''}
+  </div>`;
+}
+
+function mkCard(m, key, label) {
+  const hasRes = m.w !== null;
+  const admin = isAdmin();
+  const adminBtn = admin
+    ? `<button class="bcard-admin-btn" onclick="event.stopPropagation();openModal('${key}')">${hasRes?'수정':'결과 입력'}</button>`
+    : '';
+  return `<div class="bcard${hasRes?' has-result':''}">
+    <div class="bcard-num">${label}${adminBtn}</div>
+    ${cardRow(m.t1,1,m)}<div class="bcard-sep"></div>${cardRow(m.t2,2,m)}
+  </div>`;
+}
+
+/* Render Upper Bracket + Grand Final */
+function renderUB() {
+  const rnds = [
+    { key:'ub_r1', label:'Round 1',      arr:UB_R1, ri:0 },
+    { key:'ub_qf', label:'Quarter Final',arr:UB_QF, ri:1 },
+    { key:'ub_wf', label:'Winners Final',arr:UB_WF, ri:2 },
+  ];
+  const H = 4*SLOT_H;
+  const W = 4*COL - CONN_W;
+  const c = 'rgba(0,210,190,.14)';
+  const cg = 'rgba(220,180,255,.35)';
+
+  let labels='', svgL='', cards='';
+  rnds.forEach((r,vi) => {
+    const colX = vi*COL;
+    labels += `<div style="width:${CARD_W}px;flex-shrink:0;margin-right:${CONN_W}px"><div class="bcol-label">${r.label}</div></div>`;
+    r.arr.forEach((m,mi) => {
+      cards += `<div class="bm-wrap" style="top:${ubTop(r.ri,mi)}px;left:${colX}px">${mkCard(m,r.key+'_'+mi,r.label+' · '+(mi+1))}</div>`;
+    });
+    if (vi < rnds.length-1) {
+      for (let mi=0; mi<r.arr.length; mi+=2) {
+        const tCY=ubCY(r.ri,mi), bCY=ubCY(r.ri,mi+1), pCY=ubCY(r.ri+1,mi/2);
+        const sx=colX+CARD_W, jx=sx+Math.round(CONN_W*.5), nx=colX+COL;
+        svgL += `<line x1="${sx}" y1="${tCY}" x2="${jx}" y2="${tCY}" stroke="${c}" stroke-width="1"/>`;
+        svgL += `<line x1="${sx}" y1="${bCY}" x2="${jx}" y2="${bCY}" stroke="${c}" stroke-width="1"/>`;
+        svgL += `<line x1="${jx}" y1="${tCY}" x2="${jx}" y2="${bCY}" stroke="${c}" stroke-width="1"/>`;
+        svgL += `<line x1="${jx}" y1="${pCY}" x2="${nx}" y2="${pCY}" stroke="${c}" stroke-width="1"/>`;
+      }
+    }
+  });
+
+  const gfColX = 3*COL;
+  const gfCY   = ubCY(2,0);
+  const gfTop  = ubTop(2,0);
+  labels += `<div style="width:${CARD_W}px;flex-shrink:0"><div class="bcol-label" style="color:rgba(220,180,255,.75)">Grand Final</div></div>`;
+  const wfSx = 2*COL + CARD_W;
+  svgL += `<line x1="${wfSx}" y1="${gfCY}" x2="${gfColX}" y2="${gfCY}" stroke="${cg}" stroke-width="1.5"/>`;
+  cards += `<div class="bm-wrap" style="top:${gfTop}px;left:${gfColX}px">${mkCard(GF[0],'gf_0','Grand Final')}</div>`;
+
+  const ch = win(GF[0]);
+  if (ch) {
+    const chLogoSrc = ch.logo||BASE_LOGO;
+    cards += `<div class="bm-wrap" style="top:${gfTop+CARD_H+22}px;left:${gfColX}px;width:${CARD_W}px">
+      <div class="winner-wrap" style="margin:0;padding:.6rem .7rem;border-color:rgba(255,215,0,.3)">
+        <div class="winner-logo" style="width:28px;height:28px"><img src="${chLogoSrc}" alt="${ch.abbr}" onerror="this.onerror=null;this.src='${BASE_LOGO}'"></div>
+        <div><div class="winner-label" style="margin:0 0 2px">🏆 KickOff 2027</div>
+          <div class="winner-name" style="font-size:13px">${ch.abbr}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  return `<div class="bracket-rnd-labels" style="width:${W}px">${labels}</div>
+    <div class="bracket-inner" style="width:${W}px;height:${H}px">
+      <svg class="bracket-svg" width="${W}" height="${H}">${svgL}</svg>${cards}
+    </div>`;
+}
+
+/* Render Lower Bracket */
+function renderLB() {
+  const rnds = [
+    { key:'lb_r1', label:'Round 1',      arr:LB_R1, nMatch:2 },
+    { key:'lb_r2', label:'Round 2',      arr:LB_R2, nMatch:2 },
+    { key:'lb_sf', label:'Semi Final',   arr:LB_SF, nMatch:1 },
+    { key:'lb_fin',label:'Losers Final', arr:LB_FIN,nMatch:1 },
+  ];
+  const H = 4*SLOT_H;
+  const W = rnds.length*COL - CONN_W + CARD_W;
+  const c = 'rgba(255,160,60,.2)';
+
+  let labels='', svgL='', cards='';
+  rnds.forEach((r,vi) => {
+    const colX = vi*COL;
+    labels += `<div style="width:${CARD_W}px;flex-shrink:0;${vi<rnds.length-1?`margin-right:${CONN_W}px`:''}"><div class="bcol-label" style="color:rgba(255,160,60,.5)">${r.label}</div></div>`;
+    r.arr.forEach((m,mi) => {
+      const top = r.nMatch===2 ? LB2_TOP[mi] : LB1_TOP;
+      cards += `<div class="bm-wrap" style="top:${top}px;left:${colX}px">${mkCard(m,r.key+'_'+mi,r.label+' · '+(mi+1))}</div>`;
+    });
+    if (vi < rnds.length-1) {
+      const nxt = rnds[vi+1];
+      const sx=colX+CARD_W, nx=colX+COL, jx=sx+Math.round(CONN_W*.5);
+      if (r.nMatch===2 && nxt.nMatch===2) {
+        svgL += `<line x1="${sx}" y1="${LB2_CY[0]}" x2="${nx}" y2="${LB2_CY[0]}" stroke="${c}" stroke-width="1"/>`;
+        svgL += `<line x1="${sx}" y1="${LB2_CY[1]}" x2="${nx}" y2="${LB2_CY[1]}" stroke="${c}" stroke-width="1"/>`;
+      } else if (r.nMatch===2 && nxt.nMatch===1) {
+        svgL += `<line x1="${sx}" y1="${LB2_CY[0]}" x2="${jx}" y2="${LB2_CY[0]}" stroke="${c}" stroke-width="1"/>`;
+        svgL += `<line x1="${sx}" y1="${LB2_CY[1]}" x2="${jx}" y2="${LB2_CY[1]}" stroke="${c}" stroke-width="1"/>`;
+        svgL += `<line x1="${jx}" y1="${LB2_CY[0]}" x2="${jx}" y2="${LB2_CY[1]}" stroke="${c}" stroke-width="1"/>`;
+        svgL += `<line x1="${jx}" y1="${LB1_CY}" x2="${nx}" y2="${LB1_CY}" stroke="${c}" stroke-width="1"/>`;
+      } else {
+        svgL += `<line x1="${sx}" y1="${LB1_CY}" x2="${nx}" y2="${LB1_CY}" stroke="${c}" stroke-width="1"/>`;
+      }
+    }
+  });
+
+  return `<div class="bracket-rnd-labels" style="width:${W}px">${labels}</div>
+    <div class="bracket-inner" style="width:${W}px;height:${H}px">
+      <svg class="bracket-svg" width="${W}" height="${H}">${svgL}</svg>${cards}
+    </div>`;
+}
+
+/* Render all */
+function render() {
+  propagate();
+  document.getElementById('content').innerHTML = `
+    <div class="section-title first">
+      <div class="section-dot ub"></div>
+      <div class="section-name ub">UPPER BRACKET</div>
+      <div class="section-desc">Winner → Grand Final (어드밴티지) · Loser → Lower Bracket</div>
+    </div>
+    <div class="bracket-outer">${renderUB()}</div>
+
+    <div class="section-title">
+      <div class="section-dot lb"></div>
+      <div class="section-name lb">LOWER BRACKET</div>
+      <div class="section-desc">Winner → Grand Final · 1위 → Pacific KickOff 2027</div>
+    </div>
+    <div class="bracket-outer" style="padding-bottom:2rem">${renderLB()}</div>
+  `;
+}
+
+/* Match lookup */
+function getMatch(key) {
+  const mp = {
+    ub_r1_0:UB_R1[0],ub_r1_1:UB_R1[1],ub_r1_2:UB_R1[2],ub_r1_3:UB_R1[3],
+    ub_qf_0:UB_QF[0],ub_qf_1:UB_QF[1],
+    ub_wf_0:UB_WF[0],
+    lb_r1_0:LB_R1[0],lb_r1_1:LB_R1[1],
+    lb_r2_0:LB_R2[0],lb_r2_1:LB_R2[1],
+    lb_sf_0:LB_SF[0],
+    lb_fin_0:LB_FIN[0],
+    gf_0:GF[0],
+  };
+  return mp[key]||null;
+}
+
+/* Score Modal */
+let _curKey=null;
+function openModal(key) {
+  if (!isAdmin()) return;
+  _curKey = key;
+  const m = getMatch(key);
+  if (!m) return;
+  document.getElementById('sbT1name').textContent = m.t1?.abbr||'TBD';
+  document.getElementById('sbT2name').textContent = m.t2?.abbr||'TBD';
+  document.getElementById('sbS1').value = m.s1!=null?m.s1:'';
+  document.getElementById('sbS2').value = m.s2!=null?m.s2:'';
+  onScoreInput();
+  document.getElementById('scoreOverlay').classList.add('open');
+  document.getElementById('sbS1').focus();
+}
+function closeScoreModal() {
+  document.getElementById('scoreOverlay').classList.remove('open');
+  _curKey=null;
+}
+function onScoreInput() {
+  const s1=parseInt(document.getElementById('sbS1').value);
+  const s2=parseInt(document.getElementById('sbS2').value);
+  const ok=!isNaN(s1)&&!isNaN(s2)&&s1!==s2;
+  document.getElementById('sbConfirm').disabled=!ok;
+  const n1=document.getElementById('sbT1name'),n2=document.getElementById('sbT2name');
+  const i1=document.getElementById('sbS1'),i2=document.getElementById('sbS2');
+  if (!isNaN(s1)&&!isNaN(s2)) {
+    n1.className='sb-round-tname'+(s1>s2?' win':'');
+    n2.className='sb-round-tname'+(s2>s1?' win':'');
+    i1.className='sb-round-input'+(s1>s2?' win':'');
+    i2.className='sb-round-input'+(s2>s1?' win':'');
+  }
+}
+function confirmScore() {
+  const m=getMatch(_curKey);
+  if (!m) return;
+  const s1=parseInt(document.getElementById('sbS1').value);
+  const s2=parseInt(document.getElementById('sbS2').value);
+  if (isNaN(s1)||isNaN(s2)||s1===s2) return;
+  m.s1=s1; m.s2=s2; m.w=s1>s2?1:2;
+  saveState(); closeScoreModal(); render();
+}
+function resetCurrentMatch() {
+  const m=getMatch(_curKey);
+  if (!m) return;
+  m.s1=null; m.s2=null; m.w=null;
+  saveState(); closeScoreModal(); render();
+}
+
+/* LocalStorage */
+const LS_KEY='vct27_jp_oq_playoff_v1';
+function snap(arr) { return arr.map(m=>({s1:m.s1,s2:m.s2,w:m.w})); }
+function saveState() {
+  try {
+    localStorage.setItem(LS_KEY,JSON.stringify({
+      ub_r1:snap(UB_R1),ub_qf:snap(UB_QF),ub_wf:snap(UB_WF),
+      lb_r1:snap(LB_R1),lb_r2:snap(LB_R2),lb_sf:snap(LB_SF),lb_fin:snap(LB_FIN),
+      gf:snap(GF)
+    }));
+  } catch(e) {}
+}
+function loadState() {
+  try {
+    const raw=localStorage.getItem(LS_KEY);
+    if (!raw) return;
+    const d=JSON.parse(raw);
+    function merge(src,dst) {
+      if (!src) return;
+      src.forEach((s,i)=>{ if(dst[i]){dst[i].s1=s.s1;dst[i].s2=s.s2;dst[i].w=s.w;} });
+    }
+    merge(d.ub_r1,UB_R1); merge(d.ub_qf,UB_QF); merge(d.ub_wf,UB_WF);
+    merge(d.lb_r1,LB_R1); merge(d.lb_r2,LB_R2); merge(d.lb_sf,LB_SF); merge(d.lb_fin,LB_FIN);
+    merge(d.gf,GF);
+  } catch(e) {}
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeScoreModal();});
+
+loadState();
+render();
+</script>
+<script src="../auth.js"></script>
+<script>render();</script>
+</body>
+</html>
