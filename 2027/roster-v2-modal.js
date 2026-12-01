@@ -35,6 +35,7 @@ var CSS = `
   color: var(--ink);
 }
 .rv2m * { box-sizing: border-box; }
+.rv2m [hidden] { display: none !important; }
 .rv2m button, .rv2m input { font: inherit; }
 .rv2m button { cursor: pointer; color: inherit; border: 0; }
 .rv2m button:focus-visible, .rv2m input:focus-visible { outline: 2px solid var(--a); outline-offset: 3px; }
