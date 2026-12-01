@@ -24,6 +24,7 @@
     "__vct_am:",
     "__vct_am_id:",
     "cnt_",   /* China Threshold 팀 배정 데이터 */
+    "vct27_", /* VCT 2027 브래킷/대진표 로컬 상태 */
   ];
 
   var SERVER_ONLY_PREFIXES = [
