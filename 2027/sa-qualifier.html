@@ -512,6 +512,59 @@ body{background:var(--bg);color:var(--txt);font-family:'Barlow',sans-serif}
   letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
   padding:.5rem .9rem;cursor:pointer;transition:all .18s}
 .sb-clear:hover{border-color:rgba(255,80,80,.35);color:rgba(255,100,100,.8)}
+
+/* ── standings ── */
+.std-table{display:flex;flex-direction:column;gap:2px}
+.std-sep{
+  display:flex;align-items:center;gap:.7rem;
+  padding:.55rem .6rem .28rem;margin-top:.7rem}
+.std-sep:first-child{margin-top:0}
+.std-sep-rec{
+  font-family:'Share Tech Mono',monospace;font-size:11px;
+  color:rgba(0,210,190,.65);letter-spacing:.08em}
+.std-sep-label{
+  font-family:'Share Tech Mono',monospace;font-size:7px;
+  letter-spacing:.16em;text-transform:uppercase;padding:2px 7px;border-radius:2px}
+.std-sep-label.advance{color:rgba(0,220,100,.8);border:1px solid rgba(0,220,100,.25);background:rgba(0,220,100,.06)}
+.std-sep-label.eliminated{color:rgba(255,80,80,.7);border:1px solid rgba(255,80,80,.18);background:rgba(255,80,80,.04)}
+.std-row{
+  display:flex;align-items:center;gap:.65rem;
+  padding:.34rem .6rem;border-radius:2px;
+  border:1px solid transparent;transition:background .15s}
+.std-row:hover{background:rgba(255,255,255,.025)}
+.std-row.advance{border-color:rgba(0,220,100,.1);background:rgba(0,220,100,.03)}
+.std-row.advance:hover{background:rgba(0,220,100,.07)}
+.std-row.eliminated{border-color:rgba(255,80,80,.07)}
+.std-row.tbd{opacity:.28}
+.std-rank{
+  font-family:'Share Tech Mono',monospace;font-size:11px;
+  min-width:22px;flex-shrink:0;text-align:right}
+.std-row.advance .std-rank{color:rgba(0,220,100,.5)}
+.std-row.eliminated .std-rank{color:rgba(255,80,80,.35)}
+.std-row.tbd .std-rank{color:var(--muted2)}
+.std-logo{
+  width:26px;height:26px;border-radius:2px;flex-shrink:0;
+  border:1px solid rgba(0,210,190,.1);background:rgba(0,210,190,.03);
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+.std-logo img{width:100%;height:100%;object-fit:contain}
+.std-ph{font-size:9px;color:rgba(255,255,255,.12)}
+.std-name-wrap{flex:1;min-width:0}
+.std-abbr{
+  font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;
+  letter-spacing:.03em;display:block;line-height:1.1}
+.std-row.advance .std-abbr{color:rgba(0,220,100,.9);text-shadow:0 0 10px rgba(0,220,100,.25)}
+.std-row.eliminated .std-abbr{color:rgba(255,100,100,.75)}
+.std-row.tbd .std-abbr{color:var(--muted2)}
+.std-fname{
+  font-size:9px;color:var(--muted);display:block;line-height:1;
+  font-weight:300;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.std-rec{
+  font-family:'Share Tech Mono',monospace;font-size:10px;
+  flex-shrink:0;padding:2px 7px;border-radius:2px;letter-spacing:.05em}
+.std-row.advance .std-rec{color:rgba(0,220,100,.8);border:1px solid rgba(0,220,100,.22);background:rgba(0,220,100,.06)}
+.std-row.eliminated .std-rec{color:rgba(255,80,80,.7);border:1px solid rgba(255,80,80,.14);background:rgba(255,80,80,.04)}
+.std-row.tbd .std-rec{color:var(--muted2);border:1px solid rgba(255,255,255,.07)}
+.std-btn-sep{width:36px;height:1px;background:rgba(0,210,190,.14);margin:.35rem auto}
 </style>
 </head>
 <body>
@@ -582,7 +635,7 @@ body{background:var(--bg);color:var(--txt);font-family:'Barlow',sans-serif}
         </div>
         <div class="rb-stats">
           <div class="rb-stat"><span class="rb-stat-num">64</span><span class="rb-stat-lbl">Teams</span></div>
-          <div class="rb-stat"><span class="rb-stat-num">5</span><span class="rb-stat-lbl">Rounds</span></div>
+          <div class="rb-stat"><span class="rb-stat-num">6</span><span class="rb-stat-lbl">Rounds</span></div>
           <div class="rb-stat"><span class="rb-stat-num">8</span><span class="rb-stat-lbl">Advance</span></div>
         </div>
       </div>
@@ -721,10 +774,22 @@ const STRUCTURE = [
     {id:'r4_30', label:'(3-0)', bo:3, count:4},
     {id:'r4_21', label:'(2-1)', bo:3, count:12}
   ]},
-  {id:'r5', round:'ROUND 5', desc:'최종', brackets:[
-    {id:'r5_31', label:'(3-1)', bo:3, count:8},
-    {id:'r5_32', label:'(3-2)', bo:3, count:4}
+  {id:'r5', round:'ROUND 5', desc:'5라운드', brackets:[
+    {id:'r5_31', label:'(3-1)', bo:3, count:8}
+  ]},
+  {id:'r6', round:'ROUND 6', desc:'최종', brackets:[
+    {id:'r6_41', label:'(4-1)', bo:3, count:4}
   ]}
+];
+
+const STANDINGS_DEFS = [
+  {rank:1,  count:4,  record:'4-0', status:'advance',    bid:'r4_30', side:'w'},
+  {rank:5,  count:4,  record:'5-1', status:'advance',    bid:'r6_41', side:'w'},
+  {rank:9,  count:4,  record:'4-2', status:'eliminated', bid:'r6_41', side:'l'},
+  {rank:13, count:8,  record:'3-2', status:'eliminated', bid:'r5_31', side:'l'},
+  {rank:21, count:12, record:'2-2', status:'eliminated', bid:'r4_21', side:'l'},
+  {rank:33, count:16, record:'1-2', status:'eliminated', bid:'r3_11', side:'l'},
+  {rank:49, count:16, record:'0-2', status:'eliminated', bid:'r2_01', side:'l'},
 ];
 
 const MATCHES = {};
@@ -768,6 +833,28 @@ let curRound='r1';
 function renderNav(){
   const sb=document.getElementById('sidebar');
   sb.innerHTML='';
+
+  /* ── 순위표 버튼 ── */
+  const stdBtn=document.createElement('button');
+  stdBtn.className='g-btn'+(curRound==='std'?' active':'');
+  stdBtn.innerHTML=`
+    <div class="g-corner tl"></div><div class="g-corner tr"></div>
+    <div class="g-corner bl"></div><div class="g-corner br"></div>
+    <span class="g-label" style="font-size:11px;letter-spacing:.01em">STD</span>
+    <span class="g-sub">순위</span>`;
+  stdBtn.onclick=()=>{
+    curRound='std';
+    document.querySelectorAll('#sidebar .g-btn').forEach(b=>b.classList.remove('active'));
+    stdBtn.classList.add('active');
+    renderContent();
+  };
+  sb.appendChild(stdBtn);
+
+  /* 구분선 */
+  const sep=document.createElement('div');
+  sep.className='std-btn-sep';
+  sb.appendChild(sep);
+
   STRUCTURE.forEach(r=>{
     const btn=document.createElement('button');
     btn.className='g-btn'+(r.id===curRound?' active':'');
@@ -785,6 +872,75 @@ function renderNav(){
     };
     sb.appendChild(btn);
   });
+}
+
+function computeStandings(){
+  const rows=[];
+  STANDINGS_DEFS.forEach(def=>{
+    const matches=MATCHES[def.bid]||[];
+    for(let mi=0;mi<def.count;mi++){
+      const m=matches[mi]||{w:null,t1:null,t2:null};
+      const team=def.side==='w'
+        ?(m.w===1?m.t1:m.w===2?m.t2:null)
+        :(m.w===1?m.t2:m.w===2?m.t1:null);
+      rows.push({rank:def.rank+mi,team,record:def.record,status:def.status});
+    }
+  });
+  return rows;
+}
+
+function renderStandings(){
+  const rows=computeStandings();
+  const content=document.getElementById('content');
+  content.innerHTML='';
+  const wrap=document.createElement('div');
+  wrap.className='bracket-sec';
+  ['tl','tr','bl','br'].forEach(c=>{
+    const d=document.createElement('div');d.className=`pc pc-${c}`;wrap.appendChild(d);
+  });
+  const hdr=document.createElement('div');
+  hdr.className='grp-header';
+  const advCount=rows.filter(r=>r.status==='advance'&&r.team).length;
+  hdr.innerHTML=`
+    <span class="grp-title">순위표</span>
+    <span class="grp-badge ${advCount>=8?'done':advCount>0?'live':'pending'}">${advCount}/8 진출</span>
+    <span class="grp-desc">MATCH WIN / LOSS</span>`;
+  wrap.appendChild(hdr);
+  const body=document.createElement('div');
+  body.className='panel-body';
+  const table=document.createElement('div');
+  table.className='std-table';
+  let lastRecord='';
+  rows.forEach(row=>{
+    if(row.record!==lastRecord){
+      const sep=document.createElement('div');
+      sep.className='std-sep';
+      const icon=row.status==='advance'?'▲ ADVANCE':'▼ ELIMINATED';
+      sep.innerHTML=`<span class="std-sep-rec">${row.record}</span><span class="std-sep-label ${row.status}">${icon}</span>`;
+      table.appendChild(sep);
+      lastRecord=row.record;
+    }
+    const tr=document.createElement('div');
+    const isTbd=!row.team;
+    tr.className=`std-row ${row.status}${isTbd?' tbd':''}`;
+    const abbr=row.team?.abbr??'TBD';
+    const name=row.team?.name&&row.team.name!==abbr?row.team.name:'';
+    const logoInner=row.team?.logo
+      ?`<img src="${row.team.logo}" alt="" onerror="this.style.display='none'">`
+      :`<span class="std-ph">?</span>`;
+    tr.innerHTML=`
+      <span class="std-rank">${String(row.rank).padStart(2,'0')}</span>
+      <div class="std-logo">${logoInner}</div>
+      <div class="std-name-wrap">
+        <span class="std-abbr">${abbr}</span>
+        ${name?`<span class="std-fname">${name}</span>`:''}
+      </div>
+      <span class="std-rec">${row.record}</span>`;
+    table.appendChild(tr);
+  });
+  body.appendChild(table);
+  wrap.appendChild(body);
+  content.appendChild(wrap);
 }
 
 
@@ -834,6 +990,7 @@ function renderMatchCard(bid,m,idx,bo=3){
 function renderContent(){
   const content=document.getElementById('content');
   content.innerHTML='';
+  if(curRound==='std'){renderStandings();return;}
   const rnd=STRUCTURE.find(x=>x.id===curRound);
   if(!rnd)return;
   rnd.brackets.forEach(b=>{
