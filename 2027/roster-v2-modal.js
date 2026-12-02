@@ -126,7 +126,7 @@ var CSS = `
 .rv2m .capacity span { font: 10px var(--mono); letter-spacing: .12em; color: #8bb5b9; line-height: 1.6; display: block; }
 .rv2m .cap-bars { position: absolute; bottom: 10px; left: 18px; right: 12px; display: flex; gap: 4px; }
 .rv2m .cap-bars i { height: 5px; flex: 1; background: #294350; transform: skewX(-20deg); }
-.rv2m .cap-bars i.filled { background: var(--a); box-shadow: 0 0 6px #56f4e44d; animation: rv2slot 5s ease-in-out infinite; animation-delay: calc(var(--i)*-.25s); }
+.rv2m .cap-bars i.filled { background: var(--team); box-shadow: 0 0 6px color-mix(in srgb, var(--team) 30%, transparent); animation: rv2slot 5s ease-in-out infinite; animation-delay: calc(var(--i)*-.25s); }
 .rv2m .close {
   position: absolute; right: 13px; top: 12px;
   width: 29px; height: 29px; background: #0b1821a8;
