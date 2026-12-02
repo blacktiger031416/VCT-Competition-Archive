@@ -205,8 +205,6 @@ var CSS = `
 .rv2m .player.selected .idx { background: linear-gradient(135deg, #63fae6, #2a9b9c); color: #092d36; }
 .rv2m .player.selected .idx:after { background: #0e5459; }
 .rv2m .pname { font-size: 19px; font-weight: 850; letter-spacing: -.035em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rv2m .openplayer .arrow { margin-left: auto; color: #9cb5c2; font-size: 16px; }
-.rv2m .player.selected .arrow { color: #a9fff2; }
 .rv2m .move {
   background: linear-gradient(145deg, #192e3a, #101d29);
   border-left: 1px solid #2b434e; color: #a5d4da; font-size: 21px;
@@ -570,7 +568,7 @@ function mkRow(p, i, isSub, admin) {
   var dl  = (admin&&isSub) ? '<button class="del" data-action="remove" data-id="'+p.id+'">×</button>' : '';
   return '<div class="player'+sel+'">'+
     '<button class="openplayer" data-action="select" data-id="'+p.id+'" aria-label="'+esc(p.name)+'">'+
-      '<span class="idx">'+idx+'</span><span class="pname">'+esc(p.name)+'</span><span class="arrow">↗</span>'+
+      '<span class="idx">'+idx+'</span><span class="pname">'+esc(p.name)+'</span>'+
     '</button>'+mv+dl+'</div>';
 }
 
