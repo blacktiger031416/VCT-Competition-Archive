@@ -18,6 +18,7 @@
   var LOCAL_ONLY = [
     "vct_admin_auth", "__vct_dirty", "__vct_sync",
     "vct_auth_token", "vct_auth_user", "sg_last_viewed",
+    "cito_api_key",   /* Cito API 키 — 클라이언트 로컬에만 보관 */
   ];
 
   var LOCAL_ONLY_PREFIXES = [

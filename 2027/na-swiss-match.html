@@ -1647,6 +1647,143 @@
     @keyframes diamondPulse { 0%,100%{opacity:.7;transform:scale(1)} 50%{opacity:.2;transform:scale(.82)} }
     .rb-kr-map { height: 100%; width: auto; display: block; pointer-events: none; user-select: none; opacity: .9; }
 
+    /* ── CITO API Modal ───────────────────────── */
+    #cito-open-btn {
+      margin-left: auto;
+      background: rgba(239,120,47,0.1);
+      border: 1px solid rgba(239,120,47,0.4);
+      color: #ef782f;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    #cito-open-btn:hover { background: rgba(239,120,47,0.2); }
+
+    #cito-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: rgba(0,0,0,0.75);
+      align-items: center;
+      justify-content: center;
+    }
+    #cito-modal.open { display: flex; }
+
+    .cito-panel {
+      background: #1e1109;
+      border: 1px solid rgba(239,120,47,0.3);
+      border-radius: 6px;
+      width: min(560px, 94vw);
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 24px;
+    }
+    .cito-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #ef782f;
+      margin-bottom: 16px;
+    }
+    .cito-key-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .cito-key-row input {
+      flex: 1;
+      background: #120804;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 4px;
+      color: #fff;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px;
+      padding: 8px 10px;
+    }
+    .cito-key-row input:focus { outline: none; border-color: rgba(239,120,47,0.5); }
+    .cito-btn-secondary {
+      background: rgba(255,255,255,0.08);
+      border: none;
+      color: rgba(255,255,255,0.5);
+      border-radius: 4px;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+    .cito-status {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px;
+      min-height: 18px;
+      margin-bottom: 8px;
+      color: rgba(255,183,106,0.8);
+    }
+    .cito-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .cito-btn-cancel, .cito-btn-search {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 7px 18px;
+      border-radius: 3px;
+      border: none;
+      cursor: pointer;
+    }
+    .cito-btn-cancel { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.6); }
+    .cito-btn-cancel:hover { background: rgba(255,255,255,0.14); }
+    .cito-btn-search { background: #ef782f; color: #fff; }
+    .cito-btn-search:hover { background: #d9682a; }
+    .cito-btn-search:disabled { background: rgba(239,120,47,0.4); cursor: not-allowed; }
+    .cito-preview-match {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,107,26,0.1);
+      border-radius: 4px;
+      padding: 14px;
+      margin-top: 4px;
+    }
+    .cito-preview-score {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .cito-preview-score span { color: #ef782f; font-size: 20px; margin: 0 6px; }
+    .cito-preview-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+      margin: 10px 0 6px;
+    }
+    .cito-preview-veto { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+    .cito-veto-step {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 3px;
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.5);
+    }
+    .cito-veto-ban     { background: rgba(220,50,50,0.1);    color: rgba(255,100,100,0.7); }
+    .cito-veto-pick    { background: rgba(50,200,100,0.1);   color: rgba(80,220,120,0.7); }
+    .cito-veto-remains { background: rgba(239,120,47,0.1);   color: rgba(239,183,106,0.7); }
+    .cito-preview-map {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px;
+      color: rgba(255,255,255,0.6);
+      padding: 3px 0;
+    }
+
   </style>
 </head>
 <body>
@@ -4481,6 +4618,301 @@ window._matchDetailRenamePlayer = function() {
 window.addEventListener('storage', function(e) {
   if (e.key === '_playerRenameEvent') window._matchDetailRenamePlayer();
 });
+
+// ── CITO API Integration ─────────────────────────────────────────────
+(function() {
+  'use strict';
+
+  var CITO_API_BASE = 'https://api.citoapi.com/api/v1/valorant/matches/';
+
+  var EN_KO = {
+    "Ascent":"어센트","Bind":"바인드","Breeze":"브리즈","Corrode":"코로드",
+    "Fracture":"프랙처","Haven":"헤이븐","Icebox":"아이스박스","Lotus":"로터스",
+    "Pearl":"펄","Split":"스플릿","Sunset":"선셋","Abyss":"어비스","Summit":"서밋"
+  };
+
+  function getApiKey()      { return localStorage.getItem('cito_api_key') || ''; }
+  function saveApiKey(k)    { localStorage.setItem('cito_api_key', k.trim()); }
+
+  function nameMatches(apiStr, ourStr) {
+    if (!apiStr || !ourStr) return false;
+    var a = apiStr.toLowerCase().trim(), b = ourStr.toLowerCase().trim();
+    return a === b || a.includes(b) || b.includes(a);
+  }
+
+  function findMatchInList(list, teamA, codeA, teamB, codeB) {
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i];
+      var t = m.teams || {};
+      var t1n = t.team1_name || '', t1t = t.team1_tag || '';
+      var t2n = t.team2_name || '', t2t = t.team2_tag || '';
+      if ((nameMatches(t1n, teamA) || nameMatches(t1t, codeA)) &&
+          (nameMatches(t2n, teamB) || nameMatches(t2t, codeB))) return { match: m, flip: false };
+      if ((nameMatches(t2n, teamA) || nameMatches(t2t, codeA)) &&
+          (nameMatches(t1n, teamB) || nameMatches(t1t, codeB))) return { match: m, flip: true };
+    }
+    return null;
+  }
+
+  async function fetchList(apiKey, endpoint, limit) {
+    var resp = await fetch(CITO_API_BASE + endpoint + '?limit=' + limit, {
+      headers: { 'x-api-key': apiKey }
+    });
+    if (!resp.ok) throw new Error('API 오류 ' + resp.status);
+    var data = await resp.json();
+    return data.matches || data.data || (Array.isArray(data) ? data : []);
+  }
+
+  async function searchMatch(apiKey) {
+    var teamA = typeof MATCH_TEAM_A !== 'undefined' ? MATCH_TEAM_A : '';
+    var codeA = typeof TEAM_A_CODE  !== 'undefined' ? TEAM_A_CODE  : '';
+    var teamB = typeof MATCH_TEAM_B !== 'undefined' ? MATCH_TEAM_B : '';
+    var codeB = typeof TEAM_B_CODE  !== 'undefined' ? TEAM_B_CODE  : '';
+    var list = await fetchList(apiKey, 'results', 50);
+    var found = findMatchInList(list, teamA, codeA, teamB, codeB);
+    if (found) return found;
+    list = await fetchList(apiKey, 'upcoming', 20);
+    return findMatchInList(list, teamA, codeA, teamB, codeB);
+  }
+
+  function apiTeamToSide(tag, apiTag1, apiTag2, flip) {
+    var t = (tag || '').toUpperCase();
+    if (!flip) return t === apiTag1 ? 'A' : 'B';
+    return t === apiTag1 ? 'B' : 'A';
+  }
+
+  function buildVetoPayload(apiMatch, flip) {
+    var veto = apiMatch.veto || [];
+    if (!veto.length) return null;
+    var t = apiMatch.teams || {};
+    var apiTag1 = (t.team1_tag || '').toUpperCase();
+    var apiTag2 = (t.team2_tag || '').toUpperCase();
+    var payload = { firstBan: 'A', maps: [], actions: [], sides: {}, choosers: {} };
+    for (var i = 0; i < veto.length; i++) {
+      var v    = veto[i];
+      var act  = v.action === 'remains' ? 'decider' : (v.action || 'ban');
+      var side = apiTeamToSide(v.team, apiTag1, apiTag2, flip);
+      if (i === 0) payload.firstBan = side;
+      payload.maps[i]    = EN_KO[v.map] || v.map || '';
+      payload.actions[i] = act;
+      if (act === 'pick' || act === 'decider') {
+        payload.choosers[i] = side === 'A' ? 'B' : 'A';
+      }
+    }
+    return payload;
+  }
+
+  function buildPlayers(game, flip) {
+    var players = game.players || [];
+    var pData = {
+      _league: typeof LEAGUE      !== 'undefined' ? LEAGUE      : '',
+      _stage:  typeof MATCH_FROM  !== 'undefined' ? MATCH_FROM  : ''
+    };
+    var aList = [], bList = [];
+    players.forEach(function(p) {
+      var isA = flip ? p.teamSide !== 'team1' : p.teamSide === 'team1';
+      (isA ? aList : bList).push(p);
+    });
+    function pushPlayers(arr, prefix) {
+      arr.forEach(function(p, idx) {
+        pData[prefix + idx] = {
+          name:  p.nick  || '',
+          agent: p.agent || '',
+          acs:   p.acs   != null ? String(p.acs)  : '',
+          kda:   (p.kills||0) + '/' + (p.deaths||0) + '/' + (p.assists||0),
+          adr:   p.adr   != null ? String(p.adr)  : '',
+          kast:  p.kast  || '',
+          hs:    p.hsPct || ''
+        };
+      });
+    }
+    pushPlayers(aList, 'a');
+    pushPlayers(bList, 'b');
+    return pData;
+  }
+
+  function applyMatchData(apiMatch, flip) {
+    var score  = apiMatch.score || {};
+    var games  = apiMatch.games || [];
+    var scoreA = flip ? score.team2 : score.team1;
+    var scoreB = flip ? score.team1 : score.team2;
+    var marksA = [], marksB = [];
+    games.forEach(function(g) {
+      var as = flip ? g.team2Score : g.team1Score;
+      var bs = flip ? g.team1Score : g.team2Score;
+      marksA.push(as > bs ? 'O' : 'X');
+      marksB.push(bs > as ? 'O' : 'X');
+    });
+    while (marksA.length < 3) { marksA.push(''); marksB.push(''); }
+
+    var mk  = typeof MATCH_KEY     !== 'undefined' ? MATCH_KEY     : '';
+    var rk  = typeof RESULT_KEY    !== 'undefined' ? RESULT_KEY    : 'result:'   + mk;
+    var vsk = typeof VETO_SYNC_KEY !== 'undefined' ? VETO_SYNC_KEY : 'veto:'     + mk;
+
+    // 1. Overall result
+    var res = {}; try { res = JSON.parse(localStorage.getItem(rk) || '{}'); } catch(e) {}
+    res.scoreA = String(scoreA != null ? scoreA : '');
+    res.scoreB = String(scoreB != null ? scoreB : '');
+    res.marksA = marksA;
+    res.marksB = marksB;
+    localStorage.setItem(rk, JSON.stringify(res));
+
+    // 2. Veto
+    var vetoPayload = buildVetoPayload(apiMatch, flip);
+    if (vetoPayload) {
+      var ev = {}; try { ev = JSON.parse(localStorage.getItem(vsk) || '{}'); } catch(e) {}
+      Object.assign(ev, vetoPayload);
+      localStorage.setItem(vsk, JSON.stringify(ev));
+    }
+
+    // 3. Per-map stats + players
+    games.forEach(function(g, mapIdx) {
+      var as = flip ? g.team2Score : g.team1Score;
+      var bs = flip ? g.team1Score : g.team2Score;
+      var sk = 'stats:' + mk + ':' + mapIdx;
+      var st = {}; try { st = JSON.parse(localStorage.getItem(sk) || '{}'); } catch(e) {}
+      st.aScore = as; st.bScore = bs;
+      localStorage.setItem(sk, JSON.stringify(st));
+      localStorage.setItem('players:' + mk + ':' + mapIdx, JSON.stringify(buildPlayers(g, flip)));
+    });
+
+    window.location.reload();
+  }
+
+  // ── Modal UI ─────────────────────────────────────────────────────────
+  var _modal, _statusEl, _foundMatch, _foundFlip;
+
+  function _createModal() {
+    var div = document.createElement('div');
+    div.id = 'cito-modal';
+    div.innerHTML = '<div class="cito-panel">' +
+      '<div class="cito-title">⚡ Cito API</div>' +
+      '<div class="cito-key-row">' +
+        '<input id="cito-key-input" type="password" placeholder="API Key (cito_...)" autocomplete="off" />' +
+        '<button class="cito-btn-secondary" id="cito-eye-btn">👁</button>' +
+      '</div>' +
+      '<div id="cito-status" class="cito-status"></div>' +
+      '<div id="cito-preview" style="display:none"></div>' +
+      '<div class="cito-actions">' +
+        '<button class="cito-btn-cancel" id="cito-cancel-btn">취소</button>' +
+        '<button class="cito-btn-search" id="cito-search-btn">🔍 검색</button>' +
+      '</div>' +
+    '</div>';
+    document.body.appendChild(div);
+    _modal    = div;
+    _statusEl = document.getElementById('cito-status');
+    document.getElementById('cito-cancel-btn').onclick = _closeModal;
+    document.getElementById('cito-search-btn').onclick = _doSearch;
+    document.getElementById('cito-eye-btn').onclick = function() {
+      var inp = document.getElementById('cito-key-input');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    };
+    div.addEventListener('click', function(e) { if (e.target === div) _closeModal(); });
+    var stored = getApiKey();
+    if (stored) document.getElementById('cito-key-input').value = stored;
+  }
+
+  function _openModal() {
+    if (!_modal) _createModal();
+    document.getElementById('cito-preview').style.display = 'none';
+    document.getElementById('cito-preview').innerHTML = '';
+    var searchBtn = document.getElementById('cito-search-btn');
+    searchBtn.textContent = '🔍 검색';
+    searchBtn.onclick = _doSearch;
+    searchBtn.disabled = false;
+    _foundMatch = null; _foundFlip = false;
+    _setStatus('');
+    _modal.classList.add('open');
+  }
+
+  function _closeModal() { if (_modal) _modal.classList.remove('open'); }
+
+  function _setStatus(msg, isError) {
+    if (!_statusEl) return;
+    _statusEl.textContent = msg;
+    _statusEl.style.color = isError ? '#ff7070' : 'rgba(255,183,106,0.8)';
+  }
+
+  async function _doSearch() {
+    var inp = document.getElementById('cito-key-input');
+    var key = inp ? inp.value.trim() : '';
+    if (!key) { _setStatus('API Key를 입력해 주세요.', true); return; }
+    saveApiKey(key);
+    var btn = document.getElementById('cito-search-btn');
+    btn.disabled = true; btn.textContent = '검색 중...';
+    _setStatus('API 검색 중...');
+    try {
+      var result = await searchMatch(key);
+      if (!result) {
+        _setStatus('매칭되는 경기를 찾지 못했습니다. 팀명을 확인하세요.', true);
+        btn.disabled = false; btn.textContent = '🔍 검색';
+        return;
+      }
+      _foundMatch = result.match; _foundFlip = result.flip;
+      _showPreview(result.match, result.flip);
+    } catch(err) {
+      _setStatus('오류: ' + (err.message || String(err)), true);
+      btn.disabled = false; btn.textContent = '🔍 검색';
+    }
+  }
+
+  function _showPreview(apiMatch, flip) {
+    var t     = apiMatch.teams || {};
+    var score = apiMatch.score || {};
+    var games = apiMatch.games || [];
+    var t1n   = t.team1_name || '?', t2n = t.team2_name || '?';
+    var aName = flip ? t2n : t1n, bName = flip ? t1n : t2n;
+    var as    = flip ? score.team2 : score.team1;
+    var bs    = flip ? score.team1 : score.team2;
+
+    var html = '<div class="cito-preview-match">';
+    html += '<div class="cito-preview-score">' + aName + ' <span>' + (as != null ? as : '?') + ' — ' + (bs != null ? bs : '?') + '</span> ' + bName + '</div>';
+    if (apiMatch.veto && apiMatch.veto.length) {
+      html += '<div class="cito-preview-label">맵 밴픽 (' + apiMatch.veto.length + '스텝)</div>';
+      html += '<div class="cito-preview-veto">';
+      apiMatch.veto.forEach(function(v) {
+        var actClass = v.action || 'ban';
+        var actLabel = v.action === 'remains' ? 'DECIDER' : (v.action||'BAN').toUpperCase();
+        html += '<span class="cito-veto-step cito-veto-' + actClass + '">' + (v.map||'?') + ' ' + actLabel + '</span>';
+      });
+      html += '</div>';
+    }
+    if (games.length) {
+      html += '<div class="cito-preview-label">경기 결과 (' + games.length + '맵)</div>';
+      games.forEach(function(g, i) {
+        var ga = flip ? g.team2Score : g.team1Score;
+        var gb = flip ? g.team1Score : g.team2Score;
+        html += '<div class="cito-preview-map">' + (i+1) + '. ' + (EN_KO[g.map]||g.map||'?') + '  ' + ga + ' — ' + gb + '  (' + (g.players||[]).length + '명)</div>';
+      });
+    }
+    html += '</div>';
+
+    var prev = document.getElementById('cito-preview');
+    prev.innerHTML = html; prev.style.display = 'block';
+    var btn = document.getElementById('cito-search-btn');
+    btn.textContent = '✅ 적용'; btn.disabled = false;
+    btn.onclick = function() { applyMatchData(apiMatch, flip); };
+    _setStatus('경기 발견! 내용 확인 후 적용하세요.');
+  }
+
+  // ── Admin button injection ───────────────────────────────────────────
+  function _injectButton() {
+    if (typeof window.vctIsAdmin === 'function' && !window.vctIsAdmin()) return;
+    var btn = document.createElement('button');
+    btn.id = 'cito-open-btn';
+    btn.textContent = '⚡ API';
+    btn.onclick = _openModal;
+    var header = document.querySelector('.site-header');
+    if (header) header.appendChild(btn);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', _injectButton);
+  } else {
+    _injectButton();
+  }
+
+})();
 </script>
 <script src="../auth.js"></script>
 <script src="./auto-match.js"></script>
