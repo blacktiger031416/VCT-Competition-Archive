@@ -367,7 +367,7 @@ body.view-only .match-reset{display:none}
   background:rgba(0,210,190,.08);border:1px solid rgba(0,210,190,.3);
   color:var(--g);padding:4px 12px;border-radius:2px;cursor:pointer;
   transition:all .15s;display:none;
-  position:fixed;top:9px;right:190px;z-index:8000
+  position:fixed;top:9px;right:0;z-index:8000
 }
 .cito-sync-btn:hover{background:rgba(0,210,190,.18);border-color:rgba(0,210,190,.6)}
 .cito-sync-btn:disabled{opacity:.45;cursor:wait}
@@ -942,12 +942,24 @@ document.getElementById('scoreOverlay').addEventListener('click', e => {
 });
 
 /* ── admin 감지 후 Cito 버튼 표시 ── */
+function _positionCitoBtn() {
+  const sb = document.getElementById('citoSyncBtn');
+  if (!sb || sb.style.display === 'none') return;
+  const rg = document.querySelector('.header-right-group');
+  if (rg) {
+    const rect = rg.getBoundingClientRect();
+    sb.style.right = (window.innerWidth - rect.left + 8) + 'px';
+  }
+}
 function _showCitoBtn() {
   if (!(window.vctIsAdmin && window.vctIsAdmin())) return;
   const sb = document.getElementById('citoSyncBtn');
   if (sb) sb.style.display = 'inline-block';
+  /* header-right-group이 아직 없으면 약간 지연 후 측정 */
+  setTimeout(_positionCitoBtn, 50);
 }
 window.addEventListener('auth-state-change', _showCitoBtn);
+window.addEventListener('resize', _positionCitoBtn);
 _showCitoBtn();
 
 /* ── Cito API 동기화 ── */
