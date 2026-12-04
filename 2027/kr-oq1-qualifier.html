@@ -942,6 +942,20 @@ document.getElementById('scoreOverlay').addEventListener('click', e => {
   if (e.target === document.getElementById('scoreOverlay')) closeScoreModal();
 });
 
+/* ── admin 감지 후 Cito 버튼 표시 ── */
+(function() {
+  const tid = setInterval(() => {
+    if (window.vctIsAdmin && window.vctIsAdmin()) {
+      clearInterval(tid);
+      const sb = document.getElementById('citoSyncBtn');
+      const ss = document.getElementById('citoSep');
+      if (sb) sb.style.display = '';
+      if (ss) ss.style.display = '';
+    }
+  }, 100);
+  setTimeout(() => clearInterval(tid), 5000);
+})();
+
 /* ── Cito API 동기화 ── */
 const CITO_BASE = 'https://api.citoapi.com/api/v1';
 const CITO_KEY_LS = 'cito_api_key';
