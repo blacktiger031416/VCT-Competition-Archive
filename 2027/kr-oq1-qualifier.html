@@ -361,6 +361,15 @@ body.view-only .match-reset{display:none}
 @keyframes waveBob2{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
 @keyframes diamondPulse{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:.2;transform:scale(.82)}}
 .rb-kr-map{height:100%;width:auto;display:block;pointer-events:none;user-select:none;opacity:.95}
+.cito-sync-btn{
+  font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;
+  background:rgba(0,210,190,.08);border:1px solid rgba(0,210,190,.3);
+  color:var(--g);padding:4px 12px;border-radius:2px;cursor:pointer;
+  transition:all .15s;flex-shrink:0;display:none
+}
+.cito-sync-btn:hover{background:rgba(0,210,190,.18);border-color:rgba(0,210,190,.6)}
+.cito-sync-btn:disabled{opacity:.45;cursor:wait}
 </style>
 </head>
 <body>
@@ -376,6 +385,8 @@ body.view-only .match-reset{display:none}
     </div>
     <div class="tb-sep"></div>
     <div class="tb-right">32팀 · 2개조 · Single Elimination · 각 조 1위 → OQ Playoff</div>
+    <div class="tb-sep" id="citoSep" style="display:none"></div>
+    <button class="cito-sync-btn" id="citoSyncBtn" onclick="syncCito()">⟳ Cito 동기화</button>
   </div>
 
   <div id="body">
@@ -718,6 +729,11 @@ function renderBracket(grp) {
 }
 
 function renderContent() {
+  const isAdminNow = window.vctIsAdmin && window.vctIsAdmin();
+  const _sb = document.getElementById('citoSyncBtn');
+  const _ss = document.getElementById('citoSep');
+  if (_sb) _sb.style.display = isAdminNow ? '' : 'none';
+  if (_ss) _ss.style.display = isAdminNow ? '' : 'none';
   const w = MATCHES[curGroup].winner;
   const grpMeta = GROUPS[curGroup];
 
@@ -925,6 +941,130 @@ function closeScoreModal() {
 document.getElementById('scoreOverlay').addEventListener('click', e => {
   if (e.target === document.getElementById('scoreOverlay')) closeScoreModal();
 });
+
+/* ── Cito API 동기화 ── */
+const CITO_BASE = 'https://api.citoapi.com/api/v1';
+const CITO_KEY_LS = 'cito_api_key';
+
+function _citoNormTag(tag) {
+  if (!tag) return null;
+  const u = String(tag).toUpperCase();
+  return ABBR_REMAP[u] || u;
+}
+
+function _findBracketSlot(t1tag, t2tag) {
+  const nt1 = _citoNormTag(t1tag), nt2 = _citoNormTag(t2tag);
+  for (const g of ['A','B']) {
+    for (const rnd of ALL_RNDS) {
+      for (let i = 0; i < MATCHES[g][rnd].length; i++) {
+        const m = MATCHES[g][rnd][i];
+        const mt1 = m.t1?.abbr ? _citoNormTag(m.t1.abbr) : null;
+        const mt2 = m.t2?.abbr ? _citoNormTag(m.t2.abbr) : null;
+        if (!mt1 || !mt2) continue;
+        if (mt1 === nt1 && mt2 === nt2) return { g, rnd, i, flipped: false };
+        if (mt1 === nt2 && mt2 === nt1) return { g, rnd, i, flipped: true };
+      }
+    }
+  }
+  return null;
+}
+
+function _showCitoToast(msg, state) {
+  let t = document.getElementById('cito-sync-toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'cito-sync-toast';
+    t.style.cssText = 'position:fixed;bottom:52px;right:20px;padding:6px 14px;border-radius:6px;font-size:13px;font-weight:700;z-index:9999;transition:opacity .4s;pointer-events:none';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.background = state === 'ok' ? '#00D2BE' : state === 'err' ? '#c00' : '#555';
+  t.style.color = state === 'ok' ? '#000' : '#fff';
+  t.style.opacity = '1';
+  clearTimeout(t._timer);
+  if (state !== 'loading') t._timer = setTimeout(() => t.style.opacity = '0', 3000);
+}
+
+async function syncCito() {
+  const btn = document.getElementById('citoSyncBtn');
+  let key = localStorage.getItem(CITO_KEY_LS);
+  if (!key) {
+    key = prompt('Cito API Key 입력 (localStorage에 저장):');
+    if (!key) return;
+    key = key.trim();
+    localStorage.setItem(CITO_KEY_LS, key);
+  }
+
+  if (btn) btn.disabled = true;
+  _showCitoToast('Cito 동기화 중…', 'loading');
+
+  try {
+    const res = await fetch(CITO_BASE + '/valorant/matches/results', {
+      headers: { 'x-api-key': key }
+    });
+    if (!res.ok) {
+      if (res.status === 401) localStorage.removeItem(CITO_KEY_LS);
+      throw new Error('HTTP ' + res.status);
+    }
+    const json = await res.json();
+    const apiMatches = json?.data?.matches || [];
+
+    let updated = 0;
+    for (const apiM of apiMatches) {
+      const t1tag = apiM.teams?.team1_tag;
+      const t2tag = apiM.teams?.team2_tag;
+      if (!t1tag || !t2tag) continue;
+
+      const slot = _findBracketSlot(t1tag, t2tag);
+      if (!slot) continue;
+
+      const { g, rnd, i, flipped } = slot;
+      const m = MATCHES[g][rnd][i];
+
+      const game0 = apiM.games?.[0];
+      let s1 = null, s2 = null, w = null;
+
+      if (game0) {
+        const rawS1 = game0.team1Score ?? game0.team1_score ?? null;
+        const rawS2 = game0.team2Score ?? game0.team2_score ?? null;
+        if (rawS1 !== null && rawS2 !== null) {
+          s1 = flipped ? rawS2 : rawS1;
+          s2 = flipped ? rawS1 : rawS2;
+        }
+      }
+
+      const ms1 = apiM.score?.team1 ?? null;
+      const ms2 = apiM.score?.team2 ?? null;
+      if (ms1 !== null && ms2 !== null && ms1 !== ms2) {
+        const apiW = ms1 > ms2 ? 1 : 2;
+        w = flipped ? (apiW === 1 ? 2 : 1) : apiW;
+      }
+
+      if (w !== null) {
+        m.s1 = s1; m.s2 = s2; m.w = w;
+        propagateWinner(g, rnd, i);
+        if (rnd === 'r2') {
+          const winner = m.w === 1 ? m.t1 : m.t2;
+          if (winner) MATCHES[g].winner = {...winner};
+        }
+        updated++;
+      }
+    }
+
+    if (updated > 0) {
+      _showCitoToast(`✓ ${updated}경기 업데이트`, 'ok');
+      saveScores();
+      renderContent();
+    } else {
+      _showCitoToast('새 결과 없음', 'err');
+    }
+  } catch (err) {
+    console.error('Cito sync:', err);
+    _showCitoToast('동기화 실패: ' + err.message, 'err');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
 
 function triggerCrtOff(e) {
   e.preventDefault();
