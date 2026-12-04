@@ -943,18 +943,15 @@ document.getElementById('scoreOverlay').addEventListener('click', e => {
 });
 
 /* ── admin 감지 후 Cito 버튼 표시 ── */
-(function() {
-  const tid = setInterval(() => {
-    if (window.vctIsAdmin && window.vctIsAdmin()) {
-      clearInterval(tid);
-      const sb = document.getElementById('citoSyncBtn');
-      const ss = document.getElementById('citoSep');
-      if (sb) sb.style.display = '';
-      if (ss) ss.style.display = '';
-    }
-  }, 100);
-  setTimeout(() => clearInterval(tid), 5000);
-})();
+function _showCitoBtn() {
+  if (!(window.vctIsAdmin && window.vctIsAdmin())) return;
+  const sb = document.getElementById('citoSyncBtn');
+  const ss = document.getElementById('citoSep');
+  if (sb) sb.style.display = '';
+  if (ss) ss.style.display = '';
+}
+window.addEventListener('auth-state-change', _showCitoBtn);
+_showCitoBtn();
 
 /* ── Cito API 동기화 ── */
 const CITO_BASE = 'https://api.citoapi.com/api/v1';

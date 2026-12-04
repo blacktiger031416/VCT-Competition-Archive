@@ -226,12 +226,10 @@
     document.body.appendChild(btn);
   }
 
-  /* admin 감지 후 버튼 추가 */
-  const tid = setInterval(() => {
-    if (window.vctIsAdmin && window.vctIsAdmin()) {
-      clearInterval(tid);
-      addBtn();
-    }
-  }, 100);
-  setTimeout(() => clearInterval(tid), 5000);
+  /* auth-state-change 이벤트 or 즉시 체크 */
+  function _tryAdd() {
+    if (window.vctIsAdmin && window.vctIsAdmin()) addBtn();
+  }
+  window.addEventListener('auth-state-change', _tryAdd);
+  _tryAdd();
 })();
