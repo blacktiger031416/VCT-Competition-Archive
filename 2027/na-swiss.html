@@ -257,6 +257,13 @@ body{background:var(--bg);color:var(--txt);font-family:'Barlow',sans-serif}
   letter-spacing:.12em;color:rgba(255,107,26,.3);text-align:center;padding:1.2rem 0;
   text-transform:uppercase}
 
+/* ── match score btn (admin only) ── */
+.match-score-btn{
+  margin-left:auto;padding:.18rem .5rem;font-size:.68rem;font-weight:700;
+  letter-spacing:.04em;color:#FF6B1A;background:rgba(255,107,26,.12);
+  border:1px solid rgba(255,107,26,.4);border-radius:3px;cursor:pointer;white-space:nowrap}
+.match-score-btn:hover{background:rgba(255,107,26,.22)}
+
 /* ── score overlay ── */
 #scoreOverlay{display:none;position:fixed;inset:0;z-index:500;
   background:rgba(4,2,0,.8);backdrop-filter:blur(6px);
@@ -620,8 +627,16 @@ function renderR2() {
 function renderMatchCard(m, rndKey, idx) {
   const t1=TEAMS[m.t1], t2=TEAMS[m.t2];
   const isAdmin = window.vctIsAdmin && window.vctIsAdmin();
-  const clickAttr = isAdmin ? `onclick="openScore('${rndKey}',${idx})"` : '';
   const hasCls = m.w!==null?'has-result':'';
+
+  const t1name = encodeURIComponent(t1?.name || m.t1 || 'TBD');
+  const t2name = encodeURIComponent(t2?.name || m.t2 || 'TBD');
+  const matchKey = `${rndKey}_${idx}`;
+  const detailUrl = `na-swiss-match.html?teamA=${t1name}&teamB=${t2name}&from=na_swiss&date=${matchKey}`;
+
+  const adminBtn = isAdmin
+    ? `<button class="match-score-btn" onclick="event.stopPropagation();openScore('${rndKey}',${idx})">${m.w!==null?'수정':'결과 입력'}</button>`
+    : '';
 
   function scoreStr(winSlot, mySlot) {
     if (m.w===null) return '';
@@ -639,10 +654,11 @@ function renderMatchCard(m, rndKey, idx) {
     </div>`;
   }
 
-  return `<div class="match-card ${hasCls}" ${clickAttr}>
+  return `<div class="match-card ${hasCls}" onclick="location.href='${detailUrl}'" style="cursor:pointer">
     <div class="match-num-row">
       <span class="match-num-txt">M${idx+1}</span>
       <span class="match-bo-badge">Bo3</span>
+      ${adminBtn}
     </div>
     ${teamRow(t1,1)}
     <div class="match-vs"><div class="match-vs-line"></div><span class="match-vs-txt">VS</span><div class="match-vs-line"></div></div>
