@@ -301,6 +301,13 @@ body{background:var(--bg);color:var(--txt);font-family:'Barlow',sans-serif}
 .sb-btn:hover{background:rgba(255,107,26,.14);border-color:rgba(255,107,26,.45);color:var(--txt)}
 .sb-btn.primary{background:rgba(255,107,26,.18);border-color:rgba(255,107,26,.5);color:var(--g)}
 .sb-btn.primary:hover{background:rgba(255,107,26,.3);border-color:var(--g)}
+.sb-score-opt{flex:1;padding:.45rem;border-radius:2px;border:1px solid rgba(255,107,26,.18);
+  background:rgba(255,107,26,.05);cursor:pointer;
+  font-family:'Share Tech Mono',monospace;font-size:14px;
+  color:var(--muted);transition:all .18s;text-align:center}
+.sb-score-opt:hover{border-color:rgba(255,107,26,.4);color:var(--txt)}
+.sb-score-opt.selected{border-color:var(--g);color:var(--g);background:rgba(255,107,26,.14);
+  box-shadow:0 0 10px rgba(255,107,26,.1)}
 
 /* ── round 2 sub-group label ── */
 .sub-label{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;
@@ -327,7 +334,7 @@ body{background:var(--bg);color:var(--txt);font-family:'Barlow',sans-serif}
       <div class="tb-title">NA OQ Swiss Stage</div>
     </div>
   </div>
-  <div class="tb-meta">16팀 · Bo1 · 상위 8팀 Playoff 진출</div>
+  <div class="tb-meta">16팀 · Bo3 · 상위 8팀 Playoff 진출</div>
 </div>
 
 <div id="body">
@@ -378,16 +385,17 @@ body{background:var(--bg);color:var(--txt);font-family:'Barlow',sans-serif}
       <div class="sb-teams">
         <div class="sb-team" id="sbT1" onclick="selectWinner(1)">
           <div class="sb-team-logo" id="sbT1Logo"></div>
-          <div>
-            <span class="sb-team-abbr" id="sbT1Abbr">TBD</span>
-          </div>
+          <div><span class="sb-team-abbr" id="sbT1Abbr">TBD</span></div>
         </div>
         <div class="sb-team" id="sbT2" onclick="selectWinner(2)">
           <div class="sb-team-logo" id="sbT2Logo"></div>
-          <div>
-            <span class="sb-team-abbr" id="sbT2Abbr">TBD</span>
-          </div>
+          <div><span class="sb-team-abbr" id="sbT2Abbr">TBD</span></div>
         </div>
+      </div>
+      <div class="sb-label" style="margin-top:.6rem">스코어 (Bo3)</div>
+      <div style="display:flex;gap:.4rem">
+        <button class="sb-score-opt" id="sopt20" onclick="selectScore('2-0')">2 - 0</button>
+        <button class="sb-score-opt" id="sopt21" onclick="selectScore('2-1')">2 - 1</button>
       </div>
     </div>
     <div class="sb-footer">
@@ -439,55 +447,54 @@ function triggerCrtOff(e) {
 /* ── Data ── */
 const BASE_LOGO = '../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/';
 const TEAMS = {
-  ENVY: {abbr:'ENVY', name:'ENVY',                logo:BASE_LOGO+'ENVY.png',   invited:true},
-  C9:   {abbr:'C9',   name:'Cloud9',               logo:BASE_LOGO+'C9.png',     invited:true},
-  SAD:  {abbr:'SAD',  name:'SaD Esports',          logo:BASE_LOGO+'SAD.png',    invited:true},
-  YFP:  {abbr:'YFP',  name:'YFP',                  logo:BASE_LOGO+'YFP.png',    invited:true},
-  FLY:  {abbr:'FLY',  name:'FlyQuest',             logo:BASE_LOGO+'FLY.png',    invited:true},
+  ENVY: {abbr:'ENVY', name:'ENVY',                  logo:BASE_LOGO+'ENVY.png', invited:true},
+  C9:   {abbr:'C9',   name:'Cloud9',                 logo:BASE_LOGO+'C9.png',   invited:true},
+  SAD:  {abbr:'SAD',  name:'SaD Esports',            logo:BASE_LOGO+'SAD.png',  invited:true},
+  YFP:  {abbr:'YFP',  name:'YFP',                    logo:BASE_LOGO+'YFP.png',  invited:true},
+  FLY:  {abbr:'FLY',  name:'FlyQuest',               logo:BASE_LOGO+'FLY.png',  invited:true},
   SRB:  {abbr:'SRB',  name:'Shopify Rebellion Black', logo:BASE_LOGO+'SRB.png', invited:true},
-  QOR:  {abbr:'QOR',  name:'QoR Gaming',           logo:BASE_LOGO+'QOR.png',    invited:true},
-  SRG:  {abbr:'SRG',  name:'Shopify Rebellion Gold',logo:BASE_LOGO+'SRG.png',  invited:true},
-  MC:   {abbr:'MC',   name:'Master Class',         logo:BASE_LOGO+'MC.png',     invited:false},
-  OAF:  {abbr:'OAF',  name:'Oafs',                 logo:BASE_LOGO+'OAF.png',    invited:false},
-  WU:   {abbr:'WU',   name:'Winthrop University',  logo:BASE_LOGO+'WU.png',     invited:false},
-  XORA: {abbr:'XORA', name:'Xora Esports',         logo:BASE_LOGO+'XORA.png',   invited:false},
-  WC:   {abbr:'WC',   name:'Wildcard',             logo:BASE_LOGO+'WC.png',     invited:false},
-  MU:   {abbr:'MU',   name:'Maryville University', logo:BASE_LOGO+'MU.png',     invited:false},
-  FAKE: {abbr:'FAKE', name:'counterfeit',          logo:BASE_LOGO+'FAKE.png',   invited:false},
-  YDG:  {abbr:'YDG',  name:'Yellow Dragon Gaming', logo:BASE_LOGO+'YDG.png',    invited:false},
+  QOR:  {abbr:'QOR',  name:'QoR Gaming',             logo:BASE_LOGO+'QOR.png',  invited:true},
+  SRG:  {abbr:'SRG',  name:'Shopify Rebellion Gold',  logo:BASE_LOGO+'SRG.png', invited:true},
+  MC:   {abbr:'MC',   name:'Master Class',           logo:BASE_LOGO+'MC.png',   invited:false},
+  OAF:  {abbr:'OAF',  name:'Oafs',                   logo:BASE_LOGO+'OAF.png',  invited:false},
+  WU:   {abbr:'WU',   name:'Winthrop University',    logo:BASE_LOGO+'WU.png',   invited:false},
+  XORA: {abbr:'XORA', name:'Xora Esports',           logo:BASE_LOGO+'XORA.png', invited:false},
+  WC:   {abbr:'WC',   name:'Wildcard',               logo:BASE_LOGO+'WC.png',   invited:false},
+  MU:   {abbr:'MU',   name:'Maryville University',   logo:BASE_LOGO+'MU.png',   invited:false},
+  FAKE: {abbr:'FAKE', name:'counterfeit',            logo:BASE_LOGO+'FAKE.png', invited:false},
+  YDG:  {abbr:'YDG',  name:'Yellow Dragon Gaming',   logo:BASE_LOGO+'YDG.png',  invited:false},
 };
 
-/* R1: predetermined pairings (invited vs OQ) */
-const DB_KEY = 'na_swiss_v1';
-
+/* w: 1=t1 wins, 2=t2 wins, null=TBD | sc: '2-0' or '2-1' */
+const DB_KEY = 'na_swiss_v2';
 let DATA = {
   r1: [
-    {t1:'ENVY', t2:'MC',   w:null},
-    {t1:'C9',   t2:'OAF',  w:null},
-    {t1:'SAD',  t2:'WU',   w:null},
-    {t1:'YFP',  t2:'XORA', w:null},
-    {t1:'FLY',  t2:'WC',   w:null},
-    {t1:'SRB',  t2:'MU',   w:null},
-    {t1:'QOR',  t2:'FAKE', w:null},
-    {t1:'SRG',  t2:'YDG',  w:null},
+    {t1:'C9',   t2:'FAKE', w:null, sc:null},
+    {t1:'YFP',  t2:'WC',   w:null, sc:null},
+    {t1:'ENVY', t2:'YDG',  w:null, sc:null},
+    {t1:'QOR',  t2:'OAF',  w:null, sc:null},
+    {t1:'SRB',  t2:'XORA', w:null, sc:null},
+    {t1:'SRG',  t2:'MU',   w:null, sc:null},
+    {t1:'FLY',  t2:'MC',   w:null, sc:null},
+    {t1:'SAD',  t2:'WU',   w:null, sc:null},
   ],
-  r2a: [ // 1-0 pool — filled after R1
-    {t1:null,t2:null,w:null},
-    {t1:null,t2:null,w:null},
-    {t1:null,t2:null,w:null},
-    {t1:null,t2:null,w:null},
+  r2a: [ /* 1-0 pool */
+    {t1:'WU',   t2:'YFP',  w:null, sc:null},
+    {t1:'FLY',  t2:'ENVY', w:null, sc:null},
+    {t1:'OAF',  t2:'SRB',  w:null, sc:null},
+    {t1:'C9',   t2:'MU',   w:null, sc:null},
   ],
-  r2b: [ // 0-1 pool — filled after R1
-    {t1:null,t2:null,w:null},
-    {t1:null,t2:null,w:null},
-    {t1:null,t2:null,w:null},
-    {t1:null,t2:null,w:null},
+  r2b: [ /* 0-1 pool */
+    {t1:'YDG',  t2:'WC',   w:null, sc:null},
+    {t1:'QOR',  t2:'SRG',  w:null, sc:null},
+    {t1:'XORA', t2:'SAD',  w:null, sc:null},
+    {t1:'MC',   t2:'FAKE', w:null, sc:null},
   ],
-  r3:  [ // 1-1 pool — filled after R2
-    {t1:null,t2:null,w:null},
-    {t1:null,t2:null,w:null},
-    {t1:null,t2:null,w:null},
-    {t1:null,t2:null,w:null},
+  r3: [ /* 1-1 pool */
+    {t1:'FAKE', t2:'FLY',  w:null, sc:null},
+    {t1:'WC',   t2:'WU',   w:null, sc:null},
+    {t1:'OAF',  t2:'SAD',  w:null, sc:null},
+    {t1:'MU',   t2:'QOR',  w:null, sc:null},
   ],
 };
 
@@ -506,77 +513,17 @@ function loadData() {
 function getRecords() {
   const rec = {};
   Object.keys(TEAMS).forEach(k => { rec[k] = {w:0,l:0,status:'tbd'}; });
-  /* R1 */
-  DATA.r1.forEach(m => {
+  [...DATA.r1, ...DATA.r2a, ...DATA.r2b, ...DATA.r3].forEach(m => {
+    if (!m.t1 || !m.t2 || m.w === null) return;
     if (m.w === 1) { rec[m.t1].w++; rec[m.t2].l++; }
-    else if (m.w === 2) { rec[m.t2].w++; rec[m.t1].l++; }
+    else           { rec[m.t2].w++; rec[m.t1].l++; }
   });
-  /* R2 */
-  [...DATA.r2a, ...DATA.r2b].forEach(m => {
-    if (!m.t1 || !m.t2) return;
-    if (m.w === 1) { rec[m.t1].w++; rec[m.t2].l++; }
-    else if (m.w === 2) { rec[m.t2].w++; rec[m.t1].l++; }
-  });
-  /* R3 */
-  DATA.r3.forEach(m => {
-    if (!m.t1 || !m.t2) return;
-    if (m.w === 1) { rec[m.t1].w++; rec[m.t2].l++; }
-    else if (m.w === 2) { rec[m.t2].w++; rec[m.t1].l++; }
-  });
-  /* status */
   Object.keys(rec).forEach(k => {
     const r = rec[k];
     if (r.w >= 2) r.status = 'adv';
     else if (r.l >= 2) r.status = 'elim';
-    else r.status = 'tbd';
   });
   return rec;
-}
-
-/* Pool helpers */
-function getPoolAfterR1(result) {
-  const rec = {};
-  Object.keys(TEAMS).forEach(k => { rec[k] = 0; });
-  DATA.r1.forEach(m => {
-    if (m.w === 1) { rec[m.t1]++; }
-    else if (m.w === 2) { rec[m.t2]++; }
-  });
-  return Object.keys(rec).filter(k => rec[k] === result);
-}
-
-function populateR2() {
-  const r1Done = DATA.r1.every(m => m.w !== null);
-  if (!r1Done) return;
-  const pool1 = getPoolAfterR1(1); // 1-0
-  const pool0 = getPoolAfterR1(0); // 0-1
-  /* Only populate if slots are null */
-  if (DATA.r2a.every(m => m.t1 === null)) {
-    for (let i = 0; i < 4; i++) {
-      DATA.r2a[i].t1 = pool1[i*2]   || null;
-      DATA.r2a[i].t2 = pool1[i*2+1] || null;
-    }
-  }
-  if (DATA.r2b.every(m => m.t1 === null)) {
-    for (let i = 0; i < 4; i++) {
-      DATA.r2b[i].t1 = pool0[i*2]   || null;
-      DATA.r2b[i].t2 = pool0[i*2+1] || null;
-    }
-  }
-}
-
-function populateR3() {
-  const r2Done = [...DATA.r2a, ...DATA.r2b].every(m => !m.t1 || m.w !== null);
-  if (!r2Done) return;
-  /* 1-1 teams: lost in R2a → 1-1; won in R2b → 1-1 */
-  const r2aLosers = DATA.r2a.map(m => m.w ? (m.w===1?m.t2:m.t1) : null).filter(Boolean);
-  const r2bWinners = DATA.r2b.map(m => m.w ? (m.w===1?m.t1:m.t2) : null).filter(Boolean);
-  const pool11 = [...r2aLosers, ...r2bWinners];
-  if (DATA.r3.every(m => m.t1 === null) && pool11.length >= 8) {
-    for (let i = 0; i < 4; i++) {
-      DATA.r3[i].t1 = pool11[i*2]   || null;
-      DATA.r3[i].t2 = pool11[i*2+1] || null;
-    }
-  }
 }
 
 /* ── Render ── */
@@ -590,55 +537,50 @@ function showRound(r) {
 }
 
 function renderContent() {
-  populateR2();
-  populateR3();
   const rec = getRecords();
   let html = '';
 
-  /* ── Standings ── */
+  /* standings */
   const teams = Object.keys(TEAMS).sort((a,b) => {
-    const ra = rec[a], rb = rec[b];
-    if (ra.status === 'adv' && rb.status !== 'adv') return -1;
-    if (rb.status === 'adv' && ra.status !== 'adv') return 1;
-    if (ra.status === 'elim' && rb.status !== 'elim') return 1;
-    if (rb.status === 'elim' && ra.status !== 'elim') return -1;
-    return (rb.w - ra.w) || (ra.l - rb.l);
+    const ra=rec[a], rb=rec[b];
+    if (ra.status==='adv'  && rb.status!=='adv')  return -1;
+    if (rb.status==='adv'  && ra.status!=='adv')  return 1;
+    if (ra.status==='elim' && rb.status!=='elim') return 1;
+    if (rb.status==='elim' && ra.status!=='elim') return -1;
+    return (rb.w-ra.w)||(ra.l-rb.l);
   });
-
   html += `<div class="standings-panel">
     <div class="standings-header"><span class="standings-title">📊 현재 순위</span></div>
     <div class="standings-grid">`;
   teams.forEach(k => {
-    const t = TEAMS[k], r = rec[k];
-    const cls = r.status === 'adv' ? 'adv' : r.status === 'elim' ? 'elim' : '';
+    const t=TEAMS[k], r=rec[k];
+    const cls = r.status==='adv'?'adv':r.status==='elim'?'elim':'';
     html += `<div class="standing-row ${cls}">
       <div class="st-logo"><img src="${t.logo}" alt="${t.abbr}" onerror="this.style.display='none'"></div>
       <span class="st-abbr">${t.abbr}</span>
       <span class="st-record">${r.w}-${r.l}</span>
-      ${r.status==='adv' ? '<span class="st-badge adv-badge">ADV</span>' : r.status==='elim' ? '<span class="st-badge elim-badge">ELIM</span>' : ''}
+      ${r.status==='adv'?'<span class="st-badge adv-badge">ADV</span>':r.status==='elim'?'<span class="st-badge elim-badge">ELIM</span>':''}
     </div>`;
   });
   html += `</div></div>`;
 
-  /* ── Rounds ── */
-  const showAll = curRound === 'all';
-
-  if (showAll || curRound === 'r1') html += renderRound('ROUND 1', '0-0 풀 · 8경기', DATA.r1, 'r1');
-  if (showAll || curRound === 'r2') html += renderR2();
-  if (showAll || curRound === 'r3') html += renderRound('ROUND 3', '1-1 풀 · 4경기', DATA.r3, 'r3');
+  const showAll = curRound==='all';
+  if (showAll||curRound==='r1') html += renderRound('ROUND 1','0-0 풀 · 8경기',DATA.r1,'r1');
+  if (showAll||curRound==='r2') html += renderR2();
+  if (showAll||curRound==='r3') html += renderRound('ROUND 3','1-1 풀 · 4경기',DATA.r3,'r3');
 
   document.getElementById('content').innerHTML = html;
 }
 
 function roundStatus(matches) {
-  if (matches.every(m => !m.t1 && !m.t2)) return 'pending';
-  if (matches.filter(m=>m.t1&&m.t2).every(m => m.w !== null)) return 'done';
+  if (matches.every(m=>m.w===null)) return 'pending';
+  if (matches.every(m=>m.w!==null)) return 'done';
   return 'live';
 }
 
 function renderRound(title, desc, matches, key) {
   const st = roundStatus(matches);
-  const cols = matches.length <= 4 ? 'g4' : 'g2';
+  const cols = matches.length<=4?'g4':'g2';
   let html = `<div class="bracket-sec">
     <div class="pc pc-tl"></div><div class="pc pc-tr"></div>
     <div class="pc pc-bl"></div><div class="pc pc-br"></div>
@@ -647,22 +589,15 @@ function renderRound(title, desc, matches, key) {
       <span class="grp-badge ${st}">${st==='done'?'DONE':st==='live'?'LIVE':'UPCOMING'}</span>
       <span class="grp-desc">${desc}</span>
     </div>
-    <div class="panel-body">
-      <div class="match-grid ${cols}">`;
-
-  matches.forEach((m, i) => {
-    html += renderMatchCard(m, key, i);
-  });
-
+    <div class="panel-body"><div class="match-grid ${cols}">`;
+  matches.forEach((m,i) => { html += renderMatchCard(m,key,i); });
   html += `</div></div></div>`;
   return html;
 }
 
 function renderR2() {
-  const r2Done = [...DATA.r2a, ...DATA.r2b].every(m => !m.t1 || m.w !== null);
-  const r2Live = [...DATA.r2a, ...DATA.r2b].some(m => m.t1 && m.w !== null);
-  const st = r2Done ? 'done' : (DATA.r1.every(m=>m.w!==null) ? 'live' : 'pending');
-
+  const all = [...DATA.r2a,...DATA.r2b];
+  const st = all.every(m=>m.w!==null)?'done':all.some(m=>m.w!==null)?'live':'pending';
   let html = `<div class="bracket-sec">
     <div class="pc pc-tl"></div><div class="pc pc-tr"></div>
     <div class="pc pc-bl"></div><div class="pc pc-br"></div>
@@ -674,36 +609,40 @@ function renderR2() {
     <div class="panel-body">
       <div class="sub-label">1-0 풀</div>
       <div class="match-grid g4">`;
-  DATA.r2a.forEach((m,i) => { html += renderMatchCard(m,'r2a',i); });
-  html += `</div>
-      <div class="sub-label" style="margin-top:.8rem">0-1 풀</div>
+  DATA.r2a.forEach((m,i) => { html+=renderMatchCard(m,'r2a',i); });
+  html += `</div><div class="sub-label" style="margin-top:.8rem">0-1 풀</div>
       <div class="match-grid g4">`;
-  DATA.r2b.forEach((m,i) => { html += renderMatchCard(m,'r2b',i); });
+  DATA.r2b.forEach((m,i) => { html+=renderMatchCard(m,'r2b',i); });
   html += `</div></div></div>`;
   return html;
 }
 
 function renderMatchCard(m, rndKey, idx) {
-  const t1 = m.t1 ? TEAMS[m.t1] : null;
-  const t2 = m.t2 ? TEAMS[m.t2] : null;
+  const t1=TEAMS[m.t1], t2=TEAMS[m.t2];
   const isAdmin = window.vctIsAdmin && window.vctIsAdmin();
-  const clickAttr = isAdmin && t1 && t2 ? `onclick="openScore('${rndKey}',${idx})"` : '';
-  const hasCls = m.w !== null ? 'has-result' : '';
+  const clickAttr = isAdmin ? `onclick="openScore('${rndKey}',${idx})"` : '';
+  const hasCls = m.w!==null?'has-result':'';
+
+  function scoreStr(winSlot, mySlot) {
+    if (m.w===null) return '';
+    if (!m.sc) return m.w===mySlot?'W':'L';
+    const [a,b] = m.sc.split('-').map(Number);
+    return m.w===mySlot ? `${a}-${b}` : `${b}-${a}`;
+  }
 
   function teamRow(t, slot) {
-    if (!t) return `<div class="mt-row tbd"><div class="mt-logo"></div><div class="mt-info"><span class="mt-abbr">TBD</span></div></div>`;
-    const win = m.w === slot;
+    const win = m.w===slot;
     return `<div class="mt-row ${win?'win':''}">
       <div class="mt-logo"><img src="${t.logo}" alt="${t.abbr}" onerror="this.style.display='none'"></div>
       <div class="mt-info"><span class="mt-abbr">${t.abbr}</span><span class="mt-name">${t.name}</span></div>
-      <span class="mt-score">${win?'W':m.w?'L':''}</span>
+      <span class="mt-score">${scoreStr(m.w,slot)}</span>
     </div>`;
   }
 
   return `<div class="match-card ${hasCls}" ${clickAttr}>
     <div class="match-num-row">
       <span class="match-num-txt">M${idx+1}</span>
-      <span class="match-bo-badge">Bo1</span>
+      <span class="match-bo-badge">Bo3</span>
     </div>
     ${teamRow(t1,1)}
     <div class="match-vs"><div class="match-vs-line"></div><span class="match-vs-txt">VS</span><div class="match-vs-line"></div></div>
@@ -712,25 +651,23 @@ function renderMatchCard(m, rndKey, idx) {
 }
 
 /* ── Score overlay ── */
-let _curKey = null, _curIdx = null, _selW = null;
+let _curKey=null, _curIdx=null, _selW=null, _selSc=null;
 
 function openScore(rndKey, idx) {
-  _curKey = rndKey; _curIdx = idx; _selW = null;
-  const rnd = rndKey === 'r2a' ? DATA.r2a : rndKey === 'r2b' ? DATA.r2b : DATA[rndKey];
+  _curKey=rndKey; _curIdx=idx;
+  const rnd = rndKey==='r2a'?DATA.r2a:rndKey==='r2b'?DATA.r2b:DATA[rndKey];
   const m = rnd[idx];
-  const t1 = m.t1 ? TEAMS[m.t1] : null;
-  const t2 = m.t2 ? TEAMS[m.t2] : null;
+  const t1=TEAMS[m.t1], t2=TEAMS[m.t2];
 
-  function setTeam(elId, logoId, abbrId, t, slot) {
-    const el = document.getElementById(elId);
-    document.getElementById(logoId).innerHTML = t ? `<img src="${t.logo}" alt="${t.abbr}" onerror="this.style.display='none'" style="width:100%;height:100%;object-fit:contain">` : '';
-    document.getElementById(abbrId).textContent = t ? t.abbr : 'TBD';
-    el.classList.toggle('selected', m.w === slot);
+  function setTeam(elId,logoId,abbrId,t,slot) {
+    document.getElementById(logoId).innerHTML = `<img src="${t.logo}" alt="${t.abbr}" onerror="this.style.display='none'" style="width:100%;height:100%;object-fit:contain">`;
+    document.getElementById(abbrId).textContent = t.abbr;
+    document.getElementById(elId).classList.toggle('selected', m.w===slot);
   }
   setTeam('sbT1','sbT1Logo','sbT1Abbr',t1,1);
   setTeam('sbT2','sbT2Logo','sbT2Abbr',t2,2);
-  _selW = m.w;
-
+  _selW = m.w; _selSc = m.sc;
+  _updateScoreBtns();
   document.getElementById('scoreOverlay').classList.add('open');
 }
 
@@ -740,35 +677,36 @@ function selectWinner(slot) {
   document.getElementById('sbT2').classList.toggle('selected', slot===2);
 }
 
+function selectScore(sc) {
+  _selSc = sc;
+  _updateScoreBtns();
+}
+
+function _updateScoreBtns() {
+  document.getElementById('sopt20').classList.toggle('selected', _selSc==='2-0');
+  document.getElementById('sopt21').classList.toggle('selected', _selSc==='2-1');
+}
+
 function closeScore() {
   document.getElementById('scoreOverlay').classList.remove('open');
-  _curKey = null; _curIdx = null; _selW = null;
+  _curKey=null; _curIdx=null; _selW=null; _selSc=null;
 }
 
 function saveResult() {
-  if (_selW === null || _curKey === null) { closeScore(); return; }
-  const rnd = _curKey === 'r2a' ? DATA.r2a : _curKey === 'r2b' ? DATA.r2b : DATA[_curKey];
+  if (_selW===null||_curKey===null) { closeScore(); return; }
+  const rnd = _curKey==='r2a'?DATA.r2a:_curKey==='r2b'?DATA.r2b:DATA[_curKey];
   rnd[_curIdx].w = _selW;
-  /* If R1 done, populate R2 slots */
-  if (_curKey === 'r1' && DATA.r1.every(m=>m.w!==null)) {
-    DATA.r2a = [{t1:null,t2:null,w:null},{t1:null,t2:null,w:null},{t1:null,t2:null,w:null},{t1:null,t2:null,w:null}];
-    DATA.r2b = [{t1:null,t2:null,w:null},{t1:null,t2:null,w:null},{t1:null,t2:null,w:null},{t1:null,t2:null,w:null}];
-    populateR2();
-  }
-  /* If R2 done, populate R3 slots */
-  if ((_curKey==='r2a'||_curKey==='r2b') && [...DATA.r2a,...DATA.r2b].filter(m=>m.t1&&m.t2).every(m=>m.w!==null)) {
-    DATA.r3 = [{t1:null,t2:null,w:null},{t1:null,t2:null,w:null},{t1:null,t2:null,w:null},{t1:null,t2:null,w:null}];
-    populateR3();
-  }
+  rnd[_curIdx].sc = _selSc;
   saveData();
   closeScore();
   renderContent();
 }
 
 function clearResult() {
-  if (_curKey === null) { closeScore(); return; }
-  const rnd = _curKey === 'r2a' ? DATA.r2a : _curKey === 'r2b' ? DATA.r2b : DATA[_curKey];
+  if (_curKey===null) { closeScore(); return; }
+  const rnd = _curKey==='r2a'?DATA.r2a:_curKey==='r2b'?DATA.r2b:DATA[_curKey];
   rnd[_curIdx].w = null;
+  rnd[_curIdx].sc = null;
   saveData();
   closeScore();
   renderContent();
