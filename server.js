@@ -3377,7 +3377,7 @@ app.post("/api/admin/chiro/find-match", requireAdmin, async (req, res) => {
         const matchAA = chiroTeamMatch(r0.team_a, teamA) && chiroTeamMatch(r0.team_b, teamB);
         const matchAB = chiroTeamMatch(r0.team_a, teamB) && chiroTeamMatch(r0.team_b, teamA);
         if (matchAA || matchAB) {
-          matched = { series, yearMonth: ym, chiroTeamA: r0.team_a, chiroTeamB: r0.team_b, swapped: matchAB };
+          matched = { series, chiroTeamA: r0.team_a, chiroTeamB: r0.team_b, swapped: matchAB };
           break;
         }
       }
