@@ -3227,6 +3227,176 @@ async function processAutoMatchMap(am, map, mapIdx, tsMatchId) {
 }
 
 /* ══════════════════════════════════════════════════════
+   Chiro.gg CSV Storage (admin 전용)
+   월별 CSV.GZ 파일을 DB에 저장·조회·삭제
+   ══════════════════════════════════════════════════════ */
+const zlib = require("zlib");
+
+function parseCSVText(text) {
+  const lines = text.split("\n").filter(l => l.trim());
+  if (!lines.length) return [];
+  const hdrs = splitCSVLine(lines[0]);
+  return lines.slice(1).map(line => {
+    const vals = splitCSVLine(line);
+    const obj = {};
+    hdrs.forEach((h, i) => { obj[h.trim()] = (vals[i] || "").trim(); });
+    return obj;
+  }).filter(r => r[hdrs[0]]);
+}
+function splitCSVLine(line) {
+  const result = []; let cur = "", inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') { inQ = !inQ; }
+    else if (c === "," && !inQ) { result.push(cur); cur = ""; }
+    else cur += c;
+  }
+  result.push(cur);
+  return result;
+}
+function normalizeTeamForMatch(name) {
+  return (name || "").toLowerCase().replace(/[\s:_\-]+/g, "").replace(/esports?|gaming|club|team/g, "");
+}
+function chiroTeamMatch(a, b) {
+  if (!a || !b) return false;
+  const na = normalizeTeamForMatch(a), nb = normalizeTeamForMatch(b);
+  if (na === nb) return true;
+  if (na.includes(nb) || nb.includes(na)) return true;
+  return false;
+}
+
+/* GET /api/admin/chiro/storage */
+app.get("/api/admin/chiro/storage", requireAdmin, async (req, res) => {
+  try {
+    const rows = await pool.query("SELECT key, value FROM app_data WHERE key LIKE 'chiro-storage:%' ORDER BY key DESC");
+    const list = rows.rows.map(r => {
+      const ym = r.key.slice("chiro-storage:".length);
+      let meta = {}; try { const d = JSON.parse(r.value); meta = { savedAt: d.savedAt, hasMaps: !!d.maps, hasPlayers: !!d.players, hasRounds: !!d.rounds }; } catch {}
+      return { yearMonth: ym, ...meta };
+    });
+    res.json(list);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+/* POST /api/admin/chiro/storage  body: {yearMonth, maps?, players?, rounds?} base64 gz */
+app.post("/api/admin/chiro/storage", requireAdmin, async (req, res) => {
+  try {
+    const { yearMonth, maps, players, rounds } = req.body || {};
+    if (!yearMonth || !/^\d{4}-\d{2}$/.test(yearMonth)) return res.status(400).json({ error: "yearMonth 형식 오류 (YYYY-MM)" });
+    const key = `chiro-storage:${yearMonth}`;
+    let existing = {};
+    try { const r = await pool.query("SELECT value FROM app_data WHERE key=$1", [key]); if (r.rows[0]) existing = JSON.parse(r.rows[0].value); } catch {}
+    if (maps)    existing.maps    = maps;
+    if (players) existing.players = players;
+    if (rounds)  existing.rounds  = rounds;
+    existing.savedAt = new Date().toISOString();
+    await pool.query(`INSERT INTO app_data (key,value) VALUES ($1,$2) ON CONFLICT (key) DO UPDATE SET value=$2, updated_at=NOW()`, [key, JSON.stringify(existing)]);
+    res.json({ ok: true, yearMonth, hasMaps: !!existing.maps, hasPlayers: !!existing.players, hasRounds: !!existing.rounds });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+/* DELETE /api/admin/chiro/storage/:yearMonth */
+app.delete("/api/admin/chiro/storage/:yearMonth", requireAdmin, async (req, res) => {
+  try {
+    const ym = req.params.yearMonth;
+    await pool.query("DELETE FROM app_data WHERE key=$1", [`chiro-storage:${ym}`]);
+    res.json({ ok: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+/* POST /api/admin/chiro/find-match  {teamA, teamB, yearMonth?} → series data */
+app.post("/api/admin/chiro/find-match", requireAdmin, async (req, res) => {
+  try {
+    const { teamA, teamB, yearMonth } = req.body || {};
+    if (!teamA || !teamB) return res.status(400).json({ error: "teamA, teamB 필수" });
+
+    /* 검색할 월 목록 결정 */
+    let storageRows;
+    if (yearMonth) {
+      storageRows = await pool.query("SELECT key,value FROM app_data WHERE key=$1", [`chiro-storage:${yearMonth}`]);
+    } else {
+      storageRows = await pool.query("SELECT key,value FROM app_data WHERE key LIKE 'chiro-storage:%' ORDER BY key DESC");
+    }
+
+    for (const row of storageRows.rows) {
+      const ym = row.key.slice("chiro-storage:".length);
+      let stored; try { stored = JSON.parse(row.value); } catch { continue; }
+      if (!stored.maps) continue;
+
+      /* maps gz 파싱 */
+      let mapsText;
+      try {
+        const buf = Buffer.from(stored.maps, "base64");
+        mapsText = zlib.gunzipSync(buf).toString("utf8");
+      } catch { continue; }
+      const mapsRows = parseCSVText(mapsText);
+
+      /* series_id 단위로 그룹 */
+      const seriesMap = {};
+      for (const r of mapsRows) {
+        const sid = r.series_id || (r.match_id || "").split("-")[1];
+        if (!sid) continue;
+        if (!seriesMap[sid]) seriesMap[sid] = { seriesId: sid, matchIds: [], rows: [] };
+        seriesMap[sid].rows.push(r);
+        if (!seriesMap[sid].matchIds.includes(r.match_id)) seriesMap[sid].matchIds.push(r.match_id);
+      }
+
+      /* 팀 이름 퍼지 매칭 */
+      let matched = null;
+      for (const [, series] of Object.entries(seriesMap)) {
+        const r0 = series.rows[0];
+        const matchAA = chiroTeamMatch(r0.team_a, teamA) && chiroTeamMatch(r0.team_b, teamB);
+        const matchAB = chiroTeamMatch(r0.team_a, teamB) && chiroTeamMatch(r0.team_b, teamA);
+        if (matchAA || matchAB) {
+          matched = { series, yearMonth: ym, chiroTeamA: r0.team_a, chiroTeamB: r0.team_b, swapped: matchAB };
+          break;
+        }
+      }
+      if (!matched) continue;
+
+      /* players + rounds 로드 */
+      const { series, chiroTeamA, chiroTeamB, swapped } = matched;
+      let playersRows = [], roundsRows = [];
+      if (stored.players) {
+        try {
+          const pText = zlib.gunzipSync(Buffer.from(stored.players, "base64")).toString("utf8");
+          playersRows = parseCSVText(pText).filter(r => series.matchIds.includes(r.match_id));
+        } catch {}
+      }
+      if (stored.rounds) {
+        try {
+          const rText = zlib.gunzipSync(Buffer.from(stored.rounds, "base64")).toString("utf8");
+          roundsRows = parseCSVText(rText).filter(r => series.matchIds.includes(r.match_id));
+        } catch {}
+      }
+
+      /* maps 정렬 (match_id의 세 번째 숫자 기준) */
+      const sortedMaps = [...series.rows].sort((a, b) => {
+        const ia = parseInt((a.match_id || "").split("-")[2]) || 0;
+        const ib = parseInt((b.match_id || "").split("-")[2]) || 0;
+        return ia - ib;
+      });
+
+      return res.json({
+        found: true, yearMonth: ym, seriesId: series.seriesId,
+        chiroTeamA, chiroTeamB,
+        /* swapped=true: Chiro team_a=Archive teamB, team_b=Archive teamA */
+        suggestedRoleA: swapped ? "b" : "a",
+        mapCount: sortedMaps.length,
+        maps: sortedMaps.map(r => ({
+          matchId: r.match_id, mapName: r.map, date: r.date, event: r.event,
+          scoreA: parseInt(r.score_a) || 0, scoreB: parseInt(r.score_b) || 0,
+          winner: r.winner, aStarted: r.a_started,
+        })),
+        players: playersRows,
+        rounds: roundsRows,
+      });
+    }
+    res.json({ found: false, message: "저장된 CSV에서 일치하는 경기를 찾을 수 없습니다" });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+/* ══════════════════════════════════════════════════════
    Chiro.gg 데이터 임포트 (admin 전용)
    POST /api/admin/chiro/import   : DB 저장
    POST /api/admin/chiro/dry-run  : 미리보기 (DB 미저장)

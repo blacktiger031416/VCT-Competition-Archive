@@ -123,6 +123,18 @@ select.role-sel{width:80px}
 <body>
 <h1>Chiro.gg 데이터 임포터 <span style="font-size:12px;font-weight:400;color:var(--text3)">— Phase 2 / 4</span></h1>
 
+<!-- URL 파라미터 자동 매칭 배너 -->
+<div id="auto-match-banner" style="display:none;padding:10px 24px;background:rgba(91,106,240,.08);border-bottom:1px solid rgba(91,106,240,.2)">
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <span id="auto-match-icon" style="font-size:16px">⚡</span>
+    <div style="flex:1">
+      <div id="auto-match-title" style="font-size:13px;font-weight:700;color:#a0aaff">자동 매칭 모드</div>
+      <div id="auto-match-desc" style="font-size:11px;color:var(--text3);margin-top:1px"></div>
+    </div>
+    <button class="btn btn-ghost" onclick="document.getElementById('auto-match-banner').style.display='none'" style="font-size:11px;padding:4px 8px">✕</button>
+  </div>
+</div>
+
 <div class="layout">
 <!-- 사이드바: 파일 업로드 + 경기 목록 -->
 <div class="sidebar">
@@ -613,6 +625,110 @@ function buildPayload() {
 
   return { matchKey, league, stage, tournament, teamA: archiveTeamA, teamB: archiveTeamB, maps };
 }
+
+/* ── URL 파라미터 자동 매칭 ── */
+(async function autoMatchFromParams() {
+  const params = new URLSearchParams(window.location.search);
+  const matchKey  = params.get('matchKey');
+  const teamA     = params.get('teamA');
+  const teamB     = params.get('teamB');
+  const tournament= params.get('tournament');
+  const matchDate = params.get('matchDate');
+
+  if (!matchKey && !teamA) return;
+
+  /* 배너 표시 */
+  const banner = document.getElementById('auto-match-banner');
+  const titleEl = document.getElementById('auto-match-title');
+  const descEl  = document.getElementById('auto-match-desc');
+  banner.style.display = '';
+  titleEl.textContent = '자동 매칭 중...';
+  descEl.textContent  = `${teamA || '?'} vs ${teamB || '?'}`;
+
+  /* matchKey에서 league/stage 추출 시도 */
+  /* matchKey 형식: tournament|matchFrom|matchId */
+  let league = '', stage = '';
+  if (matchKey) {
+    const parts = matchKey.split('|');
+    if (parts.length >= 1) {
+      const t = parts[0]; /* e.g. "jp_oq_playoffs" */
+      const seg = t.split('_');
+      if (seg.length >= 1) league = seg[0];
+      if (seg.length >= 2) stage  = seg.slice(1).join('_');
+    }
+  }
+
+  try {
+    const tok = localStorage.getItem('vct_token') || '';
+    const r = await fetch('/api/admin/chiro/find-match', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+      body: JSON.stringify({ teamA, teamB }),
+    });
+    const data = await r.json();
+
+    if (!r.ok || !data.found) {
+      titleEl.textContent = '자동 매칭 실패';
+      descEl.textContent = data.error || `${teamA} vs ${teamB} 경기를 저장소에서 찾을 수 없습니다. 파일을 직접 업로드하세요.`;
+      banner.style.background = 'rgba(224,84,84,.08)';
+      banner.querySelector('span').textContent = '⚠️';
+      document.getElementById('auto-match-title').style.color = 'var(--red)';
+      /* matchKey/tournament 는 그래도 채워줌 */
+      if (matchKey) document.getElementById('cfg-matchkey').value = matchKey;
+      if (tournament) document.getElementById('cfg-tournament').value = tournament;
+      if (league) document.getElementById('cfg-league').value = league;
+      if (stage)  document.getElementById('cfg-stage').value  = stage;
+      return;
+    }
+
+    /* 서버 데이터로 csvData 채우기 */
+    csvData.maps    = data.maps    || [];
+    csvData.players = data.players || [];
+    csvData.rounds  = data.rounds  || [];
+
+    /* 파일 업로드 슬롯 UI 업데이트 */
+    if (csvData.maps.length)    { document.getElementById('fn-maps').textContent = `서버 로드 (${data.yearMonth})`; document.getElementById('dz-maps').classList.add('loaded'); }
+    if (csvData.players.length) { document.getElementById('fn-players').textContent = `서버 로드 (${data.yearMonth})`; document.getElementById('dz-players').classList.add('loaded'); }
+    if (csvData.rounds.length)  { document.getElementById('fn-rounds').textContent = `서버 로드 (${data.yearMonth})`; document.getElementById('dz-rounds').classList.add('loaded'); }
+
+    /* 경기 목록 빌드 후 해당 시리즈 자동 선택 */
+    buildMatchList();
+    if (data.seriesId) {
+      selectSeries(data.seriesId);
+      /* seriesId 선택 후 역할 자동 배정 */
+      if (data.suggestedRoleA) {
+        const roleAEl = document.getElementById('role-teamA');
+        const roleBEl = document.getElementById('role-teamB');
+        if (roleAEl) {
+          roleAEl.value = data.suggestedRoleA;
+          roleAEl.dispatchEvent(new Event('change'));
+        }
+        if (roleBEl) {
+          roleBEl.value = data.suggestedRoleA === 'a' ? 'b' : 'a';
+        }
+      }
+    }
+
+    /* 임포트 설정 필드 자동 채우기 */
+    if (matchKey)    document.getElementById('cfg-matchkey').value    = matchKey;
+    if (tournament)  document.getElementById('cfg-tournament').value  = tournament;
+    if (league)      document.getElementById('cfg-league').value      = league;
+    if (stage)       document.getElementById('cfg-stage').value       = stage;
+
+    /* 배너 성공 상태 */
+    document.getElementById('auto-match-icon').textContent = '✅';
+    titleEl.textContent = '자동 매칭 완료';
+    descEl.textContent = `${data.chiroTeamA} vs ${data.chiroTeamB} · ${data.yearMonth} · ${data.mapCount}맵 · 역할: ${data.chiroTeamA}=${data.suggestedRoleA === 'a' ? 'Team A' : 'Team B'}`;
+    banner.style.background = 'rgba(52,199,123,.08)';
+    banner.style.borderBottomColor = 'rgba(52,199,123,.2)';
+    titleEl.style.color = 'var(--green)';
+  } catch (e) {
+    titleEl.textContent = '자동 매칭 오류';
+    descEl.textContent = e.message;
+    document.getElementById('auto-match-icon').textContent = '⚠️';
+    titleEl.style.color = 'var(--red)';
+  }
+})();
 
 /* ── Dry Run ── */
 async function doDryRun() {

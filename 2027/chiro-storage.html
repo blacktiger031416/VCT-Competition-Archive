@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chiro CSV 저장소</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0f12;--bg2:#17171c;--bg3:#1e1e26;--bg4:#25252f;
+  --border:#2e2e3a;--accent:#5b6af0;--green:#34c77b;--red:#e05454;--yellow:#e0b854;
+  --text:#e8e8f0;--text2:#9090a8;--text3:#606078;
+}
+body{background:var(--bg);color:var(--text);font-family:'Pretendard','Noto Sans KR',system-ui,sans-serif;font-size:14px;min-height:100vh;padding:0 0 60px}
+
+.top-bar{display:flex;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--border);background:var(--bg2)}
+.top-bar h1{font-size:16px;font-weight:700;flex:1}
+.top-bar a{color:var(--text2);font-size:12px;text-decoration:none}
+.top-bar a:hover{color:var(--text)}
+
+.container{max-width:900px;margin:0 auto;padding:24px}
+
+/* Add month form */
+.add-panel{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:24px}
+.add-panel h2{font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+.add-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+select,input[type=text]{background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:8px 10px;font-size:13px;outline:none}
+select:focus,input:focus{border-color:var(--accent)}
+.btn{border:none;border-radius:6px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover:not(:disabled){background:#4a59df}
+.btn-ghost{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover:not(:disabled){background:var(--bg4)}
+.btn-red{background:rgba(224,84,84,.15);color:var(--red);border:1px solid rgba(224,84,84,.3)}
+.btn-red:hover:not(:disabled){background:rgba(224,84,84,.25)}
+
+/* Month cards grid */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.month-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.card-header{padding:12px 14px;background:var(--bg4);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.card-header .ym{font-size:15px;font-weight:700;letter-spacing:.04em}
+.card-header .saved{font-size:10px;color:var(--text3)}
+.card-body{padding:14px}
+
+/* File slot */
+.file-slot{margin-bottom:10px}
+.file-slot label{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.file-slot .slot-name{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+.file-slot .slot-status{font-size:10px}
+.slot-ok{color:var(--green)}
+.slot-no{color:var(--text3)}
+.drop-zone{border:1px dashed var(--border);border-radius:6px;padding:8px 10px;cursor:pointer;position:relative;text-align:center;font-size:11px;color:var(--text3);transition:border-color .2s,background .2s}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--accent);background:rgba(91,106,240,.05)}
+.drop-zone.has-file{border-color:var(--green);border-style:solid;color:var(--green)}
+.drop-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+
+.card-footer{padding:10px 14px;border-top:1px solid var(--border);display:flex;gap:8px;align-items:center}
+.card-footer .save-btn{flex:1}
+
+/* Empty state */
+.empty{text-align:center;color:var(--text3);padding:60px 20px;font-size:13px}
+
+/* Toast */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--bg4);border:1px solid var(--border);border-radius:8px;padding:10px 18px;font-size:13px;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <h1>📂 Chiro CSV 저장소</h1>
+  <a href="./chiro-importer.html">→ 임포터 열기</a>
+  <a href="javascript:history.back()">← 뒤로</a>
+</div>
+
+<div class="container">
+  <!-- 새 월 추가 -->
+  <div class="add-panel">
+    <h2>+ 새 월 추가</h2>
+    <div class="add-row">
+      <select id="sel-year"></select>
+      <select id="sel-month">
+        <option value="01">1월</option><option value="02">2월</option>
+        <option value="03">3월</option><option value="04">4월</option>
+        <option value="05">5월</option><option value="06">6월</option>
+        <option value="07">7월</option><option value="08">8월</option>
+        <option value="09">9월</option><option value="10">10월</option>
+        <option value="11">11월</option><option value="12">12월</option>
+      </select>
+      <button class="btn btn-primary" onclick="addMonth()">추가</button>
+      <span style="font-size:11px;color:var(--text3)">파일을 나중에 업로드할 수 있습니다</span>
+    </div>
+  </div>
+
+  <!-- 저장된 월 목록 -->
+  <div id="cards-container">
+    <div class="empty">불러오는 중...</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const TOKEN_KEY = 'vct_token';
+function tok() { return localStorage.getItem(TOKEN_KEY) || ''; }
+function authH() { return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok() }; }
+
+/* 연도 셀렉트 채우기 */
+(function() {
+  const sel = document.getElementById('sel-year');
+  const now = new Date().getFullYear();
+  for (let y = now; y >= 2020; y--) {
+    const o = document.createElement('option');
+    o.value = String(y); o.textContent = y + '년';
+    if (y === now) o.selected = true;
+    sel.appendChild(o);
+  }
+  /* 현재 월 선택 */
+  const cm = String(new Date().getMonth() + 1).padStart(2, '0');
+  document.getElementById('sel-month').value = cm;
+})();
+
+/* 저장된 월 목록 */
+let savedMonths = {}; /* yearMonth → {hasMaps, hasPlayers, hasRounds, savedAt} */
+let pendingFiles = {}; /* yearMonth → {maps?, players?, rounds?} base64 */
+
+async function loadStorage() {
+  const r = await fetch('/api/admin/chiro/storage', { headers: authH() });
+  const list = await r.json();
+  savedMonths = {};
+  list.forEach(m => { savedMonths[m.yearMonth] = m; });
+  renderCards();
+}
+
+function renderCards() {
+  const container = document.getElementById('cards-container');
+  const months = Object.keys(savedMonths).sort().reverse();
+  if (!months.length) {
+    container.innerHTML = '<div class="empty">저장된 CSV 파일이 없습니다<br>위에서 월을 추가하세요</div>';
+    return;
+  }
+  container.innerHTML = '<div class="cards-grid">' + months.map(ym => renderCard(ym)).join('') + '</div>';
+}
+
+function renderCard(ym) {
+  const m = savedMonths[ym];
+  const pf = pendingFiles[ym] || {};
+  const savedAt = m.savedAt ? new Date(m.savedAt).toLocaleDateString('ko') : '-';
+
+  function slotHtml(type, label) {
+    const hasSaved = m['has' + type.charAt(0).toUpperCase() + type.slice(1)];
+    const hasPending = !!pf[type];
+    const statusText = hasPending ? '새 파일 선택됨' : (hasSaved ? '✓ 저장됨' : '없음');
+    const statusClass = hasPending ? 'slot-ok' : (hasSaved ? 'slot-ok' : 'slot-no');
+    const dzClass = hasPending ? 'has-file' : '';
+    return `<div class="file-slot">
+      <label>
+        <span class="slot-name">${label}</span>
+        <span class="slot-status ${statusClass}" id="st-${ym}-${type}">${statusText}</span>
+      </label>
+      <div class="drop-zone ${dzClass}" id="dz-${ym}-${type}">
+        <input type="file" accept=".gz,.csv,.csv.gz" onchange="handleFile('${ym}','${type}',this)">
+        ${hasPending ? (pf[type + '_name'] || '파일 선택됨') : (hasSaved ? '클릭해서 업데이트' : '클릭해서 업로드')}
+      </div>
+    </div>`;
+  }
+
+  return `<div class="month-card" id="card-${ym}">
+    <div class="card-header">
+      <span class="ym">${ym}</span>
+      <span class="saved">저장: ${savedAt}</span>
+    </div>
+    <div class="card-body">
+      ${slotHtml('maps', 'Maps')}
+      ${slotHtml('players', 'Players')}
+      ${slotHtml('rounds', 'Rounds')}
+    </div>
+    <div class="card-footer">
+      <button class="btn btn-primary save-btn" onclick="saveMonth('${ym}')" id="save-${ym}">저장하기</button>
+      <button class="btn btn-red" onclick="deleteMonth('${ym}')">삭제</button>
+    </div>
+  </div>`;
+}
+
+async function handleFile(ym, type, input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (!pendingFiles[ym]) pendingFiles[ym] = {};
+  pendingFiles[ym][type + '_name'] = file.name;
+
+  const ab = await file.arrayBuffer();
+  const b64 = btoa(String.fromCharCode(...new Uint8Array(ab)));
+  pendingFiles[ym][type] = b64;
+
+  /* UI 업데이트 */
+  const st = document.getElementById(`st-${ym}-${type}`);
+  const dz = document.getElementById(`dz-${ym}-${type}`);
+  if (st) { st.textContent = '새 파일 선택됨'; st.className = 'slot-status slot-ok'; }
+  if (dz) dz.classList.add('has-file');
+  /* 파일명을 drop-zone 텍스트로 */
+  const inp = dz?.querySelector('input');
+  if (dz && inp) dz.childNodes.forEach(n => { if (n.nodeType === 3) n.textContent = file.name; });
+}
+
+async function addMonth() {
+  const ym = document.getElementById('sel-year').value + '-' + document.getElementById('sel-month').value;
+  if (savedMonths[ym]) { toast('이미 존재하는 월입니다'); return; }
+  /* 빈 슬롯으로 추가 */
+  savedMonths[ym] = { yearMonth: ym, hasMaps: false, hasPlayers: false, hasRounds: false };
+  renderCards();
+  toast(`${ym} 추가됨 — 파일을 업로드하고 저장하세요`);
+}
+
+async function saveMonth(ym) {
+  const pf = pendingFiles[ym];
+  if (!pf || (!pf.maps && !pf.players && !pf.rounds)) {
+    toast('업로드할 파일을 선택하세요'); return;
+  }
+  const btn = document.getElementById(`save-${ym}`);
+  if (btn) { btn.disabled = true; btn.textContent = '저장 중...'; }
+
+  try {
+    const body = { yearMonth: ym };
+    if (pf.maps)    body.maps    = pf.maps;
+    if (pf.players) body.players = pf.players;
+    if (pf.rounds)  body.rounds  = pf.rounds;
+
+    const r = await fetch('/api/admin/chiro/storage', { method: 'POST', headers: authH(), body: JSON.stringify(body) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    toast(`${ym} 저장 완료`);
+    delete pendingFiles[ym];
+    await loadStorage();
+  } catch (e) {
+    toast('오류: ' + e.message, true);
+    if (btn) { btn.disabled = false; btn.textContent = '저장하기'; }
+  }
+}
+
+async function deleteMonth(ym) {
+  if (!confirm(`${ym} CSV 데이터를 삭제합니다. 계속하시겠습니까?`)) return;
+  await fetch(`/api/admin/chiro/storage/${ym}`, { method: 'DELETE', headers: authH() });
+  toast(`${ym} 삭제됨`);
+  delete savedMonths[ym];
+  delete pendingFiles[ym];
+  renderCards();
+}
+
+function toast(msg, isErr) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.borderColor = isErr ? 'rgba(224,84,84,.4)' : 'var(--border)';
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+loadStorage();
+</script>
+</body>
+</html>

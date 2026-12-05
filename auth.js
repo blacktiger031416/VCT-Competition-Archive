@@ -393,6 +393,65 @@
   }
 
 
+  /* CSV 업데이트 버튼 (admin만, 2027 경로 한정) */
+  var csvStorageBtn = null;
+  (function() {
+    var p = window.location.pathname;
+    var in2027 = p.includes('/2027/');
+    if (!in2027) return;
+    csvStorageBtn = document.createElement("button");
+    csvStorageBtn.type = "button";
+    csvStorageBtn.className = "suggest-trigger-btn";
+    csvStorageBtn.innerHTML = "📂 CSV";
+    csvStorageBtn.title = "Chiro CSV 저장소";
+    csvStorageBtn.style.display = "none";
+    csvStorageBtn.addEventListener("click", function() {
+      window.open('/2027/chiro-storage.html', '_blank');
+    });
+  })();
+
+  /* Match 페이지 Chiro 임포트 floating 버튼 (admin만, MATCH_KEY 있는 페이지) */
+  (function() {
+    if (!window.MATCH_KEY) return;
+    var importBtn = document.createElement("button");
+    importBtn.type = "button";
+    importBtn.id = "chiro-import-float-btn";
+    importBtn.innerHTML = "⚡ Chiro 임포트";
+    importBtn.style.cssText = [
+      "position:fixed",
+      "bottom:24px",
+      "right:24px",
+      "z-index:8900",
+      "display:none",
+      "background:#5b6af0",
+      "color:#fff",
+      "border:none",
+      "border-radius:8px",
+      "padding:10px 16px",
+      "font-size:13px",
+      "font-weight:700",
+      "cursor:pointer",
+      "box-shadow:0 4px 16px rgba(91,106,240,.4)",
+      "transition:background .15s,transform .1s",
+    ].join(";");
+    importBtn.onmouseenter = function() { this.style.background = '#4a59df'; this.style.transform = 'translateY(-2px)'; };
+    importBtn.onmouseleave = function() { this.style.background = '#5b6af0'; this.style.transform = ''; };
+    importBtn.addEventListener("click", function() {
+      var params = new URLSearchParams();
+      if (window.MATCH_KEY)         params.set("matchKey",    window.MATCH_KEY);
+      if (window.MATCH_TEAM_A)      params.set("teamA",       window.MATCH_TEAM_A);
+      if (window.MATCH_TEAM_B)      params.set("teamB",       window.MATCH_TEAM_B);
+      if (window.MATCH_FROM)        params.set("matchFrom",   window.MATCH_FROM);
+      if (window._MATCH_TOURNAMENT) params.set("tournament",  window._MATCH_TOURNAMENT);
+      if (window.MATCH_DATE)        params.set("matchDate",   window.MATCH_DATE);
+      window.open('/2027/chiro-importer.html?' + params.toString(), '_blank');
+    });
+    document.body.appendChild(importBtn);
+
+    /* refreshAuthButtons 에서 호출할 수 있도록 외부로 노출 */
+    window._chiroImportFloatBtn = importBtn;
+  })();
+
   /* 전체 경기 일괄 재적용 버튼 (admin만) */
   var bulkApplyBtn = document.createElement("button");
   bulkApplyBtn.type = "button";
@@ -432,6 +491,8 @@
     var user = getCachedUser();
     /* admin 전용 버튼 */
     rewardBtn.style.display   = (user && user.role === "admin") ? "" : "none";
+    if (csvStorageBtn) csvStorageBtn.style.display = (user && user.role === "admin") ? "" : "none";
+    if (window._chiroImportFloatBtn) window._chiroImportFloatBtn.style.display = (user && user.role === "admin") ? "" : "none";
     if (!user) {
       authBtn.textContent = "로그인";
       authBtn.className = "auth-header-btn";
@@ -466,6 +527,7 @@
     rightGroup.appendChild(bulkApplyBtn);
     rightGroup.appendChild(refreshBtn);
     rightGroup.appendChild(rewardBtn);
+    if (csvStorageBtn) rightGroup.appendChild(csvStorageBtn);
     if (noticeBtn) rightGroup.appendChild(noticeBtn);
     if (suggestBtn) rightGroup.appendChild(suggestBtn);
     rightGroup.appendChild(helpBtn);
@@ -485,6 +547,7 @@
     ].join(";");
     floatWrap.appendChild(refreshBtn);
     floatWrap.appendChild(rewardBtn);
+    if (csvStorageBtn) floatWrap.appendChild(csvStorageBtn);
     if (noticeBtn) floatWrap.appendChild(noticeBtn);
     if (suggestBtn) floatWrap.appendChild(suggestBtn);
     floatWrap.appendChild(helpBtn);
