@@ -3321,54 +3321,34 @@ app.post("/api/admin/chiro/find-match", requireAdmin, async (req, res) => {
     const { teamA, teamB, yearMonth } = req.body || {};
     if (!teamA || !teamB) return res.status(400).json({ error: "teamA, teamB 필수" });
 
+    const fsLib = require("fs");
     const CSV_DIR = path.join(__dirname, "assets", "CSV");
 
-    /* ── 파일시스템 소스 목록 빌드 ── */
+    /* ── 파일시스템 소스만 사용 ── */
     /* 파일명 패턴: {yearMonth}maps.csv.gz / {yearMonth}playermaps.csv.gz / {yearMonth}rounds.csv.gz */
     const fsSources = [];
     try {
-      const files = require("fs").readdirSync(CSV_DIR);
       const ymSet = new Set();
-      files.forEach(f => {
-        const m = f.match(/^(\d{4}-\d{2})/);
-        if (m) ymSet.add(m[1]);
-      });
+      fsLib.readdirSync(CSV_DIR).forEach(f => { const m = f.match(/^(\d{4}-\d{2})/); if (m) ymSet.add(m[1]); });
       for (const ym of [...ymSet].sort().reverse()) {
         if (yearMonth && ym !== yearMonth) continue;
         const mapsFile    = path.join(CSV_DIR, `${ym}maps.csv.gz`);
         const playersFile = path.join(CSV_DIR, `${ym}playermaps.csv.gz`);
         const roundsFile  = path.join(CSV_DIR, `${ym}rounds.csv.gz`);
-        const fs = require("fs");
-        if (!fs.existsSync(mapsFile)) continue;
-        fsSources.push({ ym, mapsFile, playersFile: fs.existsSync(playersFile) ? playersFile : null, roundsFile: fs.existsSync(roundsFile) ? roundsFile : null });
+        if (!fsLib.existsSync(mapsFile)) continue;
+        fsSources.push({ ym, mapsFile, playersFile: fsLib.existsSync(playersFile) ? playersFile : null, roundsFile: fsLib.existsSync(roundsFile) ? roundsFile : null });
       }
     } catch {}
 
-    /* ── DB 소스 목록 빌드 ── */
-    let storageRows;
-    if (yearMonth) {
-      storageRows = await pool.query("SELECT key,value FROM app_data WHERE key=$1", [`chiro-storage:${yearMonth}`]);
-    } else {
-      storageRows = await pool.query("SELECT key,value FROM app_data WHERE key LIKE 'chiro-storage:%' ORDER BY key DESC");
-    }
-    /* DB 소스: key만 보관, 데이터는 필요할 때 개별 쿼리로 로드 (메모리 절약) */
-    const dbSourceKeys = storageRows.rows.map(r => r.key.slice("chiro-storage:".length));
-
     function readGZFile(filePath) {
-      return zlib.gunzipSync(require("fs").readFileSync(filePath)).toString("utf8");
+      return zlib.gunzipSync(fsLib.readFileSync(filePath)).toString("utf8");
     }
-    async function readGZDB(ym, field) {
-      const r = await pool.query("SELECT value FROM app_data WHERE key=$1", [`chiro-storage:${ym}`]);
-      if (!r.rows[0]) return null;
-      const stored = JSON.parse(r.rows[0].value);
-      if (!stored[field]) return null;
-      return zlib.gunzipSync(Buffer.from(stored[field], "base64")).toString("utf8");
-    }
-
-    const allSources = [
-      ...fsSources.map(s => ({ ym: s.ym, getMaps: () => readGZFile(s.mapsFile), getPlayers: s.playersFile ? () => readGZFile(s.playersFile) : null, getRounds: s.roundsFile ? () => readGZFile(s.roundsFile) : null })),
-      ...dbSourceKeys.map(ym => ({ ym, getMaps: () => readGZDB(ym, "maps"), getPlayers: () => readGZDB(ym, "players"), getRounds: () => readGZDB(ym, "rounds") })),
-    ];
+    const allSources = fsSources.map(s => ({
+      ym: s.ym,
+      getMaps:    () => readGZFile(s.mapsFile),
+      getPlayers: s.playersFile ? () => readGZFile(s.playersFile) : null,
+      getRounds:  s.roundsFile  ? () => readGZFile(s.roundsFile)  : null,
+    }));
 
     for (const src of allSources) {
       let mapsText;
