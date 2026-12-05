@@ -110,6 +110,9 @@ body::after{content:'';position:fixed;inset:0;
   letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);
   padding:.2rem .5rem;border-bottom:1px solid var(--bdr);background:rgba(255,255,255,.018);
   display:flex;align-items:center;justify-content:space-between}
+.bcard-bo{font-family:'Barlow Condensed',sans-serif;font-size:7px;font-weight:700;
+  letter-spacing:.08em;padding:1px 4px;border-radius:1px;margin-right:4px}
+.bcard-bo.bo5{color:rgba(220,180,255,.75);border:1px solid rgba(220,180,255,.2);background:rgba(220,180,255,.06)}
 .bcard-edit-hint{font-size:7px;letter-spacing:.08em;color:rgba(0,210,190,.4)}
 .bcard.has-result .bcard-edit-hint{color:rgba(0,210,190,.55)}
 .bcard-detail-link{font-family:'Barlow Condensed',sans-serif;font-size:7px;font-weight:700;
@@ -189,6 +192,11 @@ body::after{content:'';position:fixed;inset:0;
 .sb-body{padding:.9rem 1rem}
 .sb-label{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;
   letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem}
+.sb-bo-badge{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-size:8px;
+  font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:1px 6px;border-radius:2px;
+  margin-left:6px;vertical-align:middle}
+.sb-bo-badge.bo3{background:rgba(0,210,190,.1);color:rgba(0,210,190,.65);border:1px solid rgba(0,210,190,.2)}
+.sb-bo-badge.bo5{background:rgba(220,180,255,.1);color:rgba(220,180,255,.8);border:1px solid rgba(220,180,255,.25)}
 .sb-round-wrap{display:flex;align-items:center;gap:.5rem;margin-bottom:.9rem}
 .sb-round-col{display:flex;flex-direction:column;align-items:center;gap:.35rem;flex:1}
 .sb-round-tname{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:800;
@@ -374,22 +382,24 @@ function isAdmin() { return !!(window.vctIsAdmin && window.vctIsAdmin()); }
 const _KLP = '../assets/teams/VCT 2027/VCT Pacific/Pacific_OQ/Korea/';
 const BASE_LOGO = '../assets/teams/VCT 2027/Base_Logo.png';
 function mkT(abbr, name, file) { return { abbr, name, logo: file ? _KLP+file : null }; }
-function mkM() { return { t1:null, t2:null, s1:null, s2:null, w:null }; }
+function mkM() { return { t1:null, t2:null, s1:null, s2:null, w:null, bo:3 }; }
 
 /* Match data */
+function mkM5() { return { t1:null, t2:null, s1:null, s2:null, w:null, bo:5 }; }
+
 const UB_R1  = [
-  { t1:mkT('NS','Nongshim RedForce','NS.png'),  t2:mkT('FY','For You','FY.webp'),              s1:null,s2:null,w:null },
-  { t1:mkT('2B','ToBe Gaming','2B.webp'),       t2:mkT('NOA','Not Outdone Anywhere','NOA.png'), s1:null,s2:null,w:null },
-  { t1:mkT('VL','VARREL','VL.png'),             t2:mkT('DK','Dplus Esports','DK.png'),          s1:null,s2:null,w:null },
-  { t1:mkT('KRX','Kiwoom DRX','KRX.png'),       t2:mkT('서른어택','서른어택','30A.webp'),        s1:null,s2:null,w:null },
+  { t1:mkT('NS','Nongshim RedForce','NS.png'),  t2:mkT('FY','For You','FY.webp'),              s1:null,s2:null,w:null,bo:3 },
+  { t1:mkT('2B','ToBe Gaming','2B.webp'),       t2:mkT('NOA','Not Outdone Anywhere','NOA.png'), s1:null,s2:null,w:null,bo:3 },
+  { t1:mkT('VL','VARREL','VL.png'),             t2:mkT('DK','Dplus Esports','DK.png'),          s1:null,s2:null,w:null,bo:3 },
+  { t1:mkT('KRX','Kiwoom DRX','KRX.png'),       t2:mkT('서른어택','서른어택','30A.webp'),        s1:null,s2:null,w:null,bo:3 },
 ];
 const UB_QF  = [mkM(), mkM()];
 const UB_WF  = [mkM()];
 const LB_R1  = [mkM(), mkM()];
 const LB_R2  = [mkM(), mkM()];
 const LB_SF  = [mkM()];
-const LB_FIN = [mkM()];
-const GF     = [mkM()];
+const LB_FIN = [mkM5()];
+const GF     = [mkM5()];
 
 /* Propagate */
 function win(m)  { return m.w===1 ? m.t1 : m.w===2 ? m.t2 : null; }
@@ -443,14 +453,16 @@ function cardRow(tm, side, m) {
 function mkCard(m, key, label) {
   const hasRes = m.w !== null;
   const admin = isAdmin();
+  const bo = m.bo || 3;
   const tA = encodeURIComponent(m.t1?.name || m.t1?.abbr || 'TBD');
   const tB = encodeURIComponent(m.t2?.name || m.t2?.abbr || 'TBD');
   const detailUrl = `kr-oq-playoff-match.html?teamA=${tA}&teamB=${tB}&from=kr_oq_playoff&date=${key}`;
+  const boBadge = bo === 5 ? `<span class="bcard-bo bo5">Bo5</span>` : '';
   const adminBtn = admin
     ? `<button class="bcard-admin-btn" onclick="event.stopPropagation();openModal('${key}')">${hasRes?'수정':'결과 입력'}</button>`
     : '';
   return `<div class="bcard${hasRes?' has-result':''}" onclick="location.href='${detailUrl}'" style="cursor:pointer">
-    <div class="bcard-num">${label}${adminBtn}</div>
+    <div class="bcard-num">${boBadge}${label}${adminBtn}</div>
     ${cardRow(m.t1,1,m)}<div class="bcard-sep"></div>${cardRow(m.t2,2,m)}
   </div>`;
 }
@@ -605,10 +617,17 @@ function openModal(key) {
   _curKey = key;
   const m = getMatch(key);
   if (!m) return;
+  const bo = m.bo || 3;
+  const maxW = Math.ceil(bo / 2);
   document.getElementById('sbT1name').textContent = m.t1?.abbr||'TBD';
   document.getElementById('sbT2name').textContent = m.t2?.abbr||'TBD';
   document.getElementById('sbS1').value = m.s1!=null?m.s1:'';
   document.getElementById('sbS2').value = m.s2!=null?m.s2:'';
+  document.getElementById('sbS1').max = maxW;
+  document.getElementById('sbS2').max = maxW;
+  /* Bo 뱃지 */
+  const tit = document.getElementById('sbTitle');
+  tit.innerHTML = `결과 입력 <span class="sb-bo-badge ${bo===5?'bo5':'bo3'}">Bo${bo}</span>`;
   onScoreInput();
   document.getElementById('scoreOverlay').classList.add('open');
   document.getElementById('sbS1').focus();
@@ -618,10 +637,15 @@ function closeScoreModal() {
   _curKey=null;
 }
 function onScoreInput() {
+  const m = _curKey ? getMatch(_curKey) : null;
+  const bo = m?.bo || 3;
+  const maxW = Math.ceil(bo / 2);
   const s1=parseInt(document.getElementById('sbS1').value);
   const s2=parseInt(document.getElementById('sbS2').value);
-  const ok=!isNaN(s1)&&!isNaN(s2)&&s1!==s2;
-  document.getElementById('sbConfirm').disabled=!ok;
+  const valid = !isNaN(s1)&&!isNaN(s2)&&s1!==s2
+    && s1>=0&&s2>=0&&s1<=maxW&&s2<=maxW
+    && (s1===maxW||s2===maxW);
+  document.getElementById('sbConfirm').disabled=!valid;
   const n1=document.getElementById('sbT1name'),n2=document.getElementById('sbT2name');
   const i1=document.getElementById('sbS1'),i2=document.getElementById('sbS2');
   if (!isNaN(s1)&&!isNaN(s2)) {
@@ -634,9 +658,12 @@ function onScoreInput() {
 function confirmScore() {
   const m=getMatch(_curKey);
   if (!m) return;
+  const bo = m.bo || 3;
+  const maxW = Math.ceil(bo / 2);
   const s1=parseInt(document.getElementById('sbS1').value);
   const s2=parseInt(document.getElementById('sbS2').value);
   if (isNaN(s1)||isNaN(s2)||s1===s2) return;
+  if (s1!==maxW&&s2!==maxW) return;
   m.s1=s1; m.s2=s2; m.w=s1>s2?1:2;
   saveState(); closeScoreModal(); render();
 }
