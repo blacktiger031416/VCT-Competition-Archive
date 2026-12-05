@@ -119,6 +119,7 @@ input[type=text]:focus,input[type=search]:focus,select:focus{border-color:var(--
 .match-assign-row .arrow{color:var(--text3);font-size:11px;white-space:nowrap}
 select.role-sel{width:80px}
 </style>
+<script src="/auth.js" defer></script>
 </head>
 <body>
 <h1>Chiro.gg 데이터 임포터 <span style="font-size:12px;font-weight:400;color:var(--text3)">— Phase 2 / 4</span></h1>
@@ -659,7 +660,7 @@ function buildPayload() {
   }
 
   try {
-    const tok = localStorage.getItem('vct_token') || '';
+    const tok = localStorage.getItem('vct_auth_token') || '';
     const r = await fetch('/api/admin/chiro/find-match', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
@@ -739,9 +740,9 @@ async function doDryRun() {
 
   try {
     const r = await fetch('/api/admin/chiro/dry-run', {
-      method: 'POST', headers: {'Content-Type':'application/json'},
+      method: 'POST',
+      headers: {'Content-Type':'application/json', 'Authorization': 'Bearer ' + (localStorage.getItem('vct_auth_token') || '')},
       body: JSON.stringify(payload),
-      credentials: 'include',
     });
     const data = await r.json();
     if (!r.ok) {
@@ -774,9 +775,9 @@ async function doImport() {
 
   try {
     const r = await fetch('/api/admin/chiro/import', {
-      method: 'POST', headers: {'Content-Type':'application/json'},
+      method: 'POST',
+      headers: {'Content-Type':'application/json', 'Authorization': 'Bearer ' + (localStorage.getItem('vct_auth_token') || '')},
       body: JSON.stringify(payload),
-      credentials: 'include',
     });
     const data = await r.json();
     const resEl = document.getElementById('dry-run-result');
