@@ -3310,25 +3310,54 @@ app.post("/api/admin/chiro/find-match", requireAdmin, async (req, res) => {
     const { teamA, teamB, yearMonth } = req.body || {};
     if (!teamA || !teamB) return res.status(400).json({ error: "teamA, teamB 필수" });
 
-    /* 검색할 월 목록 결정 */
+    const CSV_DIR = path.join(__dirname, "assets", "CSV");
+
+    /* ── 파일시스템 소스 목록 빌드 ── */
+    /* 파일명 패턴: {yearMonth}maps.csv.gz / {yearMonth}playermaps.csv.gz / {yearMonth}rounds.csv.gz */
+    const fsSources = [];
+    try {
+      const files = require("fs").readdirSync(CSV_DIR);
+      const ymSet = new Set();
+      files.forEach(f => {
+        const m = f.match(/^(\d{4}-\d{2})/);
+        if (m) ymSet.add(m[1]);
+      });
+      for (const ym of [...ymSet].sort().reverse()) {
+        if (yearMonth && ym !== yearMonth) continue;
+        const mapsFile    = path.join(CSV_DIR, `${ym}maps.csv.gz`);
+        const playersFile = path.join(CSV_DIR, `${ym}playermaps.csv.gz`);
+        const roundsFile  = path.join(CSV_DIR, `${ym}rounds.csv.gz`);
+        const fs = require("fs");
+        if (!fs.existsSync(mapsFile)) continue;
+        fsSources.push({ ym, mapsFile, playersFile: fs.existsSync(playersFile) ? playersFile : null, roundsFile: fs.existsSync(roundsFile) ? roundsFile : null });
+      }
+    } catch {}
+
+    /* ── DB 소스 목록 빌드 ── */
     let storageRows;
     if (yearMonth) {
       storageRows = await pool.query("SELECT key,value FROM app_data WHERE key=$1", [`chiro-storage:${yearMonth}`]);
     } else {
       storageRows = await pool.query("SELECT key,value FROM app_data WHERE key LIKE 'chiro-storage:%' ORDER BY key DESC");
     }
+    const dbSources = storageRows.rows.map(row => ({
+      ym: row.key.slice("chiro-storage:".length),
+      stored: (() => { try { return JSON.parse(row.value); } catch { return null; } })(),
+    })).filter(s => s.stored && s.stored.maps);
 
-    for (const row of storageRows.rows) {
-      const ym = row.key.slice("chiro-storage:".length);
-      let stored; try { stored = JSON.parse(row.value); } catch { continue; }
-      if (!stored.maps) continue;
+    /* ── 소스 순서: 파일시스템 먼저, DB 나중 ── */
+    async function readGZFile(filePath) {
+      return zlib.gunzipSync(require("fs").readFileSync(filePath)).toString("utf8");
+    }
 
-      /* maps gz 파싱 */
+    const allSources = [
+      ...fsSources.map(s => ({ ym: s.ym, getMaps: () => readGZFile(s.mapsFile), getPlayers: s.playersFile ? () => readGZFile(s.playersFile) : null, getRounds: s.roundsFile ? () => readGZFile(s.roundsFile) : null })),
+      ...dbSources.map(s => ({ ym: s.ym, getMaps: () => zlib.gunzipSync(Buffer.from(s.stored.maps, "base64")).toString("utf8"), getPlayers: s.stored.players ? () => zlib.gunzipSync(Buffer.from(s.stored.players, "base64")).toString("utf8") : null, getRounds: s.stored.rounds ? () => zlib.gunzipSync(Buffer.from(s.stored.rounds, "base64")).toString("utf8") : null })),
+    ];
+
+    for (const src of allSources) {
       let mapsText;
-      try {
-        const buf = Buffer.from(stored.maps, "base64");
-        mapsText = zlib.gunzipSync(buf).toString("utf8");
-      } catch { continue; }
+      try { mapsText = await src.getMaps(); } catch { continue; }
       const mapsRows = parseCSVText(mapsText);
 
       /* series_id 단위로 그룹 */
@@ -3357,15 +3386,15 @@ app.post("/api/admin/chiro/find-match", requireAdmin, async (req, res) => {
       /* players + rounds 로드 */
       const { series, chiroTeamA, chiroTeamB, swapped } = matched;
       let playersRows = [], roundsRows = [];
-      if (stored.players) {
+      if (src.getPlayers) {
         try {
-          const pText = zlib.gunzipSync(Buffer.from(stored.players, "base64")).toString("utf8");
+          const pText = await src.getPlayers();
           playersRows = parseCSVText(pText).filter(r => series.matchIds.includes(r.match_id));
         } catch {}
       }
-      if (stored.rounds) {
+      if (src.getRounds) {
         try {
-          const rText = zlib.gunzipSync(Buffer.from(stored.rounds, "base64")).toString("utf8");
+          const rText = await src.getRounds();
           roundsRows = parseCSVText(rText).filter(r => series.matchIds.includes(r.match_id));
         } catch {}
       }
@@ -3378,7 +3407,7 @@ app.post("/api/admin/chiro/find-match", requireAdmin, async (req, res) => {
       });
 
       return res.json({
-        found: true, yearMonth: ym, seriesId: series.seriesId,
+        found: true, yearMonth: src.ym, seriesId: series.seriesId,
         chiroTeamA, chiroTeamB,
         /* swapped=true: Chiro team_a=Archive teamB, team_b=Archive teamA */
         suggestedRoleA: swapped ? "b" : "a",
