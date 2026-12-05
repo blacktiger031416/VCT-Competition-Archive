@@ -294,7 +294,7 @@ function buildMatchList() {
   if (!csvData.maps) return;
   const seriesMap = {};
   for (const row of csvData.maps) {
-    const sid = row.series_id || row.match_id.split('-')[1];
+    const sid = row.series_id || (row.match_id || '').split('-')[1] || row.match_id || 'unknown';
     if (!seriesMap[sid]) seriesMap[sid] = { seriesId: sid, rows: [], matchIds: [] };
     seriesMap[sid].rows.push(row);
     if (!seriesMap[sid].matchIds.includes(row.match_id)) seriesMap[sid].matchIds.push(row.match_id);
