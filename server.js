@@ -3770,7 +3770,7 @@ app.listen(PORT, async () => {
   }, 60 * 1000);
 
   /* ── auto-match 폴링 시작 ── */
-  pollVctMatches();
-  setInterval(pollVctMatches, 60 * 1000);
+  setTimeout(pollVctMatches, 10000); /* 서버 안정화 후 첫 폴링 (10초 지연) */
+  setInterval(pollVctMatches, 5 * 60 * 1000); /* 5분 주기 */
   console.log("[auto-match] 폴링 시작 (1분 주기)");
 });
