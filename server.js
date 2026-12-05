@@ -2959,19 +2959,30 @@ app.post("/api/admin/rebuild-vct-p", requireAdmin, async (req, res) => {
 });
 
 /* ── auto-match 폴링 메인 함수 ───────────────────────── */
+let _pollRunning = false;
 async function pollVctMatches() {
-  const allEventMatches = {};
-  for (const eventId of WATCHED_EVENT_IDS) {
-    try {
-      const res  = await fetch(`https://api.thespike.gg/matches?eventId=${eventId}`);
-      if (!res.ok) continue;
-      const data = await res.json();
-      allEventMatches[eventId] = Array.isArray(data) ? data : (data.matches || data.data || []);
-    } catch (e) {
-      console.error(`[auto-match] eventId ${eventId} 폴링 오류:`, e.message);
+  if (_pollRunning) { console.log("[auto-match] 이전 폴링 진행 중 — 스킵"); return; }
+  _pollRunning = true;
+  try {
+    const allEventMatches = {};
+    const FETCH_TIMEOUT = 20000; /* 20초 타임아웃 */
+    for (const eventId of WATCHED_EVENT_IDS) {
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT);
+        const res = await fetch(`https://api.thespike.gg/matches?eventId=${eventId}`, { signal: ctrl.signal });
+        clearTimeout(tid);
+        if (!res.ok) continue;
+        const data = await res.json();
+        allEventMatches[eventId] = Array.isArray(data) ? data : (data.matches || data.data || []);
+      } catch (e) {
+        console.error(`[auto-match] eventId ${eventId} 폴링 오류:`, e.message);
+      }
     }
+    await pollAutoMatches(allEventMatches);
+  } finally {
+    _pollRunning = false;
   }
-  await pollAutoMatches(allEventMatches);
 }
 
 /* ── 자동 경기 입력 (Auto-match) ────────────────────────
