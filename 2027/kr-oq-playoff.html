@@ -399,7 +399,7 @@ const LB_R1  = [mkM(), mkM()];
 const LB_R2  = [mkM(), mkM()];
 const LB_SF  = [mkM()];
 const LB_FIN = [mkM5()];
-const GF     = [mkM5()];
+const GF     = [{ t1:null, t2:null, s1:null, s2:null, w:null, bo:5, gf:true }];
 
 /* Propagate */
 function win(m)  { return m.w===1 ? m.t1 : m.w===2 ? m.t2 : null; }
@@ -456,7 +456,8 @@ function mkCard(m, key, label) {
   const bo = m.bo || 3;
   const tA = encodeURIComponent(m.t1?.name || m.t1?.abbr || 'TBD');
   const tB = encodeURIComponent(m.t2?.name || m.t2?.abbr || 'TBD');
-  const detailUrl = `kr-oq-playoff-match.html?teamA=${tA}&teamB=${tB}&from=kr_oq_playoff&date=${key}`;
+  const boSuffix = bo === 5 ? '&bo5=1' + (m.gf ? '&gf=1' : '') : '';
+  const detailUrl = `kr-oq-playoff-match.html?teamA=${tA}&teamB=${tB}&from=kr_oq_playoff&date=${key}${boSuffix}`;
   const boBadge = bo === 5 ? `<span class="bcard-bo bo5">Bo5</span>` : '';
   const adminBtn = admin
     ? `<button class="bcard-admin-btn" onclick="event.stopPropagation();openModal('${key}')">${hasRes?'수정':'결과 입력'}</button>`
