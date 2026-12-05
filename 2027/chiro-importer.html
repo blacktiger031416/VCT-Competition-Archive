@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chiro.gg 데이터 임포터</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0f12;--bg2:#17171c;--bg3:#1e1e26;--bg4:#25252f;
+  --border:#2e2e3a;--accent:#5b6af0;--green:#34c77b;--red:#e05454;--yellow:#e0b854;
+  --text:#e8e8f0;--text2:#9090a8;--text3:#606078;
+}
+body{background:var(--bg);color:var(--text);font-family:'Pretendard','Noto Sans KR',system-ui,sans-serif;font-size:14px;min-height:100vh}
+h1{font-size:18px;font-weight:700;padding:20px 24px 16px;border-bottom:1px solid var(--border);letter-spacing:.02em}
+h2{font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
+h3{font-size:14px;font-weight:600;margin-bottom:8px}
+
+/* Layout */
+.layout{display:flex;height:calc(100vh - 57px)}
+.sidebar{width:280px;flex-shrink:0;border-right:1px solid var(--border);overflow-y:auto;padding:16px}
+.main{flex:1;overflow-y:auto;padding:20px 24px}
+
+/* Panels */
+.panel{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:16px}
+
+/* File upload */
+.drop-zone{border:2px dashed var(--border);border-radius:8px;padding:20px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;position:relative}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--accent);background:rgba(91,106,240,.05)}
+.drop-zone.loaded{border-color:var(--green);border-style:solid}
+.drop-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.drop-zone .icon{font-size:24px;margin-bottom:8px}
+.drop-zone .label{font-size:12px;color:var(--text2)}
+.drop-zone .filename{font-size:12px;color:var(--green);margin-top:4px;font-weight:600}
+
+/* Match list */
+.match-item{padding:8px 10px;border-radius:6px;cursor:pointer;border:1px solid transparent;margin-bottom:4px;transition:background .15s,border-color .15s}
+.match-item:hover{background:var(--bg3)}
+.match-item.active{background:rgba(91,106,240,.12);border-color:var(--accent)}
+.match-item .teams{font-weight:600;font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.match-item .meta{font-size:11px;color:var(--text3);margin-top:2px}
+.match-item .score{font-size:11px;color:var(--text2);float:right;font-weight:500}
+
+/* Search */
+input[type=text],input[type=search],select{
+  background:var(--bg3);border:1px solid var(--border);color:var(--text);
+  border-radius:6px;padding:7px 10px;width:100%;font-size:13px;outline:none;
+  transition:border-color .2s;
+}
+input[type=text]:focus,input[type=search]:focus,select:focus{border-color:var(--accent)}
+.field-row{margin-bottom:10px}
+.field-row label{display:block;font-size:11px;color:var(--text3);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+
+/* Grid */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* Map card */
+.map-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:16px}
+.map-card-header{padding:10px 14px;background:var(--bg4);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.map-card-header .map-name{font-weight:700;font-size:14px}
+.map-card-header .map-score{font-size:16px;font-weight:700;letter-spacing:.04em}
+.map-card-header .score-a{color:var(--green)}
+.map-card-header .score-b{color:var(--red)}
+.map-card-body{padding:12px 14px}
+
+/* Players table */
+.players-table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px}
+.players-table th{color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:4px 6px;text-align:left;border-bottom:1px solid var(--border)}
+.players-table td{padding:5px 6px;border-bottom:1px solid rgba(46,46,58,.5)}
+.players-table tr:last-child td{border-bottom:none}
+.team-label{font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.team-b-label{color:var(--red)}
+.acs-cell{color:var(--yellow);font-weight:600}
+.agent-cell{color:var(--text2)}
+.kda-cell{font-family:monospace;color:var(--text2)}
+
+/* Round viz */
+.rounds-row{display:flex;flex-wrap:wrap;gap:2px;margin-top:8px}
+.rnd{width:16px;height:16px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;cursor:default;position:relative}
+.rnd-a{background:rgba(52,199,123,.2);color:var(--green)}
+.rnd-b{background:rgba(224,84,84,.2);color:var(--red)}
+.rnd-spike{outline:1px solid rgba(255,180,0,.5)}
+.round-legend{display:flex;gap:12px;font-size:10px;color:var(--text3);margin-top:6px}
+.round-legend span{display:flex;align-items:center;gap:4px}
+.rnd-mini{width:10px;height:10px;border-radius:2px;display:inline-block}
+
+/* Import config */
+.import-config{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:16px}
+.warning-box{background:rgba(224,184,84,.08);border:1px solid rgba(224,184,84,.3);border-radius:6px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--yellow)}
+.warning-box ul{margin-top:4px;padding-left:16px}
+.success-box{background:rgba(52,199,123,.08);border:1px solid rgba(52,199,123,.3);border-radius:6px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--green)}
+.error-box{background:rgba(224,84,84,.08);border:1px solid rgba(224,84,84,.3);border-radius:6px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--red)}
+
+/* Buttons */
+.btn{border:none;border-radius:6px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,opacity .15s}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover:not(:disabled){background:#4a59df}
+.btn-ghost{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover:not(:disabled){background:var(--bg4)}
+.btn-green{background:var(--green);color:#0f1f17}
+.btn-green:hover:not(:disabled){background:#2db86e}
+.btn-row{display:flex;gap:8px;margin-top:12px}
+
+/* Badge */
+.badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.badge-green{background:rgba(52,199,123,.15);color:var(--green)}
+.badge-yellow{background:rgba(224,184,84,.15);color:var(--yellow)}
+.badge-red{background:rgba(224,84,84,.15);color:var(--red)}
+
+/* Misc */
+.empty-state{text-align:center;color:var(--text3);padding:40px 20px;font-size:13px}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sep{border:none;border-top:1px solid var(--border);margin:12px 0}
+.section-title{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin:16px 0 8px}
+.match-assign-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px}
+.match-assign-row .team-name{flex:1;padding:5px 8px;background:var(--bg3);border-radius:4px;border:1px solid var(--border);font-weight:600}
+.match-assign-row .arrow{color:var(--text3);font-size:11px;white-space:nowrap}
+select.role-sel{width:80px}
+</style>
+</head>
+<body>
+<h1>Chiro.gg 데이터 임포터 <span style="font-size:12px;font-weight:400;color:var(--text3)">— Phase 2 / 4</span></h1>
+
+<div class="layout">
+<!-- 사이드바: 파일 업로드 + 경기 목록 -->
+<div class="sidebar">
+  <h2 style="margin-bottom:12px">1. CSV 파일 업로드</h2>
+
+  <div class="panel" style="padding:12px">
+    <div class="drop-zone" id="dz-maps">
+      <input type="file" accept=".csv,.gz,.csv.gz" id="file-maps" onchange="handleFile('maps',this)">
+      <div class="icon">📋</div>
+      <div class="label">maps CSV(.gz)</div>
+      <div class="filename" id="fn-maps"></div>
+    </div>
+    <div style="height:8px"></div>
+    <div class="drop-zone" id="dz-players">
+      <input type="file" accept=".csv,.gz,.csv.gz" id="file-players" onchange="handleFile('players',this)">
+      <div class="icon">👥</div>
+      <div class="label">players CSV(.gz)</div>
+      <div class="filename" id="fn-players"></div>
+    </div>
+    <div style="height:8px"></div>
+    <div class="drop-zone" id="dz-rounds">
+      <input type="file" accept=".csv,.gz,.csv.gz" id="file-rounds" onchange="handleFile('rounds',this)">
+      <div class="icon">🔁</div>
+      <div class="label">rounds CSV(.gz)</div>
+      <div class="filename" id="fn-rounds"></div>
+    </div>
+  </div>
+
+  <hr class="sep">
+  <h2 style="margin-bottom:8px">2. 경기 선택</h2>
+  <input type="search" id="match-search" placeholder="팀명 / 이벤트 검색..." oninput="filterMatches(this.value)" style="margin-bottom:10px">
+  <div id="match-list"><div class="empty-state">파일을 업로드하면<br>경기 목록이 표시됩니다</div></div>
+</div>
+
+<!-- 메인: 경기 상세 + 임포트 설정 -->
+<div class="main">
+  <div id="main-empty" class="empty-state" style="margin-top:80px">
+    좌측에서 경기를 선택하세요
+  </div>
+
+  <div id="main-content" style="display:none">
+    <!-- 경기 메타 -->
+    <div class="panel" id="match-meta-panel"></div>
+
+    <!-- 임포트 설정 -->
+    <div class="import-config" id="import-config">
+      <h2 style="margin-bottom:12px">3. 임포트 설정</h2>
+
+      <div class="grid-2">
+        <div class="field-row">
+          <label>Match Key</label>
+          <input type="text" id="cfg-matchkey" placeholder="예: jp_oq_playoffs|jp_oq_playoff|M5">
+        </div>
+        <div class="field-row">
+          <label>League</label>
+          <input type="text" id="cfg-league" placeholder="예: jp">
+        </div>
+        <div class="field-row">
+          <label>Stage</label>
+          <input type="text" id="cfg-stage" placeholder="예: playoffs">
+        </div>
+        <div class="field-row">
+          <label>Tournament</label>
+          <input type="text" id="cfg-tournament" placeholder="예: jp_oq_playoffs">
+        </div>
+      </div>
+
+      <div class="section-title">팀 역할 배정 (Archive 기준)</div>
+      <div id="team-assign-panel" style="margin-bottom:12px"></div>
+
+      <div id="dry-run-result"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="doDryRun()">🔍 미리보기 (Dry Run)</button>
+        <button class="btn btn-green" id="btn-import" onclick="doImport()" disabled>⬆ DB에 임포트</button>
+      </div>
+    </div>
+
+    <!-- 맵별 데이터 미리보기 -->
+    <div id="maps-preview"></div>
+  </div>
+</div>
+</div>
+
+<script>
+/* ── 전역 상태 ── */
+const csvData = { maps: null, players: null, rounds: null };
+let selectedSeries = null;  /* { seriesId, matchIds[], mapsRows[], playersRows[], roundsRows[] } */
+let allSeriesList = [];
+let dryRunOk = false;
+
+/* ── 파일 파싱 유틸 ── */
+async function decompressGZ(arrayBuffer) {
+  const ds = new DecompressionStream('gzip');
+  const writer = ds.writable.getWriter();
+  const reader = ds.readable.getReader();
+  writer.write(new Uint8Array(arrayBuffer));
+  writer.close();
+  const chunks = [];
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+  }
+  const totalLen = chunks.reduce((s, c) => s + c.length, 0);
+  const result = new Uint8Array(totalLen);
+  let offset = 0;
+  for (const c of chunks) { result.set(c, offset); offset += c.length; }
+  return new TextDecoder('utf-8').decode(result);
+}
+
+function parseCSV(text) {
+  const lines = text.split('\n').filter(l => l.trim());
+  if (!lines.length) return [];
+  const headers = splitCSVLine(lines[0]);
+  return lines.slice(1).map(line => {
+    const vals = splitCSVLine(line);
+    const obj = {};
+    headers.forEach((h, i) => { obj[h.trim()] = (vals[i] || '').trim(); });
+    return obj;
+  }).filter(r => r[headers[0]]);
+}
+
+function splitCSVLine(line) {
+  const result = [];
+  let cur = '', inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') { inQ = !inQ; }
+    else if (c === ',' && !inQ) { result.push(cur); cur = ''; }
+    else cur += c;
+  }
+  result.push(cur);
+  return result;
+}
+
+async function handleFile(type, input) {
+  const file = input.files[0];
+  if (!file) return;
+  document.getElementById(`fn-${type}`).textContent = file.name;
+  document.getElementById(`dz-${type}`).classList.add('loaded');
+  const ab = await file.arrayBuffer();
+  let text;
+  if (file.name.endsWith('.gz')) {
+    text = await decompressGZ(ab);
+  } else {
+    text = new TextDecoder('utf-8').decode(ab);
+  }
+  csvData[type] = parseCSV(text);
+  console.log(`[chiro] ${type}: ${csvData[type].length}행 로드`);
+  if (type === 'maps') buildMatchList();
+}
+
+/* ── 경기 목록 빌드 ── */
+function buildMatchList() {
+  if (!csvData.maps) return;
+  const seriesMap = {};
+  for (const row of csvData.maps) {
+    const sid = row.series_id || row.match_id.split('-')[1];
+    if (!seriesMap[sid]) seriesMap[sid] = { seriesId: sid, rows: [], matchIds: [] };
+    seriesMap[sid].rows.push(row);
+    if (!seriesMap[sid].matchIds.includes(row.match_id)) seriesMap[sid].matchIds.push(row.match_id);
+  }
+  allSeriesList = Object.values(seriesMap).sort((a, b) => {
+    const da = a.rows[0]?.date || '';
+    const db = b.rows[0]?.date || '';
+    return db.localeCompare(da);
+  });
+  renderMatchList(allSeriesList);
+}
+
+function renderMatchList(list) {
+  const el = document.getElementById('match-list');
+  if (!list.length) { el.innerHTML = '<div class="empty-state">검색 결과 없음</div>'; return; }
+  el.innerHTML = list.map(s => {
+    const r0 = s.rows[0];
+    const teamA = r0.team_a || '';
+    const teamB = r0.team_b || '';
+    const mapCount = s.rows.length;
+    const scoreA = s.rows.reduce((acc, r) => acc + (parseInt(r.score_a)||0), 0);
+    const scoreB = s.rows.reduce((acc, r) => acc + (parseInt(r.score_b)||0), 0);
+    const winner = s.rows.filter(r=>r.winner===teamA).length > s.rows.filter(r=>r.winner===teamB).length ? teamA : teamB;
+    const mapWinsA = s.rows.filter(r=>r.winner===teamA).length;
+    const mapWinsB = s.rows.filter(r=>r.winner===teamB).length;
+    return `<div class="match-item" id="mi-${s.seriesId}" onclick="selectSeries('${s.seriesId}')">
+      <span class="score">${mapWinsA}:${mapWinsB}</span>
+      <div class="teams">${teamA} vs ${teamB}</div>
+      <div class="meta">${r0.date||''} · ${r0.event||''} · ${mapCount}맵</div>
+    </div>`;
+  }).join('');
+}
+
+function filterMatches(q) {
+  if (!q) { renderMatchList(allSeriesList); return; }
+  const lq = q.toLowerCase();
+  renderMatchList(allSeriesList.filter(s => {
+    const r0 = s.rows[0];
+    return (r0.team_a||'').toLowerCase().includes(lq)
+        || (r0.team_b||'').toLowerCase().includes(lq)
+        || (r0.event||'').toLowerCase().includes(lq)
+        || s.seriesId.includes(lq);
+  }));
+}
+
+/* ── 경기 선택 ── */
+function selectSeries(seriesId) {
+  document.querySelectorAll('.match-item').forEach(el => el.classList.remove('active'));
+  const el = document.getElementById(`mi-${seriesId}`);
+  if (el) el.classList.add('active');
+
+  const series = allSeriesList.find(s => s.seriesId === seriesId);
+  if (!series) return;
+
+  /* players, rounds 연결 */
+  series.playersRows = csvData.players ? csvData.players.filter(r => series.matchIds.includes(r.match_id)) : [];
+  series.roundsRows  = csvData.rounds  ? csvData.rounds.filter(r  => series.matchIds.includes(r.match_id)) : [];
+
+  selectedSeries = series;
+  dryRunOk = false;
+  document.getElementById('btn-import').disabled = true;
+  document.getElementById('main-empty').style.display = 'none';
+  document.getElementById('main-content').style.display = '';
+  renderSeriesDetail(series);
+}
+
+/* ── 경기 상세 렌더링 ── */
+function renderSeriesDetail(series) {
+  const r0 = series.rows[0];
+  const teamA = r0.team_a, teamB = r0.team_b;
+  const mapWinsA = series.rows.filter(r=>r.winner===teamA).length;
+  const mapWinsB = series.rows.filter(r=>r.winner===teamB).length;
+
+  /* 메타 패널 */
+  document.getElementById('match-meta-panel').innerHTML = `
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:2px">시리즈 ID</div>
+        <code style="font-size:12px;color:var(--text2)">${series.seriesId}</code>
+      </div>
+      <div style="flex:1;text-align:center">
+        <div style="font-size:18px;font-weight:700">${teamA} <span style="color:var(--text3)">vs</span> ${teamB}</div>
+        <div style="font-size:28px;font-weight:900;margin:4px 0">
+          <span style="color:var(--green)">${mapWinsA}</span>
+          <span style="color:var(--text3)"> : </span>
+          <span style="color:var(--red)">${mapWinsB}</span>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:2px">날짜</div>
+        <div style="font-size:13px">${r0.date||''}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px">${r0.event||''}</div>
+      </div>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+      <span class="badge badge-${csvData.players?'green':'yellow'}">${csvData.players?'선수 데이터 있음':'선수 파일 미로드'}</span>
+      <span class="badge badge-${csvData.rounds?'green':'yellow'}">${csvData.rounds?'라운드 데이터 있음':'라운드 파일 미로드'}</span>
+      <span class="badge badge-yellow">맵 밴픽 없음 (Chiro 미제공)</span>
+    </div>`;
+
+  /* 팀 배정 패널 */
+  document.getElementById('team-assign-panel').innerHTML = `
+    <div class="match-assign-row">
+      <span class="team-name">${teamA}</span>
+      <span class="arrow">→ Archive에서</span>
+      <select id="role-teamA" class="role-sel" onchange="renderMapsPreview()">
+        <option value="a">Team A (a0-a4)</option>
+        <option value="b">Team B (b0-b4)</option>
+      </select>
+    </div>
+    <div class="match-assign-row">
+      <span class="team-name">${teamB}</span>
+      <span class="arrow">→ Archive에서</span>
+      <select id="role-teamB" class="role-sel" onchange="renderMapsPreview()">
+        <option value="b">Team B (b0-b4)</option>
+        <option value="a">Team A (a0-a4)</option>
+      </select>
+    </div>`;
+
+  /* matchKey 자동 완성 힌트 */
+  const cfgKey = document.getElementById('cfg-matchkey');
+  if (!cfgKey.value) {
+    cfgKey.placeholder = `예: jp_oq_playoffs|jp_oq_playoff|M?`;
+  }
+
+  renderMapsPreview();
+}
+
+/* ── 에이전트 한국어 ── */
+const AGENT_KO = {
+  brimstone:'브림스톤',viper:'바이퍼',omen:'오멘',killjoy:'킬조이',cypher:'사이퍼',
+  sova:'소바',sage:'세이지',phoenix:'피닉스',jett:'제트',reyna:'레이나',raze:'레이즈',
+  breach:'브리치',skye:'스카이',yoru:'요루',astra:'아스트라','kay/o':'케이오',kayo:'케이오',
+  chamber:'체임버',neon:'네온',fade:'페이드',harbor:'하버',gekko:'게코',gecko:'게코',
+  deadlock:'데드록',iso:'아이소',clove:'클로브',vyse:'바이스',tejo:'테호',waylay:'웨이레이',
+  mix:'믹스',veto:'비토',hush:'허쉬',
+};
+const MAP_KO = {
+  ascent:'어센트',bind:'바인드',split:'스플릿',sunset:'선셋',abyss:'어비스',pearl:'펄',
+  breeze:'브리즈',haven:'헤이븐',fracture:'프랙처',lotus:'로터스',icebox:'아이스박스',
+  corrode:'코로드',summit:'서밋',
+};
+function agentKo(name){ return AGENT_KO[(name||'').toLowerCase()] || name; }
+function mapKo(name){ return MAP_KO[(name||'').toLowerCase()] || (name ? name.charAt(0).toUpperCase()+name.slice(1) : ''); }
+
+/* ── 라운드 타입 변환 ── */
+function roundType(outcome, winner_side) {
+  if (outcome==='elim')   return winner_side==='atk' ? 'attack_kill' : 'def_kill';
+  if (outcome==='defuse') return 'def_defuse';
+  if (outcome==='boom')   return 'attack_spike';
+  if (outcome==='time')   return 'def_timeout';
+  return 'def_kill';
+}
+const ROUND_ICON = {
+  attack_kill:'⚔', attack_spike:'💥', def_kill:'🛡', def_defuse:'💎', def_timeout:'⏱',
+};
+
+/* ── 맵 미리보기 렌더링 ── */
+function renderMapsPreview() {
+  if (!selectedSeries) return;
+  const roleA = (document.getElementById('role-teamA')?.value) || 'a';
+  const series = selectedSeries;
+  const r0 = series.rows[0];
+  const chiroTeamA = r0.team_a;
+  const chiroTeamB = r0.team_b;
+
+  /* 시리즈의 각 맵 행 → mapIdx 순으로 정렬 (match_id의 두 번째 숫자 기준) */
+  const sortedMaps = [...series.rows].sort((a, b) => {
+    const idA = parseInt((a.match_id||'').split('-')[2]) || 0;
+    const idB = parseInt((b.match_id||'').split('-')[2]) || 0;
+    return idA - idB;
+  });
+
+  let html = '';
+  sortedMaps.forEach((mapRow, mapIdx) => {
+    const matchId = mapRow.match_id;
+    const mapName = mapKo(mapRow.map);
+
+    /* team score assignment */
+    let scoreA, scoreB, firstAtk;
+    if (roleA === 'a') {
+      scoreA = parseInt(mapRow.score_a)||0;
+      scoreB = parseInt(mapRow.score_b)||0;
+      firstAtk = mapRow.a_started === 'atk' ? 'a' : 'b';
+    } else {
+      scoreA = parseInt(mapRow.score_b)||0;
+      scoreB = parseInt(mapRow.score_a)||0;
+      firstAtk = mapRow.a_started === 'atk' ? 'b' : 'a';
+    }
+
+    /* players */
+    const mapPlayers = series.playersRows.filter(p => p.match_id === matchId);
+    const teamAPlayers = mapPlayers.filter(p => p.team === chiroTeamA)
+      .sort((a,b) => (parseFloat(b.acs)||0)-(parseFloat(a.acs)||0)).slice(0,5);
+    const teamBPlayers = mapPlayers.filter(p => p.team === chiroTeamB)
+      .sort((a,b) => (parseFloat(b.acs)||0)-(parseFloat(a.acs)||0)).slice(0,5);
+    const archiveA = roleA === 'a' ? teamAPlayers : teamBPlayers;
+    const archiveB = roleA === 'a' ? teamBPlayers : teamAPlayers;
+
+    /* rounds */
+    const mapRounds = series.roundsRows.filter(r => r.match_id === matchId)
+      .sort((a,b) => (parseInt(a.round)||0)-(parseInt(b.round)||0));
+
+    /* round winner in archive terms */
+    const roundsArchive = mapRounds.map(r => {
+      let winner;
+      if (r.winner === chiroTeamA) winner = roleA === 'a' ? 'a' : 'b';
+      else winner = roleA === 'a' ? 'b' : 'a';
+      return { winner, type: roundType(r.outcome, r.winner_side), plant_site: r.plant_site };
+    });
+
+    const aWins = roundsArchive.filter(r=>r.winner==='a').length;
+    const bWins = roundsArchive.filter(r=>r.winner==='b').length;
+
+    html += `<div class="map-card">
+      <div class="map-card-header">
+        <span class="map-name">맵 ${mapIdx+1} — ${mapName}</span>
+        <span class="map-score">
+          <span class="score-a">${scoreA}</span>
+          <span style="color:var(--text3)"> : </span>
+          <span class="score-b">${scoreB}</span>
+        </span>
+      </div>
+      <div class="map-card-body">
+        <div class="grid-2">
+          <div>
+            <div class="team-label">Team A (a0-a4) · ${roleA==='a'?chiroTeamA:chiroTeamB}</div>
+            ${renderPlayersTable(archiveA)}
+          </div>
+          <div>
+            <div class="team-label team-b-label">Team B (b0-b4) · ${roleA==='a'?chiroTeamB:chiroTeamA}</div>
+            ${renderPlayersTable(archiveB)}
+          </div>
+        </div>`;
+
+    if (mapRounds.length > 0) {
+      html += `<hr class="sep">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">라운드 (${mapRounds.length}라운드 · A팀 ${aWins}승 / B팀 ${bWins}승)</div>
+        <div class="rounds-row">`;
+      roundsArchive.forEach((r, i) => {
+        const cls = r.winner === 'a' ? 'rnd-a' : 'rnd-b';
+        const spike = r.type === 'attack_spike' || r.type === 'def_defuse' ? 'rnd-spike' : '';
+        html += `<div class="rnd ${cls} ${spike}" title="R${i+1}: ${r.type}${r.plant_site?' site:'+r.plant_site:''}">${ROUND_ICON[r.type]||'•'}</div>`;
+      });
+      html += `</div>
+        <div class="round-legend">
+          <span><div class="rnd-mini" style="background:rgba(52,199,123,.2);outline:none"></div> A팀 승리</span>
+          <span><div class="rnd-mini" style="background:rgba(224,84,84,.2)"></div> B팀 승리</span>
+          <span>⚔ 처치 · 💥 스파이크 폭발 · 💎 해제 · 🛡 방어 처치 · ⏱ 타임아웃</span>
+        </div>`;
+    } else {
+      html += `<div style="font-size:12px;color:var(--text3);margin-top:8px">라운드 파일 미로드</div>`;
+    }
+
+    html += `</div></div>`;
+  });
+
+  document.getElementById('maps-preview').innerHTML = html || '<div class="empty-state">맵 데이터 없음</div>';
+}
+
+function renderPlayersTable(players) {
+  if (!players.length) return '<div style="color:var(--text3);font-size:11px;padding:8px 0">데이터 없음</div>';
+  return `<table class="players-table">
+    <thead><tr><th>#</th><th>닉네임</th><th>에이전트</th><th>ACS</th><th>K/D/A</th></tr></thead>
+    <tbody>${players.map((p,i)=>`<tr>
+      <td style="color:var(--text3)">${i}</td>
+      <td style="font-weight:600">${p.player||''}</td>
+      <td class="agent-cell">${agentKo(p.agent)}</td>
+      <td class="acs-cell">${parseFloat(p.acs||0).toFixed(0)}</td>
+      <td class="kda-cell">${p.k||0}/${p.d||0}/${p.a||0}</td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+}
+
+/* ── Payload 빌드 ── */
+function buildPayload() {
+  if (!selectedSeries) return null;
+  const matchKey  = document.getElementById('cfg-matchkey').value.trim();
+  const league    = document.getElementById('cfg-league').value.trim();
+  const stage     = document.getElementById('cfg-stage').value.trim();
+  const tournament= document.getElementById('cfg-tournament').value.trim();
+  if (!matchKey) { alert('Match Key를 입력하세요'); return null; }
+
+  const roleA = (document.getElementById('role-teamA')?.value) || 'a';
+  const series = selectedSeries;
+  const r0 = series.rows[0];
+  const chiroTeamA = r0.team_a, chiroTeamB = r0.team_b;
+  const archiveTeamA = roleA === 'a' ? chiroTeamA : chiroTeamB;
+  const archiveTeamB = roleA === 'a' ? chiroTeamB : chiroTeamA;
+
+  const sortedMaps = [...series.rows].sort((a, b) => {
+    const idA = parseInt((a.match_id||'').split('-')[2]) || 0;
+    const idB = parseInt((b.match_id||'').split('-')[2]) || 0;
+    return idA - idB;
+  });
+
+  const maps = sortedMaps.map((mapRow, mapIdx) => {
+    const matchId = mapRow.match_id;
+    let scoreA, scoreB, firstAtk;
+    if (roleA === 'a') {
+      scoreA = parseInt(mapRow.score_a)||0; scoreB = parseInt(mapRow.score_b)||0;
+      firstAtk = mapRow.a_started === 'atk' ? 'a' : 'b';
+    } else {
+      scoreA = parseInt(mapRow.score_b)||0; scoreB = parseInt(mapRow.score_a)||0;
+      firstAtk = mapRow.a_started === 'atk' ? 'b' : 'a';
+    }
+
+    const mapPlayers = series.playersRows.filter(p => p.match_id === matchId);
+    const teamAPlayers = mapPlayers.filter(p => p.team === chiroTeamA).sort((a,b)=>(parseFloat(b.acs)||0)-(parseFloat(a.acs)||0)).slice(0,5);
+    const teamBPlayers = mapPlayers.filter(p => p.team === chiroTeamB).sort((a,b)=>(parseFloat(b.acs)||0)-(parseFloat(a.acs)||0)).slice(0,5);
+    const archiveA = roleA === 'a' ? teamAPlayers : teamBPlayers;
+    const archiveB = roleA === 'a' ? teamBPlayers : teamAPlayers;
+
+    const players = {};
+    archiveA.forEach((p,i) => { players[`a${i}`] = { name: p.player, agent: p.agent, acs: parseFloat(p.acs||0), kda: `${p.k||0}/${p.d||0}/${p.a||0}` }; });
+    archiveB.forEach((p,i) => { players[`b${i}`] = { name: p.player, agent: p.agent, acs: parseFloat(p.acs||0), kda: `${p.k||0}/${p.d||0}/${p.a||0}` }; });
+
+    const mapRounds = series.roundsRows.filter(r => r.match_id === matchId)
+      .sort((a,b) => (parseInt(a.round)||0)-(parseInt(b.round)||0));
+    const rounds = mapRounds.map(r => {
+      let winner;
+      if (r.winner === chiroTeamA) winner = roleA === 'a' ? 'a' : 'b';
+      else winner = roleA === 'a' ? 'b' : 'a';
+      return { winner, outcome: r.outcome, winner_side: r.winner_side };
+    });
+
+    return { mapIdx, mapName: mapRow.map, aScore: scoreA, bScore: scoreB, firstAttacker: firstAtk, players, rounds };
+  });
+
+  return { matchKey, league, stage, tournament, teamA: archiveTeamA, teamB: archiveTeamB, maps };
+}
+
+/* ── Dry Run ── */
+async function doDryRun() {
+  const payload = buildPayload();
+  if (!payload) return;
+  const resEl = document.getElementById('dry-run-result');
+  resEl.innerHTML = '<div style="color:var(--text2)"><span class="spinner"></span> 검증 중...</div>';
+
+  try {
+    const r = await fetch('/api/admin/chiro/dry-run', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload),
+      credentials: 'include',
+    });
+    const data = await r.json();
+    if (!r.ok) {
+      resEl.innerHTML = `<div class="error-box">오류: ${data.error}</div>`;
+      return;
+    }
+    resEl.innerHTML = `<div class="success-box">
+      <strong>Dry Run 성공 ✓</strong><br>
+      ${data.teamA} <strong>${data.totalA}</strong> : <strong>${data.totalB}</strong> ${data.teamB}<br>
+      맵 ${data.maps.length}개 · players/rounds/stats/result/vct_p 키 준비됨<br>
+      <code style="font-size:11px">${data.matchKey}</code>
+    </div>`;
+    dryRunOk = true;
+    document.getElementById('btn-import').disabled = false;
+  } catch (e) {
+    resEl.innerHTML = `<div class="error-box">네트워크 오류: ${e.message}</div>`;
+  }
+}
+
+/* ── Import ── */
+async function doImport() {
+  if (!dryRunOk) { alert('먼저 Dry Run을 실행하세요'); return; }
+  if (!confirm('DB에 임포트합니다. 기존 데이터가 덮어씌워질 수 있습니다. 계속하시겠습니까?')) return;
+  const payload = buildPayload();
+  if (!payload) return;
+
+  const btn = document.getElementById('btn-import');
+  btn.disabled = true;
+  btn.textContent = '⬆ 임포트 중...';
+
+  try {
+    const r = await fetch('/api/admin/chiro/import', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload),
+      credentials: 'include',
+    });
+    const data = await r.json();
+    const resEl = document.getElementById('dry-run-result');
+    if (!r.ok) {
+      resEl.innerHTML = `<div class="error-box">임포트 실패: ${data.error}</div>`;
+      btn.disabled = false;
+      btn.textContent = '⬆ DB에 임포트';
+      return;
+    }
+    resEl.innerHTML = `<div class="success-box">
+      <strong>임포트 완료 ✅</strong><br>
+      ${data.teamA} ${data.totalA} : ${data.totalB} ${data.teamB} · 맵 ${data.maps.length}개<br>
+      작성 키: players/rounds/stats/result/vct_p<br>
+      <code style="font-size:11px;display:block;margin-top:4px">${data.matchKey}</code>
+    </div>`;
+    btn.textContent = '✓ 임포트 완료';
+  } catch (e) {
+    document.getElementById('dry-run-result').innerHTML = `<div class="error-box">네트워크 오류: ${e.message}</div>`;
+    btn.disabled = false;
+    btn.textContent = '⬆ DB에 임포트';
+  }
+}
+</script>
+</body>
+</html>

@@ -3226,6 +3226,125 @@ async function processAutoMatchMap(am, map, mapIdx, tsMatchId) {
   return true;
 }
 
+/* ══════════════════════════════════════════════════════
+   Chiro.gg 데이터 임포트 (admin 전용)
+   POST /api/admin/chiro/import   : DB 저장
+   POST /api/admin/chiro/dry-run  : 미리보기 (DB 미저장)
+   ══════════════════════════════════════════════════════ */
+async function chiroImportCore(body, dryRun) {
+  const { matchKey, league, stage, tournament, teamA, teamB, maps: mapsData } = body;
+  if (!matchKey || !teamA || !teamB || !Array.isArray(mapsData) || mapsData.length === 0) {
+    throw new Error("matchKey, teamA, teamB, maps 필수");
+  }
+
+  const written = [];
+  const marksA = [], marksB = [];
+  let totalA = 0, totalB = 0;
+
+  for (const mapEntry of mapsData) {
+    const { mapIdx, mapName, aScore, bScore, firstAttacker, players: playersRaw, rounds: roundsRaw } = mapEntry;
+    if (typeof mapIdx !== "number") continue;
+
+    /* players 에이전트 한국어 변환 */
+    const playersData = {};
+    for (const [slot, p] of Object.entries(playersRaw || {})) {
+      if (!p || !p.name) continue;
+      const agentEn = (p.agent || "").charAt(0).toUpperCase() + (p.agent || "").slice(1).toLowerCase();
+      const agentKoVal = AGENT_EN_TO_KO[agentEn] || _AGENT_LOWER[(p.agent || "").toLowerCase()] || p.agent || "";
+      playersData[slot] = { name: p.name, agent: agentKoVal, acs: p.acs, kda: p.kda };
+    }
+    if (league)     playersData._league     = league;
+    if (stage)      playersData._stage      = stage;
+    if (tournament) playersData._tournament = tournament;
+
+    /* rounds 타입 변환 (Chiro outcome+winner_side → VCT Archive type) */
+    const roundsArr = (roundsRaw || []).map(r => {
+      let type;
+      if (r.outcome === "elim")   type = r.winner_side === "atk" ? "attack_kill" : "def_kill";
+      else if (r.outcome === "defuse") type = "def_defuse";
+      else if (r.outcome === "boom")   type = "attack_spike";
+      else if (r.outcome === "time")   type = "def_timeout";
+      else                             type = "def_kill";
+      return { winner: r.winner, type };
+    });
+
+    /* 맵 이름 한국어 변환 */
+    const mapNameKo = MAP_EN_TO_KO[mapName] || MAP_EN_TO_KO[(mapName||"").charAt(0).toUpperCase()+(mapName||"").slice(1).toLowerCase()] || mapName || "";
+
+    if (!dryRun) {
+      const pKey = `players:${matchKey}:${mapIdx}`;
+      const pVal = JSON.stringify(playersData);
+      await pool.query(`INSERT INTO app_data (key,value) VALUES ($1,$2) ON CONFLICT (key) DO UPDATE SET value=$2, updated_at=NOW()`, [pKey, pVal]);
+      broadcast({ type: "set", key: pKey, value: pVal });
+
+      const rKey = `rounds:${matchKey}:${mapIdx}`;
+      const rVal = JSON.stringify(roundsArr);
+      await pool.query(`INSERT INTO app_data (key,value) VALUES ($1,$2) ON CONFLICT (key) DO UPDATE SET value=$2, updated_at=NOW()`, [rKey, rVal]);
+      broadcast({ type: "set", key: rKey, value: rVal });
+
+      const sKey = `stats:${matchKey}:${mapIdx}`;
+      let existStats = { teamStats: [] };
+      try { const sr = await pool.query("SELECT value FROM app_data WHERE key=$1",[sKey]); if(sr.rows[0]) existStats=JSON.parse(sr.rows[0].value); } catch {}
+      existStats.aScore = aScore; existStats.bScore = bScore; existStats.firstAttacker = firstAttacker || null;
+      const sVal = JSON.stringify(existStats);
+      await pool.query(`INSERT INTO app_data (key,value) VALUES ($1,$2) ON CONFLICT (key) DO UPDATE SET value=$2, updated_at=NOW()`, [sKey, sVal]);
+      broadcast({ type: "set", key: sKey, value: sVal });
+    }
+
+    /* result 집계 */
+    if (aScore > bScore)      { totalA++; marksA.push("O"); marksB.push("X"); }
+    else if (bScore > aScore) { totalB++; marksA.push("X"); marksB.push("O"); }
+    else                      { marksA.push(""); marksB.push(""); }
+
+    written.push({ mapIdx, mapNameKo, aScore, bScore, firstAttacker, playersCount: Object.keys(playersRaw||{}).length, roundsCount: roundsArr.length });
+
+    /* vct_p 업데이트 */
+    if (!dryRun) {
+      for (const [slot, p] of Object.entries(playersData)) {
+        if (slot.startsWith("_") || !p?.name || p.name === "-") continue;
+        const vk = `vct_p:${p.name}`;
+        let vRow = await pool.query("SELECT key,value FROM app_data WHERE lower(key)=lower($1)",[vk]);
+        let vKey = vk, vData = {};
+        if (vRow.rows[0]) { vKey = vRow.rows[0].key; try { vData = JSON.parse(vRow.rows[0].value); } catch {} }
+        if (!vData.maps) vData.maps = [];
+        const existIdx = vData.maps.findIndex(m => m.matchKey === matchKey && m.mapIdx === mapIdx);
+        const entry = { matchKey, mapIdx, league: league||"", ...(stage&&{stage}), ...(tournament&&{tournament}), acs: p.acs, kda: p.kda, agent: p.agent };
+        if (existIdx >= 0) vData.maps[existIdx] = entry; else vData.maps.push(entry);
+        const vVal = JSON.stringify(vData);
+        await pool.query(`INSERT INTO app_data (key,value) VALUES ($1,$2) ON CONFLICT (key) DO UPDATE SET value=$2, updated_at=NOW()`, [vKey, vVal]);
+        broadcast({ type: "set", key: vKey, value: vVal });
+      }
+    }
+  }
+
+  if (!dryRun && marksA.length > 0) {
+    const resultKey = `result:${matchKey}`;
+    const resultVal = JSON.stringify({ scoreA: String(totalA), scoreB: String(totalB), marksA, marksB });
+    await pool.query(`INSERT INTO app_data (key,value) VALUES ($1,$2) ON CONFLICT (key) DO UPDATE SET value=$2, updated_at=NOW()`, [resultKey, resultVal]);
+    broadcast({ type: "set", key: resultKey, value: resultVal });
+
+    const metaKey = `match-meta:${matchKey}`;
+    const metaVal = JSON.stringify({ league: league||"", stage: stage||"", tournament: tournament||"", teamA, teamB });
+    await pool.query(`INSERT INTO app_data (key,value) VALUES ($1,$2) ON CONFLICT (key) DO UPDATE SET value=$2, updated_at=NOW()`, [metaKey, metaVal]);
+  }
+
+  return { matchKey, teamA, teamB, totalA, totalB, marksA, marksB, maps: written };
+}
+
+app.post("/api/admin/chiro/dry-run", requireAdmin, async (req, res) => {
+  try { res.json(await chiroImportCore(req.body, true)); }
+  catch (e) { res.status(400).json({ error: e.message }); }
+});
+
+app.post("/api/admin/chiro/import", requireAdmin, async (req, res) => {
+  try {
+    const result = await chiroImportCore(req.body, false);
+    console.log(`[chiro] import 완료: ${result.matchKey} ${result.teamA} ${result.totalA}:${result.totalB} ${result.teamB}`);
+    res.json({ ok: true, ...result });
+  }
+  catch (e) { res.status(400).json({ error: e.message }); }
+});
+
 async function pollAutoMatches(allEventMatches) {
   try {
     const result = await pool.query("SELECT key, value FROM app_data WHERE key LIKE 'auto-match:%'");
