@@ -3408,9 +3408,10 @@ app.post("/api/admin/chiro/find-match", requireAdmin, async (req, res) => {
         suggestedRoleA: swapped ? "b" : "a",
         mapCount: sortedMaps.length,
         maps: sortedMaps.map(r => ({
-          matchId: r.match_id, mapName: r.map, date: r.date, event: r.event,
+          ...r,
+          matchId: r.match_id, mapName: r.map,
           scoreA: parseInt(r.score_a) || 0, scoreB: parseInt(r.score_b) || 0,
-          winner: r.winner, aStarted: r.a_started,
+          aStarted: r.a_started,
         })),
         players: playersRows,
         rounds: roundsRows,
