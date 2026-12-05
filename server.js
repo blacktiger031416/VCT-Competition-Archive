@@ -3340,19 +3340,23 @@ app.post("/api/admin/chiro/find-match", requireAdmin, async (req, res) => {
     } else {
       storageRows = await pool.query("SELECT key,value FROM app_data WHERE key LIKE 'chiro-storage:%' ORDER BY key DESC");
     }
-    const dbSources = storageRows.rows.map(row => ({
-      ym: row.key.slice("chiro-storage:".length),
-      stored: (() => { try { return JSON.parse(row.value); } catch { return null; } })(),
-    })).filter(s => s.stored && s.stored.maps);
+    /* DB 소스: key만 보관, 데이터는 필요할 때 개별 쿼리로 로드 (메모리 절약) */
+    const dbSourceKeys = storageRows.rows.map(r => r.key.slice("chiro-storage:".length));
 
-    /* ── 소스 순서: 파일시스템 먼저, DB 나중 ── */
-    async function readGZFile(filePath) {
+    function readGZFile(filePath) {
       return zlib.gunzipSync(require("fs").readFileSync(filePath)).toString("utf8");
+    }
+    async function readGZDB(ym, field) {
+      const r = await pool.query("SELECT value FROM app_data WHERE key=$1", [`chiro-storage:${ym}`]);
+      if (!r.rows[0]) return null;
+      const stored = JSON.parse(r.rows[0].value);
+      if (!stored[field]) return null;
+      return zlib.gunzipSync(Buffer.from(stored[field], "base64")).toString("utf8");
     }
 
     const allSources = [
       ...fsSources.map(s => ({ ym: s.ym, getMaps: () => readGZFile(s.mapsFile), getPlayers: s.playersFile ? () => readGZFile(s.playersFile) : null, getRounds: s.roundsFile ? () => readGZFile(s.roundsFile) : null })),
-      ...dbSources.map(s => ({ ym: s.ym, getMaps: () => zlib.gunzipSync(Buffer.from(s.stored.maps, "base64")).toString("utf8"), getPlayers: s.stored.players ? () => zlib.gunzipSync(Buffer.from(s.stored.players, "base64")).toString("utf8") : null, getRounds: s.stored.rounds ? () => zlib.gunzipSync(Buffer.from(s.stored.rounds, "base64")).toString("utf8") : null })),
+      ...dbSourceKeys.map(ym => ({ ym, getMaps: () => readGZDB(ym, "maps"), getPlayers: () => readGZDB(ym, "players"), getRounds: () => readGZDB(ym, "rounds") })),
     ];
 
     for (const src of allSources) {
