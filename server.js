@@ -3,6 +3,7 @@ const path = require("path");
 const { Pool } = require("pg");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const compression = require("compression");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -42,16 +43,40 @@ async function initDB() {
      ON CONFLICT (username) DO NOTHING`,
     [ADMIN_ID, adminHash]
   );
+  /* app_data.key LIKE 쿼리 최적화 — text_pattern_ops 인덱스 */
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS idx_app_data_key_pattern
+    ON app_data (key text_pattern_ops)
+  `).catch(() => {}); /* 이미 존재하면 무시 */
   console.log("DB tables ready");
 }
 initDB().catch((e) => console.error("DB init error:", e.message));
 
 /* ── 미들웨어 ─────────────────────────────────────── */
+/* gzip 압축 — SSE 스트림은 filter로 제외 */
+app.use(compression({
+  filter: (req, res) => {
+    if (req.path === '/api/events') return false;
+    return compression.filter(req, res);
+  },
+  level: 6,
+  threshold: 1024, /* 1KB 미만은 압축 생략 */
+}));
 app.use(express.json({ limit: "10mb" })); /* rebuild-vct-p에서 localData 대량 전송 허용 */
 app.use(express.static(path.join(__dirname), {
   setHeaders: function(res, filePath) {
     if (filePath.endsWith('.html')) {
+      /* HTML: 캐시 없음 (경기 결과 즉시 반영) */
       res.setHeader('Cache-Control', 'no-store');
+    } else if (/\.(png|jpg|jpeg|gif|webp|svg|ico|woff2?|ttf|otf)$/.test(filePath)) {
+      /* 이미지·폰트: 7일 캐시 (변경 시 파일명으로 버스팅) */
+      res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
+    } else if (/\.(js|css)$/.test(filePath)) {
+      /* JS·CSS: 1시간 캐시 (변경 감지 가능) */
+      res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
+    } else if (/\.(gz)$/.test(filePath)) {
+      /* CSV.GZ: 직접 접근 차단 */
+      res.setHeader('Cache-Control', 'private, no-store');
     }
   }
 }));
@@ -783,6 +808,25 @@ app.get("/api/admin/user-count", requireAdmin, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
+});
+
+/* ── 서버 성능 모니터링 (admin 전용) ──────────────── */
+app.get("/api/admin/health", requireAdmin, (req, res) => {
+  const mem = process.memoryUsage();
+  const uptime = process.uptime();
+  res.json({
+    uptime: Math.round(uptime),
+    uptimeHuman: `${Math.floor(uptime/3600)}h ${Math.floor((uptime%3600)/60)}m`,
+    memory: {
+      rss:       Math.round(mem.rss       / 1024 / 1024),
+      heapUsed:  Math.round(mem.heapUsed  / 1024 / 1024),
+      heapTotal: Math.round(mem.heapTotal / 1024 / 1024),
+      external:  Math.round(mem.external  / 1024 / 1024),
+    },
+    sseClients: sseClients.size,
+    pollRunning: _pollRunning,
+    nodeVersion: process.version,
+  });
 });
 
 app.get("/api/admin/storage-info", requireAdmin, async (req, res) => {
