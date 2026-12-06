@@ -4254,8 +4254,6 @@ function applySharedResult() {
       if (slotsB[i]) { slotsB[i].setAttribute('data-v', v || ''); slotsB[i].textContent = v || ''; }
     });
   }
-  if (data.scoreA !== undefined) document.getElementById('score-a').value = data.scoreA;
-  if (data.scoreB !== undefined) document.getElementById('score-b').value = data.scoreB;
   /* 복원된 스코어로 맵 수 재계산 */
   var rA = parseInt(data.scoreA), rB = parseInt(data.scoreB);
   if (!isNaN(rA) && !isNaN(rB) && rA >= 0 && rB >= 0) {
@@ -4265,6 +4263,9 @@ function applySharedResult() {
       if (delta !== 0) changeMapCount(delta);
     }
   }
+  /* changeMapCount/initMapCard 이후 스코어 복원 (4맵+ 새로고침 시 -로 리셋되는 버그 방지) */
+  if (data.scoreA !== undefined) document.getElementById('score-a').value = data.scoreA;
+  if (data.scoreB !== undefined) document.getElementById('score-b').value = data.scoreB;
 }
 // ────────────────────────────────────────────────────────────────
 
