@@ -3659,8 +3659,11 @@ function openOddsEditor(side) {
   var scoreB = parseInt(document.getElementById('score-b')?.value) || 0;
   var actualWinSide = (scoreA > scoreB) ? 'A' : (scoreB > scoreA ? 'B' : null);
   var warnHtml = (actualWinSide && actualWinSide !== side)
-    ? '<div class="odds-ppay-warn">⚠ ' + teamName + '은(는) 이 경기의 패배팀입니다</div>'
+    ? '<div style="font-size:11px;color:#f8b74a;background:rgba(248,183,74,.12);border-radius:4px;padding:5px 8px;margin-bottom:8px;">⚠ ' + teamName + '은(는) 이 경기의 패배팀입니다</div>'
     : '';
+
+  var S_IN = 'width:100%;background:#0d1520;border:1px solid rgba(255,255,255,0.18);border-radius:4px;color:#fff;font-size:13px;padding:7px 8px;outline:none;box-sizing:border-box;';
+  var S_LBL = 'font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:rgba(255,255,255,0.4);display:block;margin-bottom:5px;';
 
   var popup = document.createElement("div");
   popup.className = "odds-popup";
@@ -3671,17 +3674,22 @@ function openOddsEditor(side) {
         '<input type="text" inputmode="decimal" value="' + (predState[key] || "") + '" placeholder="예: 1.61" autofocus />' +
         '<button type="submit">적용</button>' +
       '</form>' +
-      '<div class="odds-ppay-divider"></div>' +
-      '<div class="odds-ppay">' +
-        '<div class="odds-ppay-title">수령액으로 계산</div>' +
+      '<div style="height:1px;background:rgba(255,255,255,0.08);"></div>' +
+      '<div style="padding:12px 16px 14px;">' +
+        '<div style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:10px;">수령액으로 계산</div>' +
         warnHtml +
-        '<div class="odds-ppay-inputs">' +
-          '<input class="odds-ppay-in" id="ppay-stake" type="text" inputmode="decimal" value="100" placeholder="투자금" />' +
-          '<span class="odds-ppay-arrow">→</span>' +
-          '<input class="odds-ppay-in" id="ppay-payout" type="text" inputmode="decimal" placeholder="수령액" />' +
+        '<div style="display:flex;gap:8px;margin-bottom:10px;">' +
+          '<div style="flex:1;min-width:0;">' +
+            '<span style="' + S_LBL + '">투자금</span>' +
+            '<input id="ppay-stake" type="text" inputmode="decimal" value="100" style="' + S_IN + '" />' +
+          '</div>' +
+          '<div style="flex:1;min-width:0;">' +
+            '<span style="' + S_LBL + '">수령액</span>' +
+            '<input id="ppay-payout" type="text" inputmode="decimal" placeholder="예: 161" style="' + S_IN + '" />' +
+          '</div>' +
         '</div>' +
-        '<div class="odds-ppay-preview" id="ppay-preview"></div>' +
-        '<button class="odds-ppay-btn" id="ppay-apply" type="button" disabled>이 배당률 적용</button>' +
+        '<div id="ppay-preview" style="margin-bottom:8px;min-height:0;"></div>' +
+        '<button id="ppay-apply" type="button" disabled style="width:100%;background:#0e9381;border:none;border-radius:4px;color:#fff;font-size:13px;font-weight:700;padding:8px;cursor:default;opacity:0.35;">이 배당률 적용</button>' +
       '</div>' +
     '</div>';
   document.body.appendChild(popup);
@@ -3695,28 +3703,41 @@ function openOddsEditor(side) {
 
   var PAYOUT_RATIO = 0.986, INV_SUM = 1.071;
   var _lastEst = null;
+  var S_ROW = 'display:flex;align-items:center;gap:6px;padding:4px 0;';
+  var S_NM  = 'flex:1;min-width:0;color:rgba(255,255,255,0.65);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+  var S_OD  = 'font-weight:700;font-family:\'Barlow Condensed\',sans-serif;font-size:16px;color:#fff;';
+  var S_PCT = 'font-size:11px;color:rgba(255,255,255,0.4);width:28px;text-align:right;';
+
   function calcPay() {
     var stake  = parseFloat(String(document.getElementById('ppay-stake').value).replace(',', '.'));
     var payout = parseFloat(String(document.getElementById('ppay-payout').value).replace(',', '.'));
     var preview  = document.getElementById('ppay-preview');
     var applyBtn = document.getElementById('ppay-apply');
     if (!isFinite(stake) || stake <= 0 || !isFinite(payout) || payout <= 0) {
-      preview.innerHTML = ''; applyBtn.disabled = true; _lastEst = null; return;
+      preview.innerHTML = ''; applyBtn.disabled = true; applyBtn.style.opacity = '0.35'; applyBtn.style.cursor = 'default'; _lastEst = null; return;
     }
     var w = (payout / stake) / PAYOUT_RATIO;
     var denom = INV_SUM - 1 / w;
     if (w <= 1 || denom <= 0) {
-      preview.innerHTML = '<span style="color:#f66">유효하지 않은 값</span>';
-      applyBtn.disabled = true; _lastEst = null; return;
+      preview.innerHTML = '<span style="font-size:12px;color:#f66;">유효하지 않은 값</span>';
+      applyBtn.disabled = true; applyBtn.style.opacity = '0.35'; applyBtn.style.cursor = 'default'; _lastEst = null; return;
     }
     var l = 1 / denom;
     w = Math.round(w * 100) / 100;
     l = Math.round(l * 100) / 100;
     var pW = Math.round(100 / w), pL = Math.round(100 / l);
     preview.innerHTML =
-      '<div class="ppay-prev-row"><span class="ppay-prev-name">' + teamName  + '</span><span class="ppay-prev-odds">' + w + '</span><span class="ppay-prev-pct">(' + pW + '%)</span></div>' +
-      '<div class="ppay-prev-row"><span class="ppay-prev-name">' + otherName + '</span><span class="ppay-prev-odds">' + l + '</span><span class="ppay-prev-pct">(' + pL + '%)</span></div>';
-    applyBtn.disabled = false; _lastEst = { w: w, l: l };
+      '<div style="' + S_ROW + 'border-bottom:1px solid rgba(255,255,255,0.06);">' +
+        '<span style="' + S_NM + '">' + teamName  + '</span>' +
+        '<span style="' + S_OD + '">' + w + '</span>' +
+        '<span style="' + S_PCT + '">' + pW + '%</span>' +
+      '</div>' +
+      '<div style="' + S_ROW + '">' +
+        '<span style="' + S_NM + '">' + otherName + '</span>' +
+        '<span style="' + S_OD + '">' + l + '</span>' +
+        '<span style="' + S_PCT + '">' + pL + '%</span>' +
+      '</div>';
+    applyBtn.disabled = false; applyBtn.style.opacity = '1'; applyBtn.style.cursor = 'pointer'; _lastEst = { w: w, l: l };
   }
   document.getElementById('ppay-stake').addEventListener('input', calcPay);
   document.getElementById('ppay-payout').addEventListener('input', calcPay);
