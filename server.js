@@ -72,8 +72,8 @@ app.use(express.static(path.join(__dirname), {
       /* 이미지·폰트: 7일 캐시 (변경 시 파일명으로 버스팅) */
       res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
     } else if (/\.(js|css)$/.test(filePath)) {
-      /* JS·CSS: 1시간 캐시 (변경 감지 가능) */
-      res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
+      /* JS·CSS: no-cache (ETag로 변경 감지, 항상 서버 확인) */
+      res.setHeader('Cache-Control', 'no-cache');
     } else if (/\.(gz)$/.test(filePath)) {
       /* CSV.GZ: 직접 접근 차단 */
       res.setHeader('Cache-Control', 'private, no-store');
