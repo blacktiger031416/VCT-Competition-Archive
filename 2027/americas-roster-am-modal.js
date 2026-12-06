@@ -126,7 +126,7 @@ var CSS = `
 .amrm .capacity span { font: 10px var(--mono); letter-spacing: .12em; color: #bc9f88; line-height: 1.6; display: block; }
 .amrm .cap-bars { position: absolute; bottom: 10px; left: 18px; right: 12px; display: flex; gap: 4px; }
 .amrm .cap-bars i { height: 5px; flex: 1; background: #403124; transform: skewX(-20deg); }
-.amrm .cap-bars i.filled { background: var(--a); box-shadow: 0 0 6px #fa9c504d; animation: amrm-slot 5s ease-in-out infinite; animation-delay: calc(var(--i)*-.25s); }
+.amrm .cap-bars i.filled { background: var(--team); box-shadow: 0 0 6px color-mix(in srgb, var(--team) 40%, transparent); animation: amrm-slot 5s ease-in-out infinite; animation-delay: calc(var(--i)*-.25s); }
 .amrm .close {
   position: absolute; right: 13px; top: 12px;
   width: 29px; height: 29px; background: #1a110aa8;
