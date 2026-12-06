@@ -1,6 +1,12 @@
 (function () {
   "use strict";
 
+  /* 구버전 Cito 플로팅 버튼 강제 제거 */
+  document.addEventListener('DOMContentLoaded', function() {
+    var old = document.getElementById('am-cito-btn');
+    if (old) old.remove();
+  });
+
   var TOKEN_KEY = "vct_auth_token";
   var USER_KEY  = "vct_auth_user"; /* { username, role } */
 
