@@ -304,7 +304,7 @@ function buildMatchList() {
     /* 같은 series_id라도 event(Day 1/Day 2 등)가 다르면 별개 경기 */
     const dayTag = extractDay(row.event) || row.date || '';
     const sid = `${rawSid}__${dayTag}`;
-    if (!seriesMap[sid]) seriesMap[sid] = { seriesId: rawSid, uid: sid, rows: [], matchIds: [] };
+    if (!seriesMap[sid]) { seriesMap[sid] = { seriesId: rawSid, uid: sid, rows: [], matchIds: [] }; console.log('[chiro] 새 시리즈:', sid, '|', row.team_a, 'vs', row.team_b, '|', row.event); }
     seriesMap[sid].rows.push(row);
     if (!seriesMap[sid].matchIds.includes(row.match_id)) seriesMap[sid].matchIds.push(row.match_id);
   }
