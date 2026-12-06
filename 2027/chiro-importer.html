@@ -91,6 +91,11 @@ input[type=text]:focus,input[type=search]:focus,select:focus{border-color:var(--
 .success-box{background:rgba(52,199,123,.08);border:1px solid rgba(52,199,123,.3);border-radius:6px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--green)}
 .error-box{background:rgba(224,84,84,.08);border:1px solid rgba(224,84,84,.3);border-radius:6px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--red)}
 
+/* Day filter buttons */
+.day-btn{border:1px solid var(--border);border-radius:4px;padding:3px 8px;font-size:11px;font-weight:600;cursor:pointer;background:var(--bg3);color:var(--text2);transition:background .15s,color .15s,border-color .15s}
+.day-btn:hover{border-color:var(--accent);color:var(--text)}
+.day-btn.active{background:rgba(91,106,240,.2);border-color:var(--accent);color:#a0aaff}
+
 /* Buttons */
 .btn{border:none;border-radius:6px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,opacity .15s}
 .btn:disabled{opacity:.4;cursor:not-allowed}
@@ -166,7 +171,8 @@ select.role-sel{width:80px}
 
   <hr class="sep">
   <h2 style="margin-bottom:8px">2. 경기 선택</h2>
-  <input type="search" id="match-search" placeholder="팀명 / 이벤트 검색..." oninput="filterMatches(this.value)" style="margin-bottom:10px">
+  <input type="search" id="match-search" placeholder="팀명 / 이벤트 검색..." oninput="filterMatches(this.value)" style="margin-bottom:6px">
+  <div id="day-filter-row" style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap"></div>
   <div id="match-list"><div class="empty-state">파일을 업로드하면<br>경기 목록이 표시됩니다</div></div>
 </div>
 
@@ -304,7 +310,47 @@ function buildMatchList() {
     const db = b.rows[0]?.date || '';
     return db.localeCompare(da);
   });
+  activeDayFilter = null;
+  buildDayFilter(allSeriesList);
   renderMatchList(allSeriesList);
+}
+
+function extractDay(event) {
+  const m = (event || '').match(/Day\s*(\d+)/i);
+  return m ? `Day ${m[1]}` : null;
+}
+
+let activeDayFilter = null;
+
+function buildDayFilter(list) {
+  const days = [...new Set(list.map(s => extractDay(s.rows[0]?.event)).filter(Boolean))].sort();
+  const row = document.getElementById('day-filter-row');
+  if (!days.length) { row.innerHTML = ''; return; }
+  row.innerHTML = `<button class="day-btn ${activeDayFilter===null?'active':''}" onclick="setDayFilter(null)">전체</button>`
+    + days.map(d => `<button class="day-btn ${activeDayFilter===d?'active':''}" onclick="setDayFilter('${d}')">${d}</button>`).join('');
+}
+
+function setDayFilter(day) {
+  activeDayFilter = day;
+  applyFilters();
+}
+
+function applyFilters() {
+  const q = document.getElementById('match-search').value;
+  let list = allSeriesList;
+  if (activeDayFilter) list = list.filter(s => extractDay(s.rows[0]?.event) === activeDayFilter);
+  if (q) {
+    const lq = q.toLowerCase();
+    list = list.filter(s => {
+      const r0 = s.rows[0];
+      return (r0.team_a||'').toLowerCase().includes(lq)
+          || (r0.team_b||'').toLowerCase().includes(lq)
+          || (r0.event||'').toLowerCase().includes(lq)
+          || s.seriesId.includes(lq);
+    });
+  }
+  buildDayFilter(allSeriesList);
+  renderMatchList(list);
 }
 
 function renderMatchList(list) {
@@ -314,30 +360,20 @@ function renderMatchList(list) {
     const r0 = s.rows[0];
     const teamA = r0.team_a || '';
     const teamB = r0.team_b || '';
-    const mapCount = s.rows.length;
-    const scoreA = s.rows.reduce((acc, r) => acc + (parseInt(r.score_a)||0), 0);
-    const scoreB = s.rows.reduce((acc, r) => acc + (parseInt(r.score_b)||0), 0);
-    const winner = s.rows.filter(r=>r.winner===teamA).length > s.rows.filter(r=>r.winner===teamB).length ? teamA : teamB;
     const mapWinsA = s.rows.filter(r=>r.winner===teamA).length;
     const mapWinsB = s.rows.filter(r=>r.winner===teamB).length;
+    const day = extractDay(r0.event);
+    const dayBadge = day ? `<span style="background:rgba(91,106,240,.25);color:#a0aaff;border-radius:3px;padding:1px 5px;font-size:10px;font-weight:700;margin-left:4px">${day}</span>` : '';
     return `<div class="match-item" id="mi-${s.seriesId}" onclick="selectSeries('${s.seriesId}')">
       <span class="score">${mapWinsA}:${mapWinsB}</span>
-      <div class="teams">${teamA} vs ${teamB}</div>
-      <div class="meta">${r0.date||''} · ${r0.event||''} · ${mapCount}맵</div>
+      <div class="teams">${teamA} vs ${teamB}${dayBadge}</div>
+      <div class="meta">${r0.date||''} · ${r0.event||''}</div>
     </div>`;
   }).join('');
 }
 
 function filterMatches(q) {
-  if (!q) { renderMatchList(allSeriesList); return; }
-  const lq = q.toLowerCase();
-  renderMatchList(allSeriesList.filter(s => {
-    const r0 = s.rows[0];
-    return (r0.team_a||'').toLowerCase().includes(lq)
-        || (r0.team_b||'').toLowerCase().includes(lq)
-        || (r0.event||'').toLowerCase().includes(lq)
-        || s.seriesId.includes(lq);
-  }));
+  applyFilters();
 }
 
 /* ── 경기 선택 ── */
