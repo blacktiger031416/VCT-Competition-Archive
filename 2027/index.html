@@ -692,7 +692,8 @@ const phases = {
   'kickoff':[
     {id:'americas',flag:'🇧🇷',name:'São Paulo', region:'americas',sub:'Americas',lat:-23.5,lng:-46.6,teams:PARTNER_TEAMS.americas},
     {id:'emea',    flag:'🇩🇪',name:'Berlin',    region:'emea',    sub:'EMEA',    lat:52.5, lng:13.4, teams:PARTNER_TEAMS.emea},
-    {id:'pacific', flag:'🇹🇭',name:'Bangkok',   region:'pacific', sub:'Pacific', lat:13.8, lng:100.5,teams:PARTNER_TEAMS.pacific},
+    {id:'pacific', flag:'🇹🇭',name:'Bangkok',   region:'pacific', sub:'Pacific', lat:13.8, lng:100.5,teams:PARTNER_TEAMS.pacific,
+      oqTeams:[{abbr:'VL', name:'VARREL', logo:`${BASE}/VCT Pacific/Pacific_OQ/Korea/VL.png`, sub:'KR', oqLabel:'KR Open Qualifier'}]},
     {id:'cn',      flag:'🇨🇳',name:'Hangzhou',  region:'cn',      sub:'CN',      lat:30.3, lng:120.2,teams:PARTNER_TEAMS.cn},
   ],
   'masters-seoul':[{id:'seoul',flag:'🇰🇷',name:'Masters Seoul',region:'masters',sub:'International',lat:37.6,lng:127.0}],
@@ -1400,9 +1401,27 @@ function buildKickoffPanelHTML(p, color) {
     </div>`;
   }).join('');
 
+  const knownOQ = p.oqTeams || [];
   let oqHTML = '';
-  for (let i = 0; i < oqCount; i++) {
-    oqHTML += `<div class="team-slot oq-slot" style="animation:oqSlotIn .28s ease ${(teams.length+i)*0.04}s both">
+  knownOQ.forEach((t, i) => {
+    const sc = subColors[t.sub] || `${color}44`;
+    const idx = teams.length + i;
+    oqHTML += `<div class="team-slot oq-slot" style="border-color:${color}33;animation:oqSlotIn .28s ease ${idx*0.04}s both">
+      <div class="team-logo" style="border:1px solid ${color}44">
+        <img src="${t.logo}" alt="${t.abbr}" onerror="this.style.display='none'">
+      </div>
+      <div class="team-info">
+        <div class="team-abbr">${t.abbr}</div>
+        <div class="oq-badge">${t.oqLabel || 'Open Qualifier'}</div>
+      </div>
+      <div style="margin-left:auto;font-family:'Barlow Condensed',sans-serif;font-size:8px;font-weight:700;
+        letter-spacing:.08em;color:${sc};flex-shrink:0;padding-left:.3rem">${t.sub}</div>
+    </div>`;
+  });
+  const tbdCount = oqCount - knownOQ.length;
+  for (let i = 0; i < tbdCount; i++) {
+    const idx = teams.length + knownOQ.length + i;
+    oqHTML += `<div class="team-slot oq-slot" style="animation:oqSlotIn .28s ease ${idx*0.04}s both">
       <div class="team-logo" style="border:1px dashed rgba(255,255,255,.12)">?</div>
       <div class="team-info">
         <div class="team-abbr" style="color:rgba(255,255,255,.25)">TBD</div>
