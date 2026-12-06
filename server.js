@@ -3362,8 +3362,15 @@ app.delete("/api/admin/chiro/storage/:yearMonth", requireAdmin, async (req, res)
 /* POST /api/admin/chiro/find-match  {teamA, teamB, yearMonth?} → series data */
 app.post("/api/admin/chiro/find-match", requireAdmin, async (req, res) => {
   try {
-    const { teamA, teamB, yearMonth } = req.body || {};
+    const { teamA, teamB, yearMonth, matchFrom, matchDate } = req.body || {};
     if (!teamA || !teamB) return res.status(400).json({ error: "teamA, teamB 필수" });
+
+    /* matchFrom(예: kr_oq2)에서 Day 번호 추출 → event 필터링용 */
+    let dayFilter = null;
+    if (matchFrom) {
+      const dm = matchFrom.match(/oq(\d+)/i);
+      if (dm) dayFilter = `Day ${dm[1]}`;
+    }
 
     const fsLib = require("fs");
     const CSV_DIR = path.join(__dirname, "assets", "CSV");
@@ -3415,10 +3422,14 @@ app.post("/api/admin/chiro/find-match", requireAdmin, async (req, res) => {
         const r0 = series.rows[0];
         const matchAA = chiroTeamMatch(r0.team_a, teamA) && chiroTeamMatch(r0.team_b, teamB);
         const matchAB = chiroTeamMatch(r0.team_a, teamB) && chiroTeamMatch(r0.team_b, teamA);
-        if (matchAA || matchAB) {
-          matched = { series, chiroTeamA: r0.team_a, chiroTeamB: r0.team_b, swapped: matchAB };
-          break;
+        if (!(matchAA || matchAB)) continue;
+        /* dayFilter: matchFrom(kr_oq2 등)에서 추출한 Day N으로 event 필터링 */
+        if (dayFilter) {
+          const eventStr = r0.event || '';
+          if (!eventStr.includes(dayFilter)) continue;
         }
+        matched = { series, chiroTeamA: r0.team_a, chiroTeamB: r0.team_b, swapped: matchAB };
+        break;
       }
       if (!matched) continue;
 
