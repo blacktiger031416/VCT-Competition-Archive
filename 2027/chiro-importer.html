@@ -609,8 +609,8 @@ function buildPayload() {
     const archiveB = roleA === 'a' ? teamBPlayers : teamAPlayers;
 
     const players = {};
-    archiveA.forEach((p,i) => { players[`a${i}`] = { name: p.player, agent: p.agent, acs: parseFloat(p.acs||0), kda: `${parseInt(p.k)||0}/${parseInt(p.d)||0}/${parseInt(p.a)||0}` }; });
-    archiveB.forEach((p,i) => { players[`b${i}`] = { name: p.player, agent: p.agent, acs: parseFloat(p.acs||0), kda: `${parseInt(p.k)||0}/${parseInt(p.d)||0}/${parseInt(p.a)||0}` }; });
+    archiveA.forEach((p,i) => { players[`a${i}`] = { name: p.player, agent: agentKo(p.agent), acs: parseFloat(p.acs||0), kda: `${parseInt(p.k)||0}/${parseInt(p.d)||0}/${parseInt(p.a)||0}` }; });
+    archiveB.forEach((p,i) => { players[`b${i}`] = { name: p.player, agent: agentKo(p.agent), acs: parseFloat(p.acs||0), kda: `${parseInt(p.k)||0}/${parseInt(p.d)||0}/${parseInt(p.a)||0}` }; });
 
     const mapRounds = series.roundsRows.filter(r => r.match_id === matchId)
       .sort((a,b) => (parseInt(a.round)||0)-(parseInt(b.round)||0));
