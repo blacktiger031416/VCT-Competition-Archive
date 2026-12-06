@@ -1156,8 +1156,8 @@ const OQ_STAGE_DATA = (function(){
         desc:'2개조 Ro32 싱글엘리미네이션<br>각 조 1위 → OQ Playoff 진출',
         bracketUrl:'kr-oq1-qualifier.html', bracketUrlLabel:'QUALIFIER 1',
         bracketUrl2:'kr-oq2-qualifier.html', bracketUrl2Label:'QUALIFIER 2',
-        hideTeams:true},
-      {key:'playoff',name:'OQ<br>PLAYOFF',     meta:'초청 4팀 + OQ 통과팀',       invites:4,desc:'초청팀 4팀 + OQ 통과팀<br>1위 팀 → KickOff 진출', bracketUrl:'kr-oq-playoff.html',bracketUrlLabel:'KR OQ PLAYOFF',
+        bracketDone:true, hideTeams:true},
+      {key:'playoff',name:'OQ<br>PLAYOFF',     meta:'초청 4팀 + OQ 통과팀',       invites:4,desc:'초청팀 4팀 + OQ 통과팀<br>1위 팀 → KickOff 진출', bracketUrl:'kr-oq-playoff.html',bracketUrlLabel:'KR OQ PLAYOFF',bracketDone:true,
         rosterRegion:'KR',
         invitedTeams:[
           {abbr:'NS',  name:'Nongshim RedForce', logo:'../assets/teams/VCT 2027/VCT Pacific/Pacific_OQ/Korea/NS.png',  color:'#DE2027'},
@@ -1531,13 +1531,16 @@ function buildOQStageContentHTML(stage, color) {
   }
   const teamsSection = stage.hideTeams ? '' :
     `<div class="oq-teams-label">PARTICIPATING TEAMS</div><div class="teams-grid">${slotsHTML}</div>`;
-  function mkBtn(url, label) {
-    return `<a href="${url}" class="eu-oq-btn" style="--btn-color:${color};margin:0">
+  function mkBtn(url, label, done) {
+    const statusHtml = done
+      ? `<div class="eu-oq-live" style="color:rgba(255,255,255,.3)"><span style="font-size:9px;line-height:1">■</span><span>ENDED</span></div>`
+      : `<div class="eu-oq-live"><div class="eu-oq-dot"></div><span>LIVE</span></div>`;
+    return `<a href="${url}" class="eu-oq-btn" style="--btn-color:${color};margin:0${done?';opacity:.6':''}">
       <div class="eu-oq-corner tl"></div><div class="eu-oq-corner tr"></div>
       <div class="eu-oq-corner bl"></div><div class="eu-oq-corner br"></div>
-      <div class="eu-oq-scan"></div>
+      ${done ? '' : '<div class="eu-oq-scan"></div>'}
       <div class="eu-oq-inner">
-        <div class="eu-oq-live"><div class="eu-oq-dot"></div><span>LIVE</span></div>
+        ${statusHtml}
         <div class="eu-oq-sep"></div>
         <div class="eu-oq-label">${label}</div>
         <div class="eu-oq-arrow">↗</div>
@@ -1553,14 +1556,15 @@ function buildOQStageContentHTML(stage, color) {
       </div>
     </div>`;
   }
+  const done = !!stage.bracketDone;
   const bracketParts = [
-    stage.bracketUrl      ? mkBtn(stage.bracketUrl,  stage.bracketUrlLabel  || 'QUALIFIER 1') : '',
+    stage.bracketUrl      ? mkBtn(stage.bracketUrl,  stage.bracketUrlLabel  || 'QUALIFIER 1', done) : '',
     stage.bracketUrl1Soon ? mkBtnSoon(stage.bracketUrl1Label || 'QUALIFIER 1') : '',
-    stage.bracketUrl2     ? mkBtn(stage.bracketUrl2, stage.bracketUrl2Label || 'QUALIFIER 2') : '',
+    stage.bracketUrl2     ? mkBtn(stage.bracketUrl2, stage.bracketUrl2Label || 'QUALIFIER 2', done) : '',
     stage.bracketUrl2Soon ? mkBtnSoon(stage.bracketUrl2Label || 'QUALIFIER 2') : '',
-    stage.bracketUrl3     ? mkBtn(stage.bracketUrl3, stage.bracketUrl3Label || 'QUALIFIER 3') : '',
+    stage.bracketUrl3     ? mkBtn(stage.bracketUrl3, stage.bracketUrl3Label || 'QUALIFIER 3', done) : '',
     stage.bracketUrl3Soon ? mkBtnSoon(stage.bracketUrl3Label || 'QUALIFIER 3') : '',
-    stage.bracketUrl4     ? mkBtn(stage.bracketUrl4, stage.bracketUrl4Label || 'QUALIFIER 4') : '',
+    stage.bracketUrl4     ? mkBtn(stage.bracketUrl4, stage.bracketUrl4Label || 'QUALIFIER 4', done) : '',
     stage.bracketUrl4Soon ? mkBtnSoon(stage.bracketUrl4Label || 'QUALIFIER 4') : '',
   ].filter(Boolean);
   const bracketSection = bracketParts.length
