@@ -507,6 +507,11 @@ let DATA = {
 
 function saveData() {
   try { localStorage.setItem(DB_KEY, JSON.stringify(DATA)); } catch(_){}
+  fetch('/api/data/' + encodeURIComponent(DB_KEY), {
+    method: 'POST', credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ value: JSON.stringify(DATA) }),
+  }).catch(function(){});
   showSaveToast('ok');
 }
 function loadData() {
@@ -514,6 +519,19 @@ function loadData() {
     const s = localStorage.getItem(DB_KEY);
     if (s) DATA = JSON.parse(s);
   } catch(_){}
+}
+function syncFromServer() {
+  fetch('/api/data/' + encodeURIComponent(DB_KEY), { credentials: 'include' })
+    .then(function(r){ return r.json(); })
+    .then(function(str){
+      if (!str || typeof str !== 'string') return;
+      const parsed = JSON.parse(str);
+      if (!parsed || !parsed.r1) return;
+      DATA = parsed;
+      try { localStorage.setItem(DB_KEY, JSON.stringify(DATA)); } catch(_){}
+      renderContent();
+    })
+    .catch(function(){});
 }
 
 /* ── Records ── */
@@ -747,6 +765,7 @@ document.getElementById('scoreOverlay').addEventListener('click', function(e) {
 /* ── Init ── */
 loadData();
 renderContent();
+syncFromServer();
 window.addEventListener('auth-state-change', renderContent);
 </script>
 </body>

@@ -847,7 +847,34 @@ function saveScores(){
       }));
     });
     localStorage.setItem(DB_KEY,JSON.stringify(out));
+    fetch('/api/data/'+encodeURIComponent(DB_KEY),{
+      method:'POST',credentials:'include',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({value:JSON.stringify(out)}),
+    }).catch(function(){});
   }catch(e){}
+}
+function syncScoresFromServer(){
+  fetch('/api/data/'+encodeURIComponent(DB_KEY),{credentials:'include'})
+    .then(function(r){return r.json();})
+    .then(function(str){
+      if(!str||typeof str!=='string')return;
+      const data=JSON.parse(str);
+      if(!data)return;
+      Object.entries(data).forEach(([bid,arr])=>{
+        if(!MATCHES[bid])return;
+        arr.forEach((m,i)=>{
+          if(!m||!MATCHES[bid][i])return;
+          const dm=MATCHES[bid][i];
+          if(m.t1)dm.t1={abbr:m.t1.abbr,name:m.t1.name,logo:L(m.t1.abbr)};
+          if(m.t2)dm.t2={abbr:m.t2.abbr,name:m.t2.name,logo:L(m.t2.abbr)};
+          dm.w=m.w;dm.s1=m.s1;dm.s2=m.s2;dm.ff=!!m.ff;
+        });
+      });
+      try{localStorage.setItem(DB_KEY,JSON.stringify(data));}catch(e){}
+      renderNav();renderContent();
+    })
+    .catch(function(){});
 }
 
 let curRound='r1';
@@ -1169,7 +1196,7 @@ function triggerCrtOff(e){
   setTimeout(()=>{window.location.href=href;},420);
 }
 
-loadScores();renderNav();renderContent();
+loadScores();renderNav();renderContent();syncScoresFromServer();
 </script>
 </body>
 </html>
