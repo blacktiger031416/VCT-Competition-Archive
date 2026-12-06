@@ -996,20 +996,27 @@ const OQ_STAGE_DATA = (function(){
       },
       {key:'swiss', name:'SWISS<br>STAGE', meta:'초청 8 + OQ 통과팀', invites:8,
         bracketUrl:'na-swiss.html', bracketUrlLabel:'NA OQ SWISS STAGE',
-        desc:'초청팀 8팀 + OQ 통과팀 — Swiss Stage<br>상위 팀 → OQ Playoff 진출',
+        desc:'초청팀 8팀 + OQ 통과팀 — Swiss Stage<br>상위 팀 → OQ Playoff 진출 · <span style="color:rgba(255,255,255,.35)">팀 클릭 시 로스터 확인</span>',
+        rosterRegion:'na', rosterDispatch:'am',
         invitedTeams:[
-          _at('ENVY','ENVY'), _at('C9','Cloud9'), _at('SAD','SaD Esports'), _at('YFP','YFP'),
-          _at('FLY','FlyQuest'), {abbr:'SRB',name:'Shopify Rebellion Black',logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/SRB.png'}, _at('QOR','QoR Gaming'), _at('SRG','Shopify Rebellion Gold'),
+          {..._at('ENVY','ENVY'),           color:'#1079F4'},
+          {..._at('C9','Cloud9'),           color:'#05AEEE'},
+          {..._at('SAD','SaD Esports'),     color:'#0E76BE'},
+          {..._at('YFP','YFP'),             color:'#1031DF'},
+          {..._at('FLY','FlyQuest'),        color:'#00804B'},
+          {abbr:'SRB',name:'Shopify Rebellion Black',logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/SRB.png',color:'#000000'},
+          {..._at('QOR','QoR Gaming'),      color:'#3BCFFC'},
+          {..._at('SRG','Shopify Rebellion Gold'),color:'#F3DA9E'},
         ],
         oqTeams:[
-          {abbr:'MC',   name:'Master Class',         logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/MC.png'},
-          {abbr:'OAF',  name:'Oafs',                 logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/OAF.png'},
-          {abbr:'WU',   name:'Winthrop University',  logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/WU.png'},
-          {abbr:'XORA', name:'Xora Esports',         logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/XORA.png'},
-          {abbr:'WC',   name:'Wildcard',             logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/WC.png'},
-          {abbr:'MU',   name:'Maryville University', logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/MU.png'},
-          {abbr:'FAKE', name:'counterfeit',          logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/FAKE.png'},
-          {abbr:'YDG',  name:'Yellow Dragon Gaming', logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/YDG.png'},
+          {abbr:'MC',   name:'Master Class',         logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/MC.png',   color:'#FFFFFF'},
+          {abbr:'OAF',  name:'Oafs',                 logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/OAF.png',  color:'#FFFFFF'},
+          {abbr:'WU',   name:'Winthrop University',  logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/WU.png',   color:'#FFB20D'},
+          {abbr:'XORA', name:'Xora Esports',         logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/XORA.png', color:'#FF0000'},
+          {abbr:'WC',   name:'Wildcard',             logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/WC.png',   color:'#FF273C'},
+          {abbr:'MU',   name:'Maryville University', logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/MU.png',   color:'#C9171E'},
+          {abbr:'FAKE', name:'counterfeit',          logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/FAKE.png', color:'#A4BBC5'},
+          {abbr:'YDG',  name:'Yellow Dragon Gaming', logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/YDG.png',  color:'#FDDA33'},
         ]},
       {key:'playoff',name:'OQ<br>PLAYOFF',meta:'Swiss 통과팀',invites:0,
         desc:'Swiss Stage 통과팀<br>1위 팀 → KickOff 진출'},
@@ -1466,10 +1473,11 @@ function buildOQStageContentHTML(stage, color) {
   const total  = stage.total ?? (totals[stage.key] ?? 16);
   const oqSlots = total - invites;
   const rr = stage.rosterRegion || '';  /* 로스터 활성화 여부 */
+  const rd = stage.rosterDispatch || '';  /* 'am' = Americas 모달 */
   let slotsHTML = '';
   for (let i = 0; i < invites; i++) {
     const t = stage.invitedTeams?.[i];
-    const rData = (rr && t) ? ` data-rv2-abbr="${t.abbr}" data-rv2-name="${t.name||t.abbr}" data-rv2-logo="${t.logo||''}" data-rv2-region="${rr}" data-rv2-color="${t.color||''}"` : '';
+    const rData = (rr && t) ? ` data-rv2-abbr="${t.abbr}" data-rv2-name="${t.name||t.abbr}" data-rv2-logo="${t.logo||''}" data-rv2-region="${rr}" data-rv2-color="${t.color||''}"${rd?` data-rv2-dispatch="${rd}"`:''}`  : '';
     const rCursor = (rr && t) ? 'cursor:pointer;' : '';
     slotsHTML += `<div class="team-slot oq-slot${rr&&t?' rv2-clickable':''}" ${rData} style="${rCursor}border-color:${color}44;animation:oqSlotIn .25s ease ${i*0.05}s both">
       <div class="team-logo" style="border:1px solid ${color}66${t?'':''}">
@@ -1483,7 +1491,7 @@ function buildOQStageContentHTML(stage, color) {
   const oqTeams = stage.oqTeams || [];
   const remainSlots = Math.max(0, oqSlots - oqTeams.length);
   oqTeams.forEach((t, i) => {
-    const rData = rr ? ` data-rv2-abbr="${t.abbr}" data-rv2-name="${t.name||t.abbr}" data-rv2-logo="${t.logo||''}" data-rv2-region="${rr}" data-rv2-color="${t.color||''}"` : '';
+    const rData = rr ? ` data-rv2-abbr="${t.abbr}" data-rv2-name="${t.name||t.abbr}" data-rv2-logo="${t.logo||''}" data-rv2-region="${rr}" data-rv2-color="${t.color||''}"${rd?` data-rv2-dispatch="${rd}"`:''}`  : '';
     const rCursor2 = rr ? 'cursor:pointer;' : '';
     slotsHTML += `<div class="team-slot oq-slot oq-confirmed${rr?' rv2-clickable':''}" ${rData} style="${rCursor2}border-color:rgba(80,190,255,.25);animation:oqSlotIn .25s ease ${(invites+i)*0.04}s both">
       <div class="team-logo" style="border:1px solid rgba(80,190,255,.4)">
@@ -1628,7 +1636,11 @@ function bindOQStageEvents(data, color) {
     const logo   = slot.dataset.rv2Logo;
     const region = slot.dataset.rv2Region;
     const teamColor = slot.dataset.rv2Color || color;
-    if (abbr && window.openRosterV2) {
+    const dispatch = slot.dataset.rv2Dispatch;
+    if (!abbr) return;
+    if (dispatch === 'am' && window.openRosterAm) {
+      window.openRosterAm(abbr, name, logo, region, teamColor);
+    } else if (window.openRosterV2) {
       window.openRosterV2(abbr, name, logo, region, teamColor);
     }
   });
@@ -1642,5 +1654,6 @@ buildMap();
 </script>
 <script src="../auth.js"></script>
 <script src="roster-v2-modal.js"></script>
+<script src="americas-roster-am-modal.js"></script>
 </body>
 </html>
