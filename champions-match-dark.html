@@ -1007,6 +1007,21 @@
       background: #0e9381; border: none; border-radius: 4px;
       color: #fff; font-size: 13px; font-weight: 700; padding: 7px 14px; cursor: pointer;
     }
+    .odds-ppay-divider { height: 1px; background: rgba(255,255,255,0.08); }
+    .odds-ppay { padding: 12px 16px 14px; }
+    .odds-ppay-title { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 8px; }
+    .odds-ppay-warn { font-size: 12px; color: #f8b74a; background: rgba(248,183,74,.1); border-radius: 4px; padding: 5px 8px; margin-bottom: 8px; }
+    .odds-ppay-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .odds-ppay-row label { flex: 1; font-size: 11px; color: rgba(255,255,255,0.5); display: flex; flex-direction: column; gap: 4px; }
+    .odds-ppay-in { background: #0d1520; border: 1px solid rgba(255,255,255,0.18); border-radius: 4px; color: #fff; font-size: 14px; padding: 6px 8px; outline: none; width: 100%; box-sizing: border-box; }
+    .odds-ppay-in:focus { border-color: rgba(255,255,255,0.45); }
+    .odds-ppay-preview { margin-bottom: 10px; min-height: 40px; }
+    .ppay-prev-row { display: flex; align-items: center; gap: 6px; padding: 3px 0; font-size: 13px; }
+    .ppay-prev-name { flex: 1; color: rgba(255,255,255,0.75); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ppay-prev-odds { font-weight: 700; color: #fff; font-family: 'Barlow Condensed', sans-serif; }
+    .ppay-prev-pct { color: rgba(255,255,255,0.4); font-size: 11px; }
+    .odds-ppay-btn { width: 100%; background: #0e9381; border: none; border-radius: 4px; color: #fff; font-size: 13px; font-weight: 700; padding: 8px; cursor: pointer; }
+    .odds-ppay-btn:disabled { opacity: 0.35; cursor: default; }
     /* 맵 밴픽 */
     .mo-veto { border-top: 1px solid rgba(255,255,255,0.06); }
     .mo-veto-title {
@@ -3605,8 +3620,18 @@ function renderPredBar() {
 
 function openOddsEditor(side) {
   document.querySelector(".odds-popup")?.remove();
-  var key = side === "A" ? "oddsA" : "oddsB";
-  var teamName = side === "A" ? MATCH_TEAM_A : MATCH_TEAM_B;
+  var key      = side === "A" ? "oddsA" : "oddsB";
+  var otherKey = side === "A" ? "oddsB" : "oddsA";
+  var teamName  = side === "A" ? MATCH_TEAM_A : MATCH_TEAM_B;
+  var otherName = side === "A" ? MATCH_TEAM_B : MATCH_TEAM_A;
+
+  var scoreA = parseInt(document.getElementById('score-a')?.value) || 0;
+  var scoreB = parseInt(document.getElementById('score-b')?.value) || 0;
+  var actualWinSide = (scoreA > scoreB) ? 'A' : (scoreB > scoreA ? 'B' : null);
+  var warnHtml = (actualWinSide && actualWinSide !== side)
+    ? '<div class="odds-ppay-warn">⚠ ' + teamName + '은(는) 이 경기의 패배팀입니다</div>'
+    : '';
+
   var popup = document.createElement("div");
   popup.className = "odds-popup";
   popup.innerHTML =
@@ -3616,17 +3641,60 @@ function openOddsEditor(side) {
         '<input type="text" inputmode="decimal" value="' + (predState[key] || "") + '" placeholder="예: 1.61" autofocus />' +
         '<button type="submit">적용</button>' +
       '</form>' +
+      '<div class="odds-ppay-divider"></div>' +
+      '<div class="odds-ppay">' +
+        '<div class="odds-ppay-title">수령액으로 계산</div>' +
+        warnHtml +
+        '<div class="odds-ppay-row">' +
+          '<label>투자 <input class="odds-ppay-in" id="ppay-stake" type="text" inputmode="decimal" value="100" /></label>' +
+          '<label>수령 <input class="odds-ppay-in" id="ppay-payout" type="text" inputmode="decimal" placeholder="예: 161" /></label>' +
+        '</div>' +
+        '<div class="odds-ppay-preview" id="ppay-preview"></div>' +
+        '<button class="odds-ppay-btn" id="ppay-apply" type="button" disabled>이 배당률 적용</button>' +
+      '</div>' +
     '</div>';
   document.body.appendChild(popup);
   popup.addEventListener("click", function(e) { if (e.target === popup) popup.remove(); });
   popup.querySelector("form").addEventListener("submit", function(e) {
     e.preventDefault();
     predState[key] = e.currentTarget.querySelector("input").value.trim();
-    savePredState();
-    renderPredBar();
-    popup.remove();
+    savePredState(); renderPredBar(); popup.remove();
   });
   popup.querySelector("input").focus();
+
+  var PAYOUT_RATIO = 0.986, INV_SUM = 1.071;
+  var _lastEst = null;
+  function calcPay() {
+    var stake  = parseFloat(String(document.getElementById('ppay-stake').value).replace(',', '.'));
+    var payout = parseFloat(String(document.getElementById('ppay-payout').value).replace(',', '.'));
+    var preview  = document.getElementById('ppay-preview');
+    var applyBtn = document.getElementById('ppay-apply');
+    if (!isFinite(stake) || stake <= 0 || !isFinite(payout) || payout <= 0) {
+      preview.innerHTML = ''; applyBtn.disabled = true; _lastEst = null; return;
+    }
+    var w = (payout / stake) / PAYOUT_RATIO;
+    var denom = INV_SUM - 1 / w;
+    if (w <= 1 || denom <= 0) {
+      preview.innerHTML = '<span style="color:#f66">유효하지 않은 값</span>';
+      applyBtn.disabled = true; _lastEst = null; return;
+    }
+    var l = 1 / denom;
+    w = Math.round(w * 100) / 100;
+    l = Math.round(l * 100) / 100;
+    var pW = Math.round(100 / w), pL = Math.round(100 / l);
+    preview.innerHTML =
+      '<div class="ppay-prev-row"><span class="ppay-prev-name">' + teamName  + '</span><span class="ppay-prev-odds">' + w + '</span><span class="ppay-prev-pct">(' + pW + '%)</span></div>' +
+      '<div class="ppay-prev-row"><span class="ppay-prev-name">' + otherName + '</span><span class="ppay-prev-odds">' + l + '</span><span class="ppay-prev-pct">(' + pL + '%)</span></div>';
+    applyBtn.disabled = false; _lastEst = { w: w, l: l };
+  }
+  document.getElementById('ppay-stake').addEventListener('input', calcPay);
+  document.getElementById('ppay-payout').addEventListener('input', calcPay);
+  document.getElementById('ppay-apply').addEventListener('click', function() {
+    if (!_lastEst) return;
+    predState[key] = String(_lastEst.w);
+    predState[otherKey] = String(_lastEst.l);
+    savePredState(); renderPredBar(); popup.remove();
+  });
 }
 
 renderPredBar();

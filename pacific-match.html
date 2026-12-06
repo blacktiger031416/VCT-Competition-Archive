@@ -798,8 +798,18 @@
 
       function openOddsEditor(side) {
         document.querySelector(".agent-picker")?.remove();
-        const key = side === "A" ? "oddsA" : "oddsB";
-        const teamName = side === "A" ? match.teamA : match.teamB;
+        const key      = side === "A" ? "oddsA" : "oddsB";
+        const otherKey = side === "A" ? "oddsB" : "oddsA";
+        const teamName  = side === "A" ? match.teamA : match.teamB;
+        const otherName = side === "A" ? match.teamB : match.teamA;
+
+        const scoreA = parseInt(document.getElementById('score-a')?.textContent) || 0;
+        const scoreB = parseInt(document.getElementById('score-b')?.textContent) || 0;
+        const actualWinSide = scoreA > scoreB ? 'A' : (scoreB > scoreA ? 'B' : null);
+        const warnHtml = (actualWinSide && actualWinSide !== side)
+          ? `<div class="odds-ppay-warn">⚠ ${teamName}은(는) 이 경기의 패배팀입니다</div>`
+          : '';
+
         const picker = document.createElement("div");
         picker.className = "agent-picker";
         picker.innerHTML = `
@@ -812,6 +822,17 @@
               <input inputmode="decimal" value="${predictionState[key] || ""}" placeholder="예: 1.27" autofocus />
               <button type="submit">적용</button>
             </form>
+            <div class="odds-ppay-divider-lt"></div>
+            <div class="odds-ppay-lt">
+              <div class="odds-ppay-title">수령액으로 계산</div>
+              ${warnHtml}
+              <div class="odds-ppay-row">
+                <label>투자 <input class="odds-ppay-in" id="ppay-stake" type="text" inputmode="decimal" value="100" /></label>
+                <label>수령 <input class="odds-ppay-in" id="ppay-payout" type="text" inputmode="decimal" placeholder="예: 161" /></label>
+              </div>
+              <div class="odds-ppay-preview" id="ppay-preview"></div>
+              <button class="odds-ppay-btn" id="ppay-apply" type="button" disabled>이 배당률 적용</button>
+            </div>
           </div>
         `;
         document.body.appendChild(picker);
@@ -827,6 +848,41 @@
           close();
         });
         picker.querySelector("input").focus();
+
+        const PAYOUT_RATIO = 0.986, INV_SUM = 1.071;
+        let _lastEst = null;
+        function calcPay() {
+          const stake  = parseFloat(document.getElementById('ppay-stake').value.replace(',', '.'));
+          const payout = parseFloat(document.getElementById('ppay-payout').value.replace(',', '.'));
+          const preview  = document.getElementById('ppay-preview');
+          const applyBtn = document.getElementById('ppay-apply');
+          if (!isFinite(stake) || stake <= 0 || !isFinite(payout) || payout <= 0) {
+            preview.innerHTML = ''; applyBtn.disabled = true; _lastEst = null; return;
+          }
+          let w = (payout / stake) / PAYOUT_RATIO;
+          const denom = INV_SUM - 1 / w;
+          if (w <= 1 || denom <= 0) {
+            preview.innerHTML = `<span style="color:#c00">유효하지 않은 값</span>`;
+            applyBtn.disabled = true; _lastEst = null; return;
+          }
+          let l = 1 / denom;
+          w = Math.round(w * 100) / 100;
+          l = Math.round(l * 100) / 100;
+          const pW = Math.round(100 / w), pL = Math.round(100 / l);
+          preview.innerHTML =
+            `<div class="ppay-prev-row"><span class="ppay-prev-name">${teamName}</span><span class="ppay-prev-odds">${w}</span><span class="ppay-prev-pct">(${pW}%)</span></div>` +
+            `<div class="ppay-prev-row"><span class="ppay-prev-name">${otherName}</span><span class="ppay-prev-odds">${l}</span><span class="ppay-prev-pct">(${pL}%)</span></div>`;
+          applyBtn.disabled = false;
+          _lastEst = { w, l };
+        }
+        document.getElementById('ppay-stake').addEventListener('input', calcPay);
+        document.getElementById('ppay-payout').addEventListener('input', calcPay);
+        document.getElementById('ppay-apply').addEventListener('click', () => {
+          if (!_lastEst) return;
+          predictionState[key] = String(_lastEst.w);
+          predictionState[otherKey] = String(_lastEst.l);
+          savePredictionState(); renderPredictionBoard(); close();
+        });
       }
 
       function renderResultBoard() {
