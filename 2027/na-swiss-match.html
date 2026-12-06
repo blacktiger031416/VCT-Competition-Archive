@@ -2867,14 +2867,22 @@ function _loadRoster(teamFullName, code) {
   var _parseRoster = function(s) {
     try {
       var p = JSON.parse(s);
-      if (p && !Array.isArray(p) && p.main) return p.main.filter(Boolean).concat(p.subs || []);
+      if (p && !Array.isArray(p) && p.main) {
+        var items = p.main.filter(Boolean).concat(p.sub || p.subs || []);
+        return items.map(function(x){ return (x && typeof x === 'object') ? x.name : x; }).filter(Boolean);
+      }
       if (Array.isArray(p)) return p;
     } catch(e) {}
     return null;
   };
-  /* vct27_roster_NA_ 우선 체크 (2027 NA Swiss 로컬 로스터) */
+  /* Americas V2 로스터 모달 키 우선 (vct27_roster_v2_na_) */
   var _krAbbr = _KR_ABBR_MAP[teamFullName] || _KR_ABBR_MAP[code] || code;
   if (_krAbbr) {
+    var _amV2 = localStorage.getItem("vct27_roster_v2_na_" + _krAbbr);
+    if (_amV2) { var _amVR = _parseRoster(_amV2); if (_amVR && _amVR.length) return _amVR; }
+    var _amCm = localStorage.getItem("vct27_roster_na_" + _krAbbr);
+    if (_amCm) { var _amCmR = _parseRoster(_amCm); if (_amCmR && _amCmR.length) return _amCmR; }
+    /* vct27_roster_NA_ 구버전 호환 */
     var _kr1 = localStorage.getItem("vct27_roster_NA_" + _krAbbr);
     if (_kr1) { var _rk1 = _parseRoster(_kr1); if (_rk1 && _rk1.length) return _rk1; }
   }
@@ -3854,13 +3862,22 @@ function openRosterPicker(mapIdx, playerIdx) {
     var _pr = function(s) {
       try {
         var _d = JSON.parse(s);
-        if (_d && !Array.isArray(_d) && _d.main) return _d.main.filter(Boolean).concat(_d.subs || []);
+        if (_d && !Array.isArray(_d) && _d.main) {
+          var items = _d.main.filter(Boolean).concat(_d.sub || _d.subs || []);
+          return items.map(function(x){ return (x && typeof x === 'object') ? x.name : x; }).filter(Boolean);
+        }
         if (Array.isArray(_d)) return _d;
       } catch(e) {}
       return null;
     };
-    /* vct27_roster_NA_ 우선 (2027 NA Swiss 로컬 로스터) */
-    var _krAbbr = _KR_ABBR_MAP[_teamFull] || _KR_ABBR_MAP[teamCode] || teamCode;
+    /* Americas V2 로스터 모달 키 우선 (vct27_roster_v2_na_) */
+    var _amAbbr = _KR_ABBR_MAP[_teamFull] || _KR_ABBR_MAP[teamCode] || teamCode;
+    var _amV2 = localStorage.getItem('vct27_roster_v2_na_' + _amAbbr);
+    if (_amV2) { var _amVR = _pr(_amV2); if (_amVR && _amVR.length) return _amVR; }
+    var _amCm = localStorage.getItem('vct27_roster_na_' + _amAbbr);
+    if (_amCm) { var _amCmR = _pr(_amCm); if (_amCmR && _amCmR.length) return _amCmR; }
+    /* vct27_roster_NA_ 구버전 호환 */
+    var _krAbbr = _amAbbr;
     var _kr27 = localStorage.getItem('vct27_roster_NA_' + _krAbbr) || localStorage.getItem('vct27_roster_NA_' + _teamFull);
     if (_kr27) { var _krR = _pr(_kr27); if (_krR && _krR.length) return _krR; }
     var _exactKeys = ['vct_roster:' + _teamFull, 'vct_roster:' + teamCode];
