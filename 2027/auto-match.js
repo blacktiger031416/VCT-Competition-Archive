@@ -206,30 +206,4 @@
     }
   }
 
-  /* 버튼 삽입 */
-  function addBtn() {
-    if (document.getElementById('am-cito-btn')) return;
-    const btn = document.createElement('button');
-    btn.id = 'am-cito-btn';
-    btn.textContent = '⟳ Cito 자동 입력';
-    btn.style.cssText = [
-      'position:fixed;bottom:20px;right:20px',
-      'font-family:\'Barlow Condensed\',sans-serif;font-size:12px;font-weight:700',
-      'letter-spacing:.08em;text-transform:uppercase',
-      'background:rgba(0,210,190,.12);border:1px solid rgba(0,210,190,.45)',
-      'color:#00D2BE;padding:7px 16px;border-radius:3px',
-      'cursor:pointer;z-index:5000;transition:all .15s',
-    ].join(';');
-    btn.onmouseenter = () => { btn.style.background = 'rgba(0,210,190,.26)'; };
-    btn.onmouseleave = () => { btn.style.background = 'rgba(0,210,190,.12)'; };
-    btn.onclick = runSync;
-    document.body.appendChild(btn);
-  }
-
-  /* auth-state-change 이벤트 or 즉시 체크 */
-  function _tryAdd() {
-    if (window.vctIsAdmin && window.vctIsAdmin()) addBtn();
-  }
-  window.addEventListener('auth-state-change', _tryAdd);
-  _tryAdd();
 })();
