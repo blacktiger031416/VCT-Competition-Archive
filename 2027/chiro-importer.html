@@ -300,8 +300,10 @@ function buildMatchList() {
   if (!csvData.maps) return;
   const seriesMap = {};
   for (const row of csvData.maps) {
-    const sid = row.series_id || (row.match_id || '').split('-')[1] || row.match_id || 'unknown';
-    if (!seriesMap[sid]) seriesMap[sid] = { seriesId: sid, rows: [], matchIds: [] };
+    const rawSid = row.series_id || (row.match_id || '').split('-')[1] || row.match_id || 'unknown';
+    /* 같은 series_id라도 date가 다르면 별개 경기 (OQ1/OQ2 등) */
+    const sid = `${rawSid}__${row.date || ''}`;
+    if (!seriesMap[sid]) seriesMap[sid] = { seriesId: rawSid, uid: sid, rows: [], matchIds: [] };
     seriesMap[sid].rows.push(row);
     if (!seriesMap[sid].matchIds.includes(row.match_id)) seriesMap[sid].matchIds.push(row.match_id);
   }
@@ -364,7 +366,8 @@ function renderMatchList(list) {
     const mapWinsB = s.rows.filter(r=>r.winner===teamB).length;
     const day = extractDay(r0.event);
     const dayBadge = day ? `<span style="background:rgba(91,106,240,.25);color:#a0aaff;border-radius:3px;padding:1px 5px;font-size:10px;font-weight:700;margin-left:4px">${day}</span>` : '';
-    return `<div class="match-item" id="mi-${s.seriesId}" onclick="selectSeries('${s.seriesId}')">
+    const uid = s.uid || s.seriesId;
+    return `<div class="match-item" id="mi-${uid}" onclick="selectSeries('${uid}')">
       <span class="score">${mapWinsA}:${mapWinsB}</span>
       <div class="teams">${teamA} vs ${teamB}${dayBadge}</div>
       <div class="meta">${r0.date||''} · ${r0.event||''}</div>
@@ -377,12 +380,12 @@ function filterMatches(q) {
 }
 
 /* ── 경기 선택 ── */
-function selectSeries(seriesId) {
+function selectSeries(uid) {
   document.querySelectorAll('.match-item').forEach(el => el.classList.remove('active'));
-  const el = document.getElementById(`mi-${seriesId}`);
+  const el = document.getElementById(`mi-${uid}`);
   if (el) el.classList.add('active');
 
-  const series = allSeriesList.find(s => s.seriesId === seriesId);
+  const series = allSeriesList.find(s => (s.uid || s.seriesId) === uid);
   if (!series) return;
 
   /* players, rounds 연결 */
