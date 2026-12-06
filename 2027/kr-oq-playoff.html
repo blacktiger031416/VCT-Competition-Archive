@@ -476,8 +476,8 @@ function renderUB() {
     { key:'ub_wf', label:'Winners Final',arr:UB_WF, ri:2 },
   ];
   const H = 4*SLOT_H; /* 344 */
-  /* 4 columns total (3 UB + GF): width = 4*COL - CONN_W = 836 */
-  const W = 4*COL - CONN_W;
+  /* 5 columns total (3 UB + GF + Champion): width = 5*COL - CONN_W = 1052 */
+  const W = 5*COL - CONN_W;
   const c = 'rgba(0,210,190,.14)';
   const cg = 'rgba(220,180,255,.35)';
 
@@ -504,17 +504,21 @@ function renderUB() {
   const gfColX = 3*COL;
   const gfCY   = ubCY(2,0);  /* 172 */
   const gfTop  = ubTop(2,0); /* 142 */
-  labels += `<div style="width:${CARD_W}px;flex-shrink:0"><div class="bcol-label" style="color:rgba(220,180,255,.75)">Grand Final</div></div>`;
+  labels += `<div style="width:${CARD_W}px;flex-shrink:0;margin-right:${CONN_W}px"><div class="bcol-label" style="color:rgba(220,180,255,.75)">Grand Final</div></div>`;
+  labels += `<div style="width:${CARD_W}px;flex-shrink:0"><div class="bcol-label" style="color:rgba(255,215,0,.75)">Champion</div></div>`;
   /* WF → GF connector */
   const wfSx = 2*COL + CARD_W; /* 620 */
   svgL += `<line x1="${wfSx}" y1="${gfCY}" x2="${gfColX}" y2="${gfCY}" stroke="${cg}" stroke-width="1.5"/>`;
   cards += `<div class="bm-wrap" style="top:${gfTop}px;left:${gfColX}px">${mkCard(GF[0],'gf_0','Grand Final')}</div>`;
 
-  /* Champion display below GF card */
+  /* Champion display to the RIGHT of GF card */
   const ch = win(GF[0]);
   if (ch) {
+    const chColX = 4*COL;
     const chLogoSrc = ch.logo||BASE_LOGO;
-    cards += `<div class="bm-wrap" style="top:${gfTop+CARD_H+22}px;left:${gfColX}px;width:${CARD_W}px">
+    /* GF → Champion connector */
+    svgL += `<line x1="${gfColX+CARD_W}" y1="${gfCY}" x2="${chColX}" y2="${gfCY}" stroke="rgba(255,215,0,.5)" stroke-width="1.5"/>`;
+    cards += `<div class="bm-wrap" style="top:${gfTop}px;left:${chColX}px;width:${CARD_W}px">
       <div class="winner-wrap" style="margin:0;padding:.6rem .7rem;border-color:rgba(255,215,0,.3)">
         <div class="winner-logo" style="width:28px;height:28px"><img src="${chLogoSrc}" alt="${ch.abbr}" onerror="this.onerror=null;this.src='${BASE_LOGO}'"></div>
         <div><div class="winner-label" style="margin:0 0 2px">🏆 KickOff 2027</div>
