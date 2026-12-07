@@ -3418,53 +3418,43 @@ app.post("/api/admin/chiro/find-match", requireAdmin, async (req, res) => {
         if (!seriesMap[sid].matchIds.includes(r.match_id)) seriesMap[sid].matchIds.push(r.match_id);
       }
 
-      /* 팀 이름 퍼지 매칭 */
-      let matched = null;
+      /* 팀 이름 퍼지 매칭 — 모든 매칭 수집 */
+      const allMatched = [];
       for (const [, series] of Object.entries(seriesMap)) {
         const r0 = series.rows[0];
         const matchAA = chiroTeamMatch(r0.team_a, teamA) && chiroTeamMatch(r0.team_b, teamB);
         const matchAB = chiroTeamMatch(r0.team_a, teamB) && chiroTeamMatch(r0.team_b, teamA);
         if (!(matchAA || matchAB)) continue;
-        /* dayFilter: matchFrom(kr_oq2 등)에서 추출한 Day N으로 event 필터링 */
-        if (dayFilter) {
-          const eventStr = r0.event || '';
-          if (!eventStr.includes(dayFilter)) continue;
-        }
-        matched = { series, chiroTeamA: r0.team_a, chiroTeamB: r0.team_b, swapped: matchAB };
-        break;
+        allMatched.push({ series, chiroTeamA: r0.team_a, chiroTeamB: r0.team_b, swapped: matchAB });
       }
-      if (!matched) continue;
+      if (!allMatched.length) continue;
 
-      /* players + rounds 로드 */
-      const { series, chiroTeamA, chiroTeamB, swapped } = matched;
+      /* dayFilter가 있으면 해당 Day만 auto-select, 없으면 첫 번째 */
+      let primary = allMatched[0];
+      if (dayFilter) {
+        const filtered = allMatched.filter(m => (m.series.rows[0].event || '').includes(dayFilter));
+        if (filtered.length) primary = filtered[0];
+      }
+
+      /* players + rounds: 전체 매칭 시리즈 데이터 합치기 */
+      const allMatchIds = allMatched.flatMap(m => m.series.matchIds);
       let playersRows = [], roundsRows = [];
       if (src.getPlayers) {
-        try {
-          const pText = await src.getPlayers();
-          playersRows = parseCSVText(pText).filter(r => series.matchIds.includes(r.match_id));
-        } catch {}
+        try { playersRows = parseCSVText(await src.getPlayers()).filter(r => allMatchIds.includes(r.match_id)); } catch {}
       }
       if (src.getRounds) {
-        try {
-          const rText = await src.getRounds();
-          roundsRows = parseCSVText(rText).filter(r => series.matchIds.includes(r.match_id));
-        } catch {}
+        try { roundsRows = parseCSVText(await src.getRounds()).filter(r => allMatchIds.includes(r.match_id)); } catch {}
       }
 
-      /* maps 정렬 (match_id의 세 번째 숫자 기준) */
-      const sortedMaps = [...series.rows].sort((a, b) => {
-        const ia = parseInt((a.match_id || "").split("-")[2]) || 0;
-        const ib = parseInt((b.match_id || "").split("-")[2]) || 0;
-        return ia - ib;
-      });
+      /* 전체 맵 행 합치기 (목록에 모든 시리즈 표시용) */
+      const allMapRows = allMatched.flatMap(m => m.series.rows);
 
       return res.json({
-        found: true, yearMonth: src.ym, seriesId: series.seriesId,
-        chiroTeamA, chiroTeamB,
-        /* swapped=true: Chiro team_a=Archive teamB, team_b=Archive teamA */
-        suggestedRoleA: swapped ? "b" : "a",
-        mapCount: sortedMaps.length,
-        maps: sortedMaps.map(r => ({
+        found: true, yearMonth: src.ym, seriesId: primary.series.seriesId,
+        chiroTeamA: primary.chiroTeamA, chiroTeamB: primary.chiroTeamB,
+        suggestedRoleA: primary.swapped ? "b" : "a",
+        mapCount: primary.series.rows.length,
+        maps: allMapRows.map(r => ({
           ...r,
           matchId: r.match_id, mapName: r.map,
           scoreA: parseInt(r.score_a) || 0, scoreB: parseInt(r.score_b) || 0,
