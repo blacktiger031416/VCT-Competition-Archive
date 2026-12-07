@@ -3316,7 +3316,9 @@ function chiroTeamMatch(a, b) {
   if (!a || !b) return false;
   const na = normalizeTeamForMatch(a), nb = normalizeTeamForMatch(b);
   if (na === nb) return true;
-  if (na.includes(nb) || nb.includes(na)) return true;
+  /* 너무 짧은 토큰은 substring 매칭 금지 (예: DTEAM→"d"가 오매칭되는 버그 방지) */
+  const shorter = na.length <= nb.length ? na : nb;
+  if (shorter.length >= 4 && (na.includes(nb) || nb.includes(na))) return true;
   return false;
 }
 
