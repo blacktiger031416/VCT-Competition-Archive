@@ -516,30 +516,6 @@ body{background:var(--bg);color:var(--txt);font-family:'Barlow',sans-serif}
 
 <script src="../auth.js"></script>
 <script>
-/* ── Region Banner Scroll Collapse ── */
-(function(){
-  const banner = document.getElementById('region-banner');
-  const main   = document.getElementById('main');
-  if (!banner || !main) return;
-  /* 렌더 후 실제 높이 측정 */
-  requestAnimationFrame(function(){
-    const FULL_H = banner.getBoundingClientRect().height;
-    if (!FULL_H) return;
-    /* min-height 해제해야 height 감소 가능 */
-    banner.style.minHeight = '0';
-    banner.style.height    = FULL_H + 'px';
-    banner.style.overflow  = 'hidden';
-    banner.style.transition= 'height .15s ease,opacity .15s ease,padding .15s ease';
-    main.addEventListener('scroll', function(){
-      const t     = Math.min(main.scrollTop, FULL_H);
-      const ratio = t / FULL_H;
-      banner.style.height        = Math.max(0, FULL_H - t) + 'px';
-      banner.style.opacity       = 1 - ratio;
-      banner.style.paddingTop    = (1.4 * (1 - ratio)) + 'rem';
-      banner.style.paddingBottom = (1.2 * (1 - ratio)) + 'rem';
-    }, { passive: true });
-  });
-})();
 
 /* ── CRT off ── */
 function triggerCrtOff(e) {
