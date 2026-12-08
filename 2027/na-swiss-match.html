@@ -2299,11 +2299,13 @@ var _sA = parseInt((_sp[0]||'').trim()) || 0;
 var _sB = parseInt((_sp[1]||'').trim()) || 0;
 
 var _fromMap = {
-  na_swiss:       { href: './na-swiss.html',         label: 'NA Swiss Stage' },
-  kr_oq1:         { href: './kr-oq1-qualifier.html', label: 'KR OQ1 브래킷' },
-  kr_oq_playoff:  { href: './kr-oq-playoff.html',    label: 'KR OQ Playoff 브래킷' },
+  na_swiss:       { href: './na-swiss.html',          label: 'NA Swiss Stage',    leagueTag: 'VCT 2027 · AMERICAS · NA SWISS' },
+  na_oq1:         { href: './na-oq1-qualifier.html',  label: 'NA OQ1 브래킷',     leagueTag: 'VCT 2027 · AMERICAS · NA OQ1' },
+  na_oq2:         { href: './na-oq2-qualifier.html',  label: 'NA OQ2 브래킷',     leagueTag: 'VCT 2027 · AMERICAS · NA OQ2' },
+  kr_oq1:         { href: './kr-oq1-qualifier.html',  label: 'KR OQ1 브래킷',     leagueTag: 'VCT 2027 · AMERICAS · NA SWISS' },
+  kr_oq_playoff:  { href: './kr-oq-playoff.html',     label: 'KR OQ Playoff 브래킷', leagueTag: 'VCT 2027 · AMERICAS · NA SWISS' },
 };
-var _fromDefault = { href: './na-swiss.html', label: 'NA Swiss Stage' };
+var _fromDefault = { href: './na-swiss.html', label: 'NA Swiss Stage', leagueTag: 'VCT 2027 · AMERICAS · NA SWISS' };
 var _fromInfo = _fromMap[MATCH_FROM] || _fromDefault;
 
 // ── 맵 카드 +/- 컨트롤 ──────────────────────────────────────────
@@ -3314,6 +3316,9 @@ function applyMatchUI() {
     navLink.href = _fromInfo.href;
     navLink.textContent = _fromInfo.label;
   }
+  // 리그 태그 업데이트
+  var leagueTagEl = document.querySelector('.mo-league-tag');
+  if (leagueTagEl && _fromInfo.leagueTag) leagueTagEl.textContent = _fromInfo.leagueTag;
 
   // 매치 오버뷰
   var moLogoA = document.getElementById('mo-logo-a');
