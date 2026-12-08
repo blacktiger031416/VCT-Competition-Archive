@@ -828,10 +828,23 @@ async function doImport() {
       btn.textContent = '⬆ DB에 임포트';
       return;
     }
+    /* veto를 localStorage에도 저장 (맵 픽/디사이더 슬롯만) */
+    try {
+      const DEFAULT_VETO_POOL = ['코로드','펄','어센트','바인드','어비스','선셋','브리즈'];
+      const vetoMaps = [...DEFAULT_VETO_POOL];
+      const PICK_SLOTS = [2, 3, 6];
+      (data.maps || []).forEach((m, i) => {
+        if (i < PICK_SLOTS.length && m.mapNameKo) vetoMaps[PICK_SLOTS[i]] = m.mapNameKo;
+      });
+      const vetoKey = 'veto:' + data.matchKey;
+      const vetoObj = { firstBan: 'A', maps: vetoMaps, sides: {}, choosers: {}, _chiroImport: true };
+      localStorage.setItem(vetoKey, JSON.stringify(vetoObj));
+    } catch(e) {}
+
     resEl.innerHTML = `<div class="success-box">
       <strong>임포트 완료 ✅</strong><br>
       ${data.teamA} ${data.totalA} : ${data.totalB} ${data.teamB} · 맵 ${data.maps.length}개<br>
-      작성 키: players/rounds/stats/result/vct_p<br>
+      작성 키: players/rounds/stats/result/vct_p/veto<br>
       <code style="font-size:11px;display:block;margin-top:4px">${data.matchKey}</code>
     </div>`;
     btn.textContent = '✓ 임포트 완료';

@@ -3568,6 +3568,19 @@ async function chiroImportCore(body, dryRun) {
     const metaKey = `match-meta:${matchKey}`;
     const metaVal = JSON.stringify({ league: league||"", stage: stage||"", tournament: tournament||"", teamA, teamB });
     await pool.query(`INSERT INTO app_data (key,value) VALUES ($1,$2) ON CONFLICT (key) DO UPDATE SET value=$2, updated_at=NOW()`, [metaKey, metaVal]);
+
+    /* ── veto: 플레이한 맵을 픽/디사이더 슬롯에 저장 ── */
+    const DEFAULT_VETO_POOL = ["코로드","펄","어센트","바인드","어비스","선셋","브리즈"];
+    const vetoMaps = [...DEFAULT_VETO_POOL];
+    const PICK_SLOTS = [2, 3, 6]; // Bo3: PickA, PickB, Decider
+    written.forEach((m, i) => {
+      if (i < PICK_SLOTS.length) vetoMaps[PICK_SLOTS[i]] = m.mapNameKo || "";
+    });
+    const vetoObj = { firstBan: "A", maps: vetoMaps, sides: {}, choosers: {}, _chiroImport: true };
+    const vKey = `veto:${matchKey}`;
+    const vVal = JSON.stringify(vetoObj);
+    await pool.query(`INSERT INTO app_data (key,value) VALUES ($1,$2) ON CONFLICT (key) DO UPDATE SET value=$2, updated_at=NOW()`, [vKey, vVal]);
+    broadcast({ type: "set", key: vKey, value: vVal });
   }
 
   return { matchKey, teamA, teamB, totalA, totalB, marksA, marksB, maps: written };

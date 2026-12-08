@@ -3408,17 +3408,34 @@ maps.forEach(function(m, i) { renderTeamStats(m, i); });
   if (savedPred.oddsB !== undefined) predState.oddsB = savedPred.oddsB;
 
   var savedVeto = loadVetoSyncState();
-  if (savedVeto.firstBan) vetoState.firstBan = savedVeto.firstBan;
-  if (Array.isArray(savedVeto.maps)) vetoState.maps = savedVeto.maps;
-  if (savedVeto.sides && typeof savedVeto.sides === 'object') vetoState.sides = savedVeto.sides;
-  if (savedVeto.choosers && typeof savedVeto.choosers === 'object') vetoState.choosers = savedVeto.choosers;
-  saveVetoSyncState(); /* bo5/gf 플래그 즉시 갱신 */
-
-  renderSlots();
-  applySharedResult();
-  renderPredBar();
-  renderVeto();
-  syncVetoMaps();
+  function applyVetoObj(v) {
+    if (!v) return;
+    if (v.firstBan) vetoState.firstBan = v.firstBan;
+    if (Array.isArray(v.maps)) vetoState.maps = v.maps;
+    if (v.sides && typeof v.sides === 'object') vetoState.sides = v.sides;
+    if (v.choosers && typeof v.choosers === 'object') vetoState.choosers = v.choosers;
+  }
+  if (savedVeto && (savedVeto.firstBan || Array.isArray(savedVeto.maps))) {
+    /* localStorage에 데이터 있으면 그대로 사용 */
+    applyVetoObj(savedVeto);
+    saveVetoSyncState();
+    renderSlots(); applySharedResult(); renderPredBar(); renderVeto(); syncVetoMaps();
+  } else {
+    /* localStorage 없으면 DB에서 불러오기 (Chiro import 직후 등) */
+    renderSlots(); applySharedResult(); renderPredBar(); renderVeto(); syncVetoMaps();
+    fetch('/api/data/' + encodeURIComponent('veto:' + MATCH_KEY))
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        if (d && d.value) {
+          try {
+            var v = JSON.parse(d.value);
+            applyVetoObj(v);
+            saveVetoSyncState();
+            renderVeto(); syncVetoMaps();
+          } catch(e) {}
+        }
+      }).catch(function(){});
+  }
   applyScoreClasses('m1');
   applyScoreClasses('m2');
   applyScoreClasses('m3');
