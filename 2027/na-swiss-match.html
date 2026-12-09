@@ -2178,6 +2178,8 @@ var MATCH_DATE  = _params.get('date')   || '04.26';
 var MATCH_TEAM_A = _params.get('teamA') || 'TBD';
 var MATCH_TEAM_B = _params.get('teamB') || 'TBD';
 var MATCH_FROM  = _params.get('from')   || 'na_swiss';
+var _ABBR_A     = _params.get('abbrA')  || '';
+var _ABBR_B     = _params.get('abbrB')  || '';
 var LEAGUE      = 'na-swiss';
 var MATCH_BO5   = _params.get('bo5') === '1';
 var MATCH_GF    = _params.get('gf')  === '1';
@@ -2285,10 +2287,10 @@ var _TCo = {
 };
 var _TW  = {};
 
-var TEAM_A_CODE  = _TC[MATCH_TEAM_A]  || MATCH_TEAM_A.substring(0,4).toUpperCase();
-var TEAM_B_CODE  = _TC[MATCH_TEAM_B]  || MATCH_TEAM_B.substring(0,4).toUpperCase();
-var TEAM_A_LOGO  = _TL[MATCH_TEAM_A]  || _BLP;
-var TEAM_B_LOGO  = _TL[MATCH_TEAM_B]  || _BLP;
+var TEAM_A_CODE  = _TC[MATCH_TEAM_A]  || _ABBR_A || MATCH_TEAM_A.substring(0,4).toUpperCase();
+var TEAM_B_CODE  = _TC[MATCH_TEAM_B]  || _ABBR_B || MATCH_TEAM_B.substring(0,4).toUpperCase();
+var TEAM_A_LOGO  = _TL[MATCH_TEAM_A]  || (_ABBR_A ? _KLP + _ABBR_A + '.png' : _BLP);
+var TEAM_B_LOGO  = _TL[MATCH_TEAM_B]  || (_ABBR_B ? _KLP + _ABBR_B + '.png' : _BLP);
 var TEAM_A_COLOR = _TCo[MATCH_TEAM_A] || '#1a6bff';
 var TEAM_B_COLOR = _TCo[MATCH_TEAM_B] || '#cc1a1a';
 var TEAM_A_LOGO_WHITE = !!_TW[MATCH_TEAM_A];
@@ -3326,20 +3328,22 @@ function applyMatchUI() {
   var moLogoB = document.getElementById('mo-logo-b');
   var moNameB = document.getElementById('mo-name-b');
   var moSub   = document.getElementById('mo-match-sub');
-  if (moLogoA) { moLogoA.src = TEAM_A_LOGO; moLogoA.alt = TEAM_A_CODE; if (TEAM_A_LOGO_WHITE) moLogoA.classList.add('mo-logo-white'); }
+  if (moLogoA) { moLogoA.src = TEAM_A_LOGO; moLogoA.alt = TEAM_A_CODE; moLogoA.onerror = function(){ this.onerror=null; this.src=_BLP; }; if (TEAM_A_LOGO_WHITE) moLogoA.classList.add('mo-logo-white'); }
   if (moNameA) { moNameA.textContent = MATCH_TEAM_A; var _la = MATCH_TEAM_A.length; moNameA.style.fontSize = _la > 25 ? '13px' : _la > 18 ? '17px' : ''; }
-  if (moLogoB) { moLogoB.src = TEAM_B_LOGO; moLogoB.alt = TEAM_B_CODE; if (TEAM_B_LOGO_WHITE) moLogoB.classList.add('mo-logo-white'); }
+  if (moLogoB) { moLogoB.src = TEAM_B_LOGO; moLogoB.alt = TEAM_B_CODE; moLogoB.onerror = function(){ this.onerror=null; this.src=_BLP; }; if (TEAM_B_LOGO_WHITE) moLogoB.classList.add('mo-logo-white'); }
   if (moNameB) { moNameB.textContent = MATCH_TEAM_B; var _lb = MATCH_TEAM_B.length; moNameB.style.fontSize = _lb > 25 ? '13px' : _lb > 18 ? '17px' : ''; }
   if (moSub)   moSub.textContent   = MATCH_SCORE + (MATCH_BO5 ? '  ·  BO5' : '  ·  BO3');
 
   // 스코어보드 로고·이름·테이블 헤더 (정적 map 1~3 + 동적으로 추가된 카드 포함)
   document.querySelectorAll('.sb-logo-a').forEach(function(el) {
     el.src = TEAM_A_LOGO; el.alt = TEAM_A_CODE;
+    el.onerror = function(){ this.onerror=null; this.src=_BLP; };
     if (TEAM_A_LOGO_WHITE) el.classList.add('sb-team-logo-white'); else el.classList.remove('sb-team-logo-white');
   });
   document.querySelectorAll('.sb-name-a').forEach(function(el) { el.textContent = TEAM_A_CODE; });
   document.querySelectorAll('.sb-logo-b').forEach(function(el) {
     el.src = TEAM_B_LOGO; el.alt = TEAM_B_CODE;
+    el.onerror = function(){ this.onerror=null; this.src=_BLP; };
     if (TEAM_B_LOGO_WHITE) el.classList.add('sb-team-logo-white'); else el.classList.remove('sb-team-logo-white');
   });
   document.querySelectorAll('.sb-name-b').forEach(function(el) { el.textContent = TEAM_B_CODE; });
