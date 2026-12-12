@@ -433,12 +433,12 @@ function cardRow(tm, side, m) {
   </div>`;
 }
 
-function mkCard(m, key, label) {
+function mkCard(m, key, label, bo) {
   const hasRes = m.w !== null;
   const admin = isAdmin();
   const tA = encodeURIComponent(m.t1?.name || m.t1?.abbr || 'TBD');
   const tB = encodeURIComponent(m.t2?.name || m.t2?.abbr || 'TBD');
-  const detailUrl = `jp-oq-playoff-match.html?teamA=${tA}&teamB=${tB}&from=jp_oq_playoff&date=${key}`;
+  const detailUrl = `jp-oq-playoff-match.html?teamA=${tA}&teamB=${tB}&from=jp_oq_playoff&date=${key}${bo===5?'&bo5=1':''}`;
   const adminBtn = admin
     ? `<button class="bcard-admin-btn" onclick="event.stopPropagation();openModal('${key}')">${hasRes?'수정':'결과 입력'}</button>`
     : '';
@@ -486,7 +486,7 @@ function renderUB() {
   labels += `<div style="width:${CARD_W}px;flex-shrink:0"><div class="bcol-label" style="color:rgba(255,215,0,.75)">Champion</div></div>`;
   const wfSx = 2*COL + CARD_W;
   svgL += `<line x1="${wfSx}" y1="${gfCY}" x2="${gfColX}" y2="${gfCY}" stroke="${cg}" stroke-width="1.5"/>`;
-  cards += `<div class="bm-wrap" style="top:${gfTop}px;left:${gfColX}px">${mkCard(GF[0],'gf_0','Grand Final · Bo5')}</div>`;
+  cards += `<div class="bm-wrap" style="top:${gfTop}px;left:${gfColX}px">${mkCard(GF[0],'gf_0','Grand Final · Bo5',5)}</div>`;
 
   const ch = win(GF[0]);
   if (ch) {
