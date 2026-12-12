@@ -3625,8 +3625,9 @@ function renderPredBar() {
   var oB = parsePredOdds(predState.oddsB);
   var pctA = 50, pctB = 50;
   if (oA && oB) {
-    pctA = Math.round(100 / oA);
-    pctB = Math.round(100 / oB);
+    var iA = 1 / oA, iB = 1 / oB;
+    pctA = Math.round(iA / (iA + iB) * 100);
+    pctB = 100 - pctA;
   }
   var oddsLabelA = predState.oddsA ? "배당률 " + predState.oddsA : "배당률 클릭 입력";
   var oddsLabelB = predState.oddsB ? "배당률 " + predState.oddsB : "배당률 클릭 입력";
