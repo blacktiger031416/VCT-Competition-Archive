@@ -456,7 +456,7 @@ function renderUB() {
     { key:'ub_wf', label:'Winners Final',arr:UB_WF, ri:2 },
   ];
   const H = 4*SLOT_H;
-  const W = 4*COL - CONN_W;
+  const W = 5*COL - CONN_W;
   const c = 'rgba(0,210,190,.14)';
   const cg = 'rgba(220,180,255,.35)';
 
@@ -482,19 +482,22 @@ function renderUB() {
   const gfColX = 3*COL;
   const gfCY   = ubCY(2,0);
   const gfTop  = ubTop(2,0);
-  labels += `<div style="width:${CARD_W}px;flex-shrink:0"><div class="bcol-label" style="color:rgba(220,180,255,.75)">Grand Final</div></div>`;
+  labels += `<div style="width:${CARD_W}px;flex-shrink:0;margin-right:${CONN_W}px"><div class="bcol-label" style="color:rgba(220,180,255,.75)">Grand Final</div></div>`;
+  labels += `<div style="width:${CARD_W}px;flex-shrink:0"><div class="bcol-label" style="color:rgba(255,215,0,.75)">Champion</div></div>`;
   const wfSx = 2*COL + CARD_W;
   svgL += `<line x1="${wfSx}" y1="${gfCY}" x2="${gfColX}" y2="${gfCY}" stroke="${cg}" stroke-width="1.5"/>`;
-  cards += `<div class="bm-wrap" style="top:${gfTop}px;left:${gfColX}px">${mkCard(GF[0],'gf_0','Grand Final')}</div>`;
+  cards += `<div class="bm-wrap" style="top:${gfTop}px;left:${gfColX}px">${mkCard(GF[0],'gf_0','Grand Final · Bo5')}</div>`;
 
   const ch = win(GF[0]);
   if (ch) {
+    const chColX = 4*COL;
     const chLogoSrc = ch.logo||BASE_LOGO;
-    cards += `<div class="bm-wrap" style="top:${gfTop+CARD_H+22}px;left:${gfColX}px;width:${CARD_W}px">
-      <div class="winner-wrap" style="margin:0;padding:.6rem .7rem;border-color:rgba(255,215,0,.3)">
-        <div class="winner-logo" style="width:28px;height:28px"><img src="${chLogoSrc}" alt="${ch.abbr}" onerror="this.onerror=null;this.src='${BASE_LOGO}'"></div>
-        <div><div class="winner-label" style="margin:0 0 2px">🏆 KickOff 2027</div>
-          <div class="winner-name" style="font-size:13px">${ch.abbr}</div>
+    svgL += `<line x1="${gfColX+CARD_W}" y1="${gfCY}" x2="${chColX}" y2="${gfCY}" stroke="rgba(255,215,0,.5)" stroke-width="1.5"/>`;
+    cards += `<div class="bm-wrap" style="top:${gfTop}px;left:${chColX}px;width:${CARD_W}px">
+      <div class="winner-wrap" style="margin:0;padding:.75rem 1rem">
+        <div class="winner-logo" style="width:56px;height:56px"><img src="${chLogoSrc}" alt="${ch.abbr}" onerror="this.onerror=null;this.src='${BASE_LOGO}'"></div>
+        <div><div class="winner-label" style="margin:0 0 4px">🏆 KickOff 2027</div>
+          <div class="winner-name" style="font-size:20px">${ch.abbr}</div>
         </div>
       </div>
     </div>`;
