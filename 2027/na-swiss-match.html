@@ -3380,13 +3380,21 @@ maps.forEach(function(m, i) { renderTeamStats(m, i); });
     activeMapCount = _savedMapc;
   }
 
-  // ② 맵 4~5 scoreState 초기화 (maps 데이터는 이미 sync에서 생성됨)
+  // ② 맵 4~5 데이터 준비 + DOM 빌드 (renderMap 전에 완료해야 함)
   for (var _mi = 4; _mi <= Math.min(activeMapCount, currentBo); _mi++) {
     if (!maps[_mi - 1]) maps[_mi - 1] = createBlankMapData(_mi - 1);
     if (!scoreState['m' + _mi]) scoreState['m' + _mi] = { l: '-', r: '-' };
+    if (!initializedMaps[_mi]) {
+      initializedMaps[_mi] = true;
+      var _card2 = document.getElementById('map-' + _mi);
+      if (_card2) {
+        _card2.classList.remove('map-card-empty');
+        _card2.innerHTML = buildMapCardHtml(_mi);
+      }
+    }
   }
 
-  // ③ 전체 맵 데이터 로드 (맵 4~5 포함)
+  // ③ 전체 맵 데이터 로드 (맵 4~5 포함, DOM 빌드 완료 후)
   migrateFromWhiteMode();
   maps.forEach(function(m, i) { loadPlayersSync(i); });
   maps.forEach(function(m, i) { loadRoundState(i); });
@@ -3396,21 +3404,6 @@ maps.forEach(function(m, i) { renderTeamStats(m, i); });
   maps.forEach(function(m, i) { renderMap(m, i); });
   maps.forEach(function(m, i) { renderRoundTracker(m, i); });
   maps.forEach(function(m, i) { renderTeamStats(m, i); });
-
-  // ④ 맵 4~5 HTML 빌드 (데이터 로드 완료 후)
-  for (var _mi2 = 4; _mi2 <= Math.min(activeMapCount, currentBo); _mi2++) {
-    if (!initializedMaps[_mi2]) {
-      initializedMaps[_mi2] = true;
-      var _card = document.getElementById('map-' + _mi2);
-      if (_card) {
-        _card.classList.remove('map-card-empty');
-        _card.innerHTML = buildMapCardHtml(_mi2);
-        renderMap(maps[_mi2 - 1], _mi2 - 1);
-        renderRoundTracker(maps[_mi2 - 1], _mi2 - 1);
-        renderTeamStats(maps[_mi2 - 1], _mi2 - 1);
-      }
-    }
-  }
 
   updateMapCards();
   updateDiamonds();
