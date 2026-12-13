@@ -3427,7 +3427,9 @@ maps.forEach(function(m, i) { renderTeamStats(m, i); });
     if (v.sides && typeof v.sides === 'object') vetoState.sides = v.sides;
     if (v.choosers && typeof v.choosers === 'object') vetoState.choosers = v.choosers;
   }
-  if (savedVeto && (savedVeto.firstBan || Array.isArray(savedVeto.maps))) {
+  /* Bo 형식이 바뀐 저장 데이터는 무시 (Bo3↔Bo5 전환 시 veto 충돌 방지) */
+  var _savedVetoBoMatch = !(MATCH_BO5 && savedVeto.bo5 === false) && !(!MATCH_BO5 && savedVeto.bo5 === true);
+  if (_savedVetoBoMatch && savedVeto && (savedVeto.firstBan || Array.isArray(savedVeto.maps))) {
     /* localStorage에 데이터 있으면 그대로 사용 */
     applyVetoObj(savedVeto);
     saveVetoSyncState();
