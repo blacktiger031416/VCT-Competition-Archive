@@ -2457,6 +2457,7 @@ function changeMapCount(delta) {
   var maxMaps = currentBo;
   activeMapCount = Math.min(maxMaps, Math.max(1, activeMapCount + delta));
   if (delta > 0) initMapCard(activeMapCount);
+  try { localStorage.setItem('vct_mapc:' + MATCH_KEY, String(activeMapCount)); } catch(e) {}
   updateMapCards();
 }
 
@@ -3375,6 +3376,12 @@ maps.forEach(function(m, i) { renderTeamStats(m, i); });
     currentBo = 5;
     VETO_STEPS    = MATCH_GF ? VETO_STEPS_GF : VETO_STEPS_BO5;
     VETO_MAP_SLOT = [2, 3, 4, 5, 6];
+  }
+
+  // ① 저장된 activeMapCount 복원 (새로고침 후 맵 4/5 유지)
+  var _savedMapc = parseInt(localStorage.getItem('vct_mapc:' + MATCH_KEY));
+  if (!isNaN(_savedMapc) && _savedMapc > activeMapCount && _savedMapc <= currentBo) {
+    activeMapCount = _savedMapc;
   }
 
   // ② 맵 4~5 scoreState 초기화 (maps 데이터는 이미 sync에서 생성됨)
