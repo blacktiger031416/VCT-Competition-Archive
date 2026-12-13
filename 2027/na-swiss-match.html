@@ -2441,7 +2441,9 @@ function updateMapCards() {
   for (var i = 1; i <= 5; i++) {
     var card = document.getElementById("map-" + i);
     if (!card) continue;
-    card.style.display = (i <= activeMapCount && i <= maxMaps) ? "" : "none";
+    var show = (i <= activeMapCount && i <= maxMaps);
+    if (show && i >= 4 && !initializedMaps[i]) initMapCard(i);
+    card.style.display = show ? "" : "none";
   }
   var label = document.getElementById("map-count-label");
   if (label) label.textContent = activeMapCount + " / " + maxMaps;
