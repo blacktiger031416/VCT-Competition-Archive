@@ -3417,6 +3417,7 @@ maps.forEach(function(m, i) { renderTeamStats(m, i); });
   function applyVetoObj(v) {
     if (!v) return;
     if (v.firstBan) vetoState.firstBan = v.firstBan;
+    if (v.secondBan !== undefined) vetoState.secondBan = v.secondBan;
     if (Array.isArray(v.maps)) vetoState.maps = v.maps;
     if (v.sides && typeof v.sides === 'object') vetoState.sides = v.sides;
     if (v.choosers && typeof v.choosers === 'object') vetoState.choosers = v.choosers;
@@ -4233,6 +4234,10 @@ var VETO_STEPS = MATCH_BO5 ? (MATCH_GF ? VETO_STEPS_GF : VETO_STEPS_BO5) : VETO_
 function vetoStepTeam(idx, firstBan) {
   const step = VETO_STEPS[idx];
   if (step && step.team) return step.team;  // GF 결승전 명시적 배정
+  // 2번째 BAN(idx=1)에 secondBan이 명시된 경우 우선 적용
+  if (idx === 1 && step && step.type === "ban" && vetoState.secondBan) {
+    return vetoState.secondBan;
+  }
   return idx % 2 === 0 ? firstBan : (firstBan === "A" ? "B" : "A");
 }
 /* 픽/디사이더에서 진영을 "선택하는" 팀 = 픽한 상대 팀, 디사이더는 3번째픽(index 3) 진영선택팀과 동일 */
@@ -4254,6 +4259,7 @@ function vetoTeamShort(code) { return code === "A" ? TEAM_A_CODE : TEAM_B_CODE; 
 /* 기본 vetoState */
 var vetoState = {
   firstBan: "A",
+  secondBan: null,   // null = 자동(firstBan 반대), "A"/"B" = 명시 지정
   maps: ["코로드", "펄", "어센트", "바인드", "어비스", "선셋", "브리즈"],
   sides: { 2: "defense", 3: "defense", 6: "defense" },
   choosers: {},
@@ -4548,6 +4554,15 @@ function openVetoPicker(idx) {
           <option value="B" ${vetoState.firstBan==="B"?"selected":""}>${MATCH_TEAM_B} (${TEAM_B_CODE})</option>
         </select>
       </div>` : "";
+  const secondBanOptions = idx === 1 && step.type === "ban" && !step.team
+    ? `<div class="veto-popup-row">
+        <label>2번째 밴 팀</label>
+        <select id="vp-secondban">
+          <option value="" ${!vetoState.secondBan?"selected":""}>자동 (${vetoState.firstBan==="A"?MATCH_TEAM_B+" ("+TEAM_B_CODE+")":MATCH_TEAM_A+" ("+TEAM_A_CODE+")"})</option>
+          <option value="A" ${vetoState.secondBan==="A"?"selected":""}>${MATCH_TEAM_A} (${TEAM_A_CODE})</option>
+          <option value="B" ${vetoState.secondBan==="B"?"selected":""}>${MATCH_TEAM_B} (${TEAM_B_CODE})</option>
+        </select>
+      </div>` : "";
 
   const curChooser = vetoState.choosers[idx] || "";
   const deciderChooserOpts = step.type === "decider"
@@ -4584,6 +4599,7 @@ function openVetoPicker(idx) {
         <button onclick="this.closest('.veto-popup').remove()">닫기</button>
       </div>
       ${firstBanOptions}
+      ${secondBanOptions}
       ${sideOptions}
       <div class="vp-map-grid">${mapButtons}</div>
     </div>`;
@@ -4594,8 +4610,10 @@ function openVetoPicker(idx) {
     const btn = e.target.closest(".vp-map-btn");
     if (btn) {
       const fb  = popup.querySelector("#vp-firstban");
+      const sb  = popup.querySelector("#vp-secondban");
       const sd  = popup.querySelector("#vp-side");
       if (fb) { vetoState.firstBan = fb.value; }
+      if (sb) { vetoState.secondBan = sb.value || null; }
       vetoState.maps[idx] = btn.dataset.map;
       if (sd) { vetoState.sides[idx] = sd.value; }
       const ch = popup.querySelector("#vp-chooser");
@@ -4610,6 +4628,10 @@ function openVetoPicker(idx) {
   popup.addEventListener("change", function(e) {
     if (e.target.id === "vp-firstban") {
       vetoState.firstBan = e.target.value;
+      saveVetoSyncState(); renderVeto(); syncVetoMaps();
+    }
+    if (e.target.id === "vp-secondban") {
+      vetoState.secondBan = e.target.value || null;
       saveVetoSyncState(); renderVeto(); syncVetoMaps();
     }
     if (e.target.id === "vp-chooser") {
