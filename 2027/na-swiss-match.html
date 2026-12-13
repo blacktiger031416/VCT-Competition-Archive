@@ -2314,7 +2314,7 @@ var _fromDefault = { href: './na-swiss.html', label: 'NA Swiss Stage', leagueTag
 var _fromInfo = _fromMap[MATCH_FROM] || _fromDefault;
 
 // ── 맵 카드 +/- 컨트롤 ──────────────────────────────────────────
-var currentBo = 3; /* Bo3 */
+var currentBo = MATCH_BO5 ? 5 : 3; /* Bo5 URL param이면 즉시 Bo5 */
 var activeMapCount = Math.max(1, Math.min(_sA + _sB, currentBo));
 var initializedMaps = (function() {
   var m = {};
@@ -4231,7 +4231,7 @@ const VETO_STEPS_GF = [
   { type: "pick",    label: "PICK",    team: "B", mapIndex: 3 },
   { type: "decider", label: "DECIDER", mapIndex: 4 },
 ];
-var VETO_STEPS = VETO_STEPS_BO3;
+var VETO_STEPS = MATCH_BO5 ? (MATCH_GF ? VETO_STEPS_GF : VETO_STEPS_BO5) : VETO_STEPS_BO3;
 
 /* 각 스텝에서 행동하는 팀 (A=상위조/선팀, B=상대팀) */
 function vetoStepTeam(idx, firstBan) {
@@ -4634,7 +4634,7 @@ function openVetoPicker(idx) {
 
 /* 밴픽 → 스코어보드 맵 이미지 자동 연동 */
 /* Bo3: PICK index 2, 3 / DECIDER index 6 */
-var VETO_MAP_SLOT = [2, 3, 6]; /* Bo3: step 2=Map1, 3=Map2, 6=Map3(decider) */
+var VETO_MAP_SLOT = MATCH_BO5 ? [2, 3, 4, 5, 6] : [2, 3, 6]; /* Bo5: 맵5까지, Bo3: 맵3까지 */
 
 function syncVetoMaps() {
   VETO_MAP_SLOT.forEach(function(stepIdx, i) {
