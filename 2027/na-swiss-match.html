@@ -3366,13 +3366,9 @@ maps.forEach(function(m, i) { renderRoundTracker(m, i); });
 maps.forEach(function(m, i) { renderTeamStats(m, i); });
 
 (window.storageReady || Promise.resolve()).then(function() {
-  // ① Bo 상태 먼저 결정
+  // ① Bo 상태 먼저 결정 (MATCH_BO5 URL param이 boVal 저장값보다 우선)
   var boVal = localStorage.getItem('vct_bo:' + MATCH_KEY);
-  if (boVal === '5') {
-    currentBo = 5;
-    VETO_STEPS    = MATCH_GF ? VETO_STEPS_GF : VETO_STEPS_BO5;
-    VETO_MAP_SLOT = [2, 3, 4, 5, 6];
-  } else if (MATCH_BO5 && !boVal) {
+  if (MATCH_BO5 || boVal === '5') {
     currentBo = 5;
     VETO_STEPS    = MATCH_GF ? VETO_STEPS_GF : VETO_STEPS_BO5;
     VETO_MAP_SLOT = [2, 3, 4, 5, 6];
