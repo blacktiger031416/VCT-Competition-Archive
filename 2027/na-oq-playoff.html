@@ -447,7 +447,7 @@ function renderUB() {
   const rnds = [
     { key:'ub_r1', label:'Round 1',      arr:UB_R1, ri:0 },
     { key:'ub_qf', label:'Quarter Final',arr:UB_QF, ri:1 },
-    { key:'ub_wf', label:'Winners Final',arr:UB_WF, ri:2 },
+    { key:'ub_wf', label:'Winners Final',arr:UB_WF, ri:2, bo:5 },
   ];
   const H = 4*SLOT_H;
   const W = 5*COL - CONN_W;
@@ -459,7 +459,7 @@ function renderUB() {
     const colX = vi*COL;
     labels += `<div style="width:${CARD_W}px;flex-shrink:0;margin-right:${CONN_W}px"><div class="bcol-label">${r.label}</div></div>`;
     r.arr.forEach((m,mi) => {
-      cards += `<div class="bm-wrap" style="top:${ubTop(r.ri,mi)}px;left:${colX}px">${mkCard(m,r.key+'_'+mi,r.label+' · '+(mi+1))}</div>`;
+      cards += `<div class="bm-wrap" style="top:${ubTop(r.ri,mi)}px;left:${colX}px">${mkCard(m,r.key+'_'+mi,r.label+' · '+(mi+1),r.bo)}</div>`;
     });
     if (vi < rnds.length-1) {
       for (let mi=0; mi<r.arr.length; mi+=2) {
@@ -480,7 +480,7 @@ function renderUB() {
   labels += `<div style="width:${CARD_W}px;flex-shrink:0"><div class="bcol-label" style="color:rgba(255,215,0,.75)">Champion</div></div>`;
   const wfSx = 2*COL + CARD_W;
   svgL += `<line x1="${wfSx}" y1="${gfCY}" x2="${gfColX}" y2="${gfCY}" stroke="${cg}" stroke-width="1.5"/>`;
-  cards += `<div class="bm-wrap" style="top:${gfTop}px;left:${gfColX}px">${mkCard(GF[0],'gf_0','Grand Final')}</div>`;
+  cards += `<div class="bm-wrap" style="top:${gfTop}px;left:${gfColX}px">${mkCard(GF[0],'gf_0','Grand Final',5)}</div>`;
 
   const ch = win(GF[0]);
   if (ch) {
@@ -509,7 +509,7 @@ function renderLB() {
     { key:'lb_r1', label:'Round 1',      arr:LB_R1, nMatch:2 },
     { key:'lb_r2', label:'Round 2',      arr:LB_R2, nMatch:2 },
     { key:'lb_sf', label:'Semi Final',   arr:LB_SF, nMatch:1 },
-    { key:'lb_fin',label:'Losers Final', arr:LB_FIN,nMatch:1 },
+    { key:'lb_fin',label:'Losers Final', arr:LB_FIN,nMatch:1, bo:5 },
   ];
   const H = 4*SLOT_H;
   const W = rnds.length*COL - CONN_W + CARD_W;
@@ -521,7 +521,7 @@ function renderLB() {
     labels += `<div style="width:${CARD_W}px;flex-shrink:0;${vi<rnds.length-1?`margin-right:${CONN_W}px`:''}"><div class="bcol-label" style="color:rgba(255,160,60,.5)">${r.label}</div></div>`;
     r.arr.forEach((m,mi) => {
       const top = r.nMatch===2 ? LB2_TOP[mi] : LB1_TOP;
-      cards += `<div class="bm-wrap" style="top:${top}px;left:${colX}px">${mkCard(m,r.key+'_'+mi,r.label+' · '+(mi+1))}</div>`;
+      cards += `<div class="bm-wrap" style="top:${top}px;left:${colX}px">${mkCard(m,r.key+'_'+mi,r.label+' · '+(mi+1),r.bo)}</div>`;
     });
     if (vi < rnds.length-1) {
       const nxt = rnds[vi+1];
