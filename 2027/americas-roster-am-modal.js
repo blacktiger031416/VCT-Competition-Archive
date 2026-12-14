@@ -779,12 +779,15 @@ function amClose() {
 /* ── 서버에서 최신 데이터 로드 ── */
 function amSyncFromServer(region, abbr) {
   var key = amKey(region, abbr);
+  var existing = '';
+  try { existing = localStorage.getItem(key) || ''; } catch(e){}
   fetch('/api/data/'+encodeURIComponent(key), { credentials:'include' })
     .then(function(r){ return r.json(); })
     .then(function(str){
       if (!str || typeof str !== 'string') return;
       var parsed = JSON.parse(str);
       if (!parsed || !parsed.main) return;
+      if (str === existing) return; /* 데이터 동일 → 재렌더링 불필요 */
       try { localStorage.setItem(key, str); } catch(e){}
       if (amrm.abbr === abbr && amrm.region === region) amRender();
     })
