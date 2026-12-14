@@ -819,6 +819,28 @@ function buildMap() {
 
       document.getElementById('mapLoading').classList.add('done');
       renderPins(currentPhase);
+
+      /* hash로 돌아왔을 때 자동으로 해당 KickOff 도시 모달 열기 */
+      const hash = location.hash;
+      if (hash && hash.startsWith('#kickoff-')) {
+        const citySlug = hash.slice('#kickoff-'.length); // e.g. "bangkok"
+        const slugMap = {'bangkok':'Bangkok','sao-paulo':'São Paulo','berlin':'Berlin','hangzhou':'Hangzhou'};
+        const targetName = slugMap[citySlug];
+        if (targetName) {
+          const kickoffPhaseBtn = document.querySelector('.phase-btn[data-phase="kickoff"]');
+          document.querySelectorAll('.phase-btn').forEach(b => b.classList.remove('active'));
+          if (kickoffPhaseBtn) kickoffPhaseBtn.classList.add('active');
+          currentPhase = 'kickoff';
+          const phaseLabel = phaseLabels['kickoff'];
+          document.getElementById('sectionPhase').textContent = phaseLabel;
+          document.getElementById('sectionName').innerHTML = phaseLabel.replace(/(\s)(?=\S+$)/,'<br>');
+          renderPins('kickoff');
+          setTimeout(() => {
+            const target = (phases['kickoff'] || []).find(p => p.name === targetName);
+            if (target) { openModal(target, 'kickoff'); history.replaceState(null,'',location.pathname); }
+          }, 80);
+        }
+      }
     })
     .catch(() => {
       document.getElementById('mapLoading').textContent = '지도 로드 실패 (인터넷 연결 확인)';
