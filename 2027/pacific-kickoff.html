@@ -340,11 +340,26 @@ function isAdmin() { return !!(window.vctIsAdmin && window.vctIsAdmin()); }
 
 /* Teams */
 const BASE_LOGO = '../assets/teams/VCT 2027/Base_Logo.png';
+const PP  = '../assets/teams/VCT 2027/VCT Pacific/Pacific_Partnership/';
+const OQ_JP  = '../assets/teams/VCT 2027/VCT Pacific/Pacific_OQ/Japan/';
+const OQ_KR  = '../assets/teams/VCT 2027/VCT Pacific/Pacific_OQ/Korea/';
+const OQ_SEA = '../assets/teams/VCT 2027/VCT Pacific/Pacific_OQ/South East Asia/';
+function mkT(abbr, name, logo) { return { abbr, name, logo: logo||null }; }
 function mkM(bo) { return { t1:null, t2:null, s1:null, s2:null, w:null, bo: bo||3 }; }
 
 /* Match data */
-const UB_R1 = [mkM(), mkM(), mkM(), mkM()];
-const UB_R2 = [mkM(), mkM(), mkM(), mkM()];
+const UB_R1 = [
+  {...mkM(), t1:mkT('QTD','Qutoutiao',OQ_JP+'QTD.png'),  t2:mkT('GEN','Gen.G',PP+'GEN.png')},
+  {...mkM(), t1:mkT('ZETA','ZETA DIVISION',PP+'ZETA.png'), t2:mkT('CR','Crazy Raccoon',PP+'CR.png')},
+  {...mkM(), t1:mkT('RRQ','Rex Regum Qeon',PP+'RRQ.svg'), t2:mkT('GAM','GAM Esports',PP+'GAM.svg')},
+  {...mkM(), t1:mkT('LCQ Winner','LCQ Winner',null),       t2:mkT('XIP','XIP',OQ_SEA+'XIP.png')},
+];
+const UB_R2 = [
+  {...mkM(), t2:mkT('T1','T1',PP+'T1.webp')},
+  {...mkM(), t2:mkT('VL','VARREL',OQ_KR+'VL.png')},
+  {...mkM(), t2:mkT('PRX','Paper Rex',PP+'PRX.webp')},
+  {...mkM(), t2:mkT('FS','Full Sense',PP+'FS.svg')},
+];
 const UB_R3 = [mkM(), mkM()];
 const UB_FIN = [mkM(5)];
 const MB_R1 = [mkM(), mkM(), mkM(), mkM()];
@@ -438,10 +453,10 @@ function crow(tm,side,m){
   </div>`;
 }
 function mcard(m,key,label){
-  const ad=isAdmin(),bo=m.bo||3;
+  const bo=m.bo||3;
   const bb=bo===5?`<span class="bcard-bo bo5">Bo5</span>`:'';
-  const ab=ad?`<button class="bcard-admin-btn" onclick="event.stopPropagation();openModal('${key}')">${m.w!==null?'수정':'결과 입력'}</button>`:'';
-  const ca=ad?` onclick="openModal('${key}')" style="cursor:pointer"`:'';
+  const ab=`<button class="bcard-admin-btn" onclick="event.stopPropagation();openModal('${key}')">${m.w!==null?'수정':'결과 입력'}</button>`;
+  const ca=` onclick="openModal('${key}')" style="cursor:pointer"`;
   return `<div class="bcard${m.w!==null?' has-result':''}"${ca}>
     <div class="bcard-num">${bb}${label}${ab}</div>
     ${crow(m.t1,1,m)}<div class="bcard-sep"></div>${crow(m.t2,2,m)}
