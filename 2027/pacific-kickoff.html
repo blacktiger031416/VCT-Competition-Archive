@@ -166,48 +166,19 @@ html,body{height:100%;background:var(--bg);color:var(--txt);overflow:hidden}
 .section-desc{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:500;
   letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-left:.4rem}
 
-/* qualified celebration overlay */
-#qualCelebOverlay{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;
-  background:rgba(0,0,0,.85);backdrop-filter:blur(6px);opacity:0;pointer-events:none;
-  transition:opacity .25s ease}
-#qualCelebOverlay.open{opacity:1;pointer-events:all}
-.qcel-box{position:relative;display:flex;flex-direction:column;align-items:center;gap:1.4rem;
-  padding:3.2rem 4rem;text-align:center;overflow:hidden}
-.qcel-box::before{content:'';position:absolute;inset:-1px;border-radius:8px;
-  background:linear-gradient(135deg,rgba(0,180,216,.35),rgba(100,30,180,.25),rgba(0,180,216,.35));
-  z-index:-1}
-.qcel-box::after{content:'';position:absolute;inset:0;border-radius:8px;
-  background:rgba(3,12,14,.92);z-index:-1}
-.qcel-qual-text{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;
-  letter-spacing:.4em;text-transform:uppercase;color:rgba(0,180,216,.7);
-  animation:qcelFadeUp .5s .1s cubic-bezier(.16,1,.3,1) both}
-.qcel-logo{width:110px;height:110px;border-radius:8px;overflow:hidden;
-  box-shadow:0 0 40px rgba(0,180,216,.3);border:1px solid rgba(0,180,216,.25);
-  animation:qcelScale .55s .2s cubic-bezier(.16,1,.3,1) both}
-.qcel-logo img{width:100%;height:100%;object-fit:contain}
-.qcel-name{font-family:'Barlow Condensed',sans-serif;font-size:56px;font-weight:900;
-  letter-spacing:.06em;text-transform:uppercase;line-height:1;
-  background:linear-gradient(135deg,#fff 40%,rgba(0,180,216,.8));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-  animation:qcelFadeUp .5s .3s cubic-bezier(.16,1,.3,1) both}
-.qcel-sub{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:600;
-  letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.4);
-  animation:qcelFadeUp .5s .4s cubic-bezier(.16,1,.3,1) both}
-.qcel-dismiss{margin-top:.8rem;font-family:'Barlow Condensed',sans-serif;font-size:9px;
-  font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.25);
-  animation:qcelFadeUp .5s .6s cubic-bezier(.16,1,.3,1) both;cursor:pointer}
-.qcel-particles{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:8px}
-.qcel-p{position:absolute;width:4px;height:4px;border-radius:50%;opacity:0;
-  animation:qcelParticle 1.8s ease-out forwards}
-@keyframes qcelFadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-@keyframes qcelScale{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
-@keyframes qcelParticle{
-  0%{opacity:1;transform:translate(0,0) scale(1)}
-  100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(0)}}
-.qcel-scanline{position:absolute;left:0;right:0;height:2px;top:0;
-  background:linear-gradient(to right,transparent,rgba(0,180,216,.6),transparent);
-  animation:qcelScan 1.5s .4s linear forwards;opacity:0}
-@keyframes qcelScan{0%{top:0;opacity:.8}100%{top:100%;opacity:0}}
+/* winner card (qualified display) */
+.winner-wrap{position:relative;border-radius:4px;overflow:hidden;
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);
+  display:flex;align-items:center;gap:.85rem;padding:.8rem 1rem}
+.winner-wrap::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--wc,rgba(0,180,216,.7))}
+.winner-logo{flex-shrink:0;border-radius:3px;overflow:hidden;border:1px solid rgba(255,255,255,.1);
+  display:flex;align-items:center;justify-content:center}
+.winner-logo img{width:100%;height:100%;object-fit:contain}
+.winner-label{font-family:'Barlow Condensed',sans-serif;font-size:8px;font-weight:700;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--wc,rgba(0,180,216,.7));margin-bottom:3px}
+.winner-name{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;
+  letter-spacing:.04em;text-transform:uppercase;color:#fff;line-height:1}
 
 /* qualified section */
 .qualified-section{margin:.6rem 1.2rem 1.2rem;padding:.85rem 1rem;border-radius:4px;
@@ -337,19 +308,6 @@ html,body{height:100%;background:var(--bg);color:var(--txt);overflow:hidden}
       <div id="content"></div>
 
     </div>
-  </div>
-</div>
-
-<!-- Qualified Celebration Overlay -->
-<div id="qualCelebOverlay" onclick="closeQualCeleb()">
-  <div class="qcel-box" id="qcelBox">
-    <div class="qcel-scanline"></div>
-    <div class="qcel-particles" id="qcelParticles"></div>
-    <div class="qcel-qual-text">QUALIFIED</div>
-    <div class="qcel-logo"><img id="qcelLogo" src="" alt=""></div>
-    <div class="qcel-name" id="qcelName"></div>
-    <div class="qcel-sub" id="qcelSub">VCT 2027 · Pacific KickOff Bangkok</div>
-    <div class="qcel-dismiss">클릭하여 닫기</div>
   </div>
 </div>
 
@@ -544,8 +502,17 @@ function renderUB(){
   const ft=CY1-Math.round(CARD_H/2);
   cards+=`<div class="bm-wrap" style="top:${ft}px;left:${3*COL}px">${mcard(UB_FIN[0],'ub_fin_0','Upper Final')}</div>`;
   const q=win(UB_FIN[0]);
-  if(q)cards+=`<div class="bm-wrap" style="top:${ft+6}px;left:${3*COL+CARD_W+10}px"><div style="font-family:'Barlow Condensed',sans-serif;font-size:7.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(0,180,216,.55)">→ QUALIFIED</div><div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:800;color:var(--ub);margin-top:2px">${q.abbr}</div></div>`;
-  return `<div class="bracket-rnd-labels" style="width:${W}px">${lbl}</div><div class="bracket-inner" style="width:${W}px;height:${BH}px"><svg class="bracket-svg" width="${W}" height="${BH}">${svg}</svg>${cards}</div>`;
+  lbl+=clabel('Qualified',CARD_W,0,'rgba(0,180,216,.7)');
+  const qcolX=4*COL, W2=W+CONN_W+CARD_W;
+  if(q){
+    svg+=`<line x1="${3*COL+CARD_W}" y1="${CY1}" x2="${qcolX}" y2="${CY1}" stroke="rgba(0,180,216,.4)" stroke-width="1.5"/>`;
+    cards+=`<div class="bm-wrap" style="top:${ft}px;left:${qcolX}px;width:${CARD_W}px">
+      <div class="winner-wrap" style="--wc:rgba(0,180,216,.8)">
+        <div class="winner-logo" style="width:48px;height:48px"><img src="${q.logo||BASE_LOGO}" alt="${q.abbr}" onerror="this.onerror=null;this.src='${BASE_LOGO}'"></div>
+        <div><div class="winner-label">🏆 Qualified</div><div class="winner-name">${q.abbr}</div></div>
+      </div></div>`;
+  }
+  return `<div class="bracket-rnd-labels" style="width:${W2}px">${lbl}</div><div class="bracket-inner" style="width:${W2}px;height:${BH}px"><svg class="bracket-svg" width="${W2}" height="${BH}">${svg}</svg>${cards}</div>`;
 }
 
 /* Render Middle Bracket */
@@ -569,8 +536,17 @@ function renderMB(){
   lbl+=clabel('Middle Final',CARD_W,0,'rgba(0,212,160,.7)');
   cards+=`<div class="bm-wrap" style="top:${r4t}px;left:${4*COL}px">${mcard(MB_FIN[0],'mb_fin_0','Middle Final')}</div>`;
   const q=win(MB_FIN[0]);
-  if(q)cards+=`<div class="bm-wrap" style="top:${r4t+6}px;left:${4*COL+CARD_W+10}px"><div style="font-family:'Barlow Condensed',sans-serif;font-size:7.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(0,212,160,.55)">→ QUALIFIED</div><div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:800;color:var(--mb);margin-top:2px">${q.abbr}</div></div>`;
-  return `<div class="bracket-rnd-labels" style="width:${W}px">${lbl}</div><div class="bracket-inner" style="width:${W}px;height:${BH}px"><svg class="bracket-svg" width="${W}" height="${BH}">${svg}</svg>${cards}</div>`;
+  lbl+=clabel('Qualified',CARD_W,0,'rgba(0,212,160,.7)');
+  const qcolX=5*COL, W2=W+CONN_W+CARD_W;
+  if(q){
+    svg+=`<line x1="${4*COL+CARD_W}" y1="${CY1}" x2="${qcolX}" y2="${CY1}" stroke="rgba(0,212,160,.4)" stroke-width="1.5"/>`;
+    cards+=`<div class="bm-wrap" style="top:${r4t}px;left:${qcolX}px;width:${CARD_W}px">
+      <div class="winner-wrap" style="--wc:rgba(0,212,160,.8)">
+        <div class="winner-logo" style="width:48px;height:48px"><img src="${q.logo||BASE_LOGO}" alt="${q.abbr}" onerror="this.onerror=null;this.src='${BASE_LOGO}'"></div>
+        <div><div class="winner-label">🏆 Qualified</div><div class="winner-name">${q.abbr}</div></div>
+      </div></div>`;
+  }
+  return `<div class="bracket-rnd-labels" style="width:${W2}px">${lbl}</div><div class="bracket-inner" style="width:${W2}px;height:${BH}px"><svg class="bracket-svg" width="${W2}" height="${BH}">${svg}</svg>${cards}</div>`;
 }
 
 /* Render Lower Bracket */
@@ -597,8 +573,17 @@ function renderLB(){
   lbl+=clabel('Lower Final',CARD_W,0,'rgba(153,102,255,.75)');
   cards+=`<div class="bm-wrap" style="top:${rt}px;left:${5*COL}px">${mcard(LB_FIN[0],'lb_fin_0','Lower Final')}</div>`;
   const q=win(LB_FIN[0]);
-  if(q)cards+=`<div class="bm-wrap" style="top:${rt+6}px;left:${5*COL+CARD_W+10}px"><div style="font-family:'Barlow Condensed',sans-serif;font-size:7.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(153,102,255,.55)">→ QUALIFIED</div><div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:800;color:var(--lb);margin-top:2px">${q.abbr}</div></div>`;
-  return `<div class="bracket-rnd-labels" style="width:${W}px">${lbl}</div><div class="bracket-inner" style="width:${W}px;height:${BH}px"><svg class="bracket-svg" width="${W}" height="${BH}">${svg}</svg>${cards}</div>`;
+  lbl+=clabel('Qualified',CARD_W,0,'rgba(153,102,255,.75)');
+  const qcolX=6*COL, W2=W+CONN_W+CARD_W;
+  if(q){
+    svg+=`<line x1="${5*COL+CARD_W}" y1="${CY1}" x2="${qcolX}" y2="${CY1}" stroke="rgba(153,102,255,.4)" stroke-width="1.5"/>`;
+    cards+=`<div class="bm-wrap" style="top:${rt}px;left:${qcolX}px;width:${CARD_W}px">
+      <div class="winner-wrap" style="--wc:rgba(153,102,255,.9)">
+        <div class="winner-logo" style="width:48px;height:48px"><img src="${q.logo||BASE_LOGO}" alt="${q.abbr}" onerror="this.onerror=null;this.src='${BASE_LOGO}'"></div>
+        <div><div class="winner-label">🏆 Qualified</div><div class="winner-name">${q.abbr}</div></div>
+      </div></div>`;
+  }
+  return `<div class="bracket-rnd-labels" style="width:${W2}px">${lbl}</div><div class="bracket-inner" style="width:${W2}px;height:${BH}px"><svg class="bracket-svg" width="${W2}" height="${BH}">${svg}</svg>${cards}</div>`;
 }
 
 /* Render */
@@ -684,41 +669,8 @@ function confirmScore(){
   const s1=parseInt(document.getElementById('sbS1').value);
   const s2=parseInt(document.getElementById('sbS2').value);
   if(isNaN(s1)||isNaN(s2)||s1===s2)return;
-  const prevQuals=[win(UB_FIN[0])?.abbr,win(MB_FIN[0])?.abbr,win(LB_FIN[0])?.abbr];
-  const isFinal=_mk==='ub_fin_0'||_mk==='mb_fin_0'||_mk==='lb_fin_0';
   m.s1=s1;m.s2=s2;m.w=s1>s2?1:2;
   closeScoreModal();saveData();render();
-  /* check new qualifications */
-  if(isFinal){
-    const newQ=[win(UB_FIN[0]),win(MB_FIN[0]),win(LB_FIN[0])];
-    const brackets=['Upper Bracket','Middle Bracket','Lower Bracket'];
-    newQ.forEach((q,i)=>{if(q&&q.abbr!==prevQuals[i])showQualCeleb(q,brackets[i]);});
-  }
-}
-function showQualCeleb(tm,bracket){
-  document.getElementById('qcelLogo').src=tm.logo||BASE_LOGO;
-  document.getElementById('qcelLogo').alt=tm.abbr;
-  document.getElementById('qcelName').textContent=tm.abbr;
-  document.getElementById('qcelSub').textContent=`${bracket} · VCT 2027 Pacific KickOff Bangkok`;
-  /* particles */
-  const pc=document.getElementById('qcelParticles');
-  pc.innerHTML='';
-  const colors=['#00B4D8','#9966FF','#00D4A0','#ffffff','#A020F0'];
-  for(let i=0;i<28;i++){
-    const p=document.createElement('div');
-    p.className='qcel-p';
-    const angle=Math.random()*360, dist=80+Math.random()*120;
-    const tx=Math.cos(angle*Math.PI/180)*dist+'px';
-    const ty=Math.sin(angle*Math.PI/180)*dist+'px';
-    p.style.cssText=`left:${20+Math.random()*60}%;top:${20+Math.random()*60}%;
-      background:${colors[i%colors.length]};
-      --tx:${tx};--ty:${ty};
-      animation-delay:${Math.random()*.4}s;animation-duration:${1.2+Math.random()*.8}s`;
-    pc.appendChild(p);
-  }
-  document.getElementById('qualCelebOverlay').classList.add('open');
-}
-function closeQualCeleb(){document.getElementById('qualCelebOverlay').classList.remove('open');}
 function resetCurrentMatch(){
   if(!_mk)return;
   const m=getMatch(_mk); if(!m)return;
