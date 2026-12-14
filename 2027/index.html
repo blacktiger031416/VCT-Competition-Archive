@@ -423,6 +423,26 @@ body{background:#080808;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 }
 .oq-teams-label::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.05)}
 
+/* ── KickOff Bracket Button ── */
+.kickoff-bracket-btn{
+  display:flex;align-items:center;gap:.6rem;
+  padding:.55rem .8rem;margin-bottom:.7rem;
+  background:rgba(var(--mc-rgb, 0,180,216),.06);
+  border:1px solid rgba(var(--mc-rgb, 0,180,216),.25);
+  border-left:3px solid var(--mc,#00B4D8);
+  border-radius:3px;text-decoration:none;cursor:pointer;
+  transition:background .15s, border-color .15s;
+  color:inherit}
+.kickoff-bracket-btn:hover{background:rgba(var(--mc-rgb,0,180,216),.13);border-color:rgba(var(--mc-rgb,0,180,216),.5)}
+.kickoff-bracket-btn .kbb-icon{
+  font-size:10px;color:var(--mc,#00B4D8);flex-shrink:0}
+.kickoff-bracket-btn span:nth-child(2){
+  font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:800;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--mc,#00B4D8);flex:1}
+.kickoff-bracket-btn .kbb-sub{
+  font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:600;
+  letter-spacing:.06em;color:rgba(255,255,255,.25);flex-shrink:0;white-space:nowrap}
+
 /* ── EU Bracket Button ── */
 #euBracketWrap{padding:0 1.5rem .6rem;display:flex;flex-direction:column;gap:.4rem}
 .eu-oq-btn-soon{display:flex;align-items:center;border:1px solid rgba(255,255,255,.1);border-radius:2px;
@@ -693,6 +713,7 @@ const phases = {
     {id:'americas',flag:'🇧🇷',name:'São Paulo', region:'americas',sub:'Americas',lat:-23.5,lng:-46.6,teams:PARTNER_TEAMS.americas},
     {id:'emea',    flag:'🇩🇪',name:'Berlin',    region:'emea',    sub:'EMEA',    lat:52.5, lng:13.4, teams:PARTNER_TEAMS.emea},
     {id:'pacific', flag:'🇹🇭',name:'Bangkok',   region:'pacific', sub:'Pacific', lat:13.8, lng:100.5,teams:PARTNER_TEAMS.pacific,
+      bracketUrl:'pacific-kickoff.html',
       oqTeams:[{abbr:'VL', name:'VARREL', logo:`${BASE}/VCT Pacific/Pacific_OQ/Korea/VL.png`, sub:'KR', oqLabel:'KR Open Qualifier'}]},
     {id:'cn',      flag:'🇨🇳',name:'Hangzhou',  region:'cn',      sub:'CN',      lat:30.3, lng:120.2,teams:PARTNER_TEAMS.cn},
   ],
@@ -1451,6 +1472,11 @@ function buildKickoffPanelHTML(p, color) {
     </div>
     <div class="oq-content" style="--mc:${color}">
       <div class="oq-sweep" style="--mc:${color}"></div>
+      ${p.bracketUrl ? `<a href="${p.bracketUrl}" class="kickoff-bracket-btn" style="--mc:${color}">
+        <span class="kbb-icon">▶</span>
+        <span>KICKOFF BRACKET</span>
+        <span class="kbb-sub">트리플 엘리미네이션 · 3팀 진출</span>
+      </a>` : ''}
       <div class="oq-teams-label">PARTICIPATING TEAMS</div>
       <div class="teams-grid">${partnerHTML}${oqHTML}</div>
     </div>

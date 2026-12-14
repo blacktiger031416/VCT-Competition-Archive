@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pacific KickOff 2027 — Bangkok</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g:#00B4D8;--bg:#040E14;--bg2:#07151E;--bg3:#091C28;
+  --bdr:rgba(0,180,216,.12);--bdr2:rgba(0,180,216,.25);
+  --txt:#C4E6F0;--muted:rgba(130,210,230,.4);--muted2:rgba(130,210,230,.12);
+  --upper:#00B4D8;--middle:#00D4A0;--lower:#9966FF;
+  color-scheme:dark;
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--txt);font-family:'Barlow',sans-serif}
+
+body::before{content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 20%,rgba(0,180,216,.08) 0%,transparent 65%),
+    radial-gradient(ellipse 50% 40% at 85% 80%,rgba(0,100,160,.1) 0%,transparent 60%);
+  pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;inset:0;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.03) 0,rgba(0,0,0,.03) 1px,transparent 1px,transparent 3px);
+  pointer-events:none;z-index:1;opacity:.5}
+
+#screen{position:relative;z-index:10;height:100vh;display:flex;flex-direction:column;
+  transform:scaleY(.02);opacity:0;transform-origin:center;
+  animation:crtOn .5s cubic-bezier(.16,1,.3,1) .05s forwards}
+@keyframes crtOn{
+  0%{transform:scaleY(.02);filter:brightness(8);opacity:.9}
+  18%{transform:scaleY(.02);filter:brightness(10)}
+  34%{transform:scaleY(1);filter:brightness(2.5)}
+  70%{filter:brightness(1.1)}
+  100%{transform:scaleY(1);filter:brightness(1);opacity:1}}
+
+/* ── topbar ─────────────────────────── */
+#topbar{
+  display:flex;align-items:center;gap:.9rem;
+  padding:.6rem 1.4rem;border-bottom:1px solid var(--bdr);
+  background:rgba(4,14,20,.92);backdrop-filter:blur(8px);flex-shrink:0;
+  position:relative;overflow:hidden}
+#topbar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--g),transparent);opacity:.4}
+.tb-back{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+  text-decoration:none;border:1px solid var(--bdr2);
+  padding:4px 11px;border-radius:2px;transition:all .15s;flex-shrink:0}
+.tb-back:hover{color:var(--g);border-color:rgba(0,180,216,.5)}
+.tb-sep{width:1px;height:20px;background:var(--bdr);flex-shrink:0}
+.tb-eyebrow{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--g);opacity:.7}
+.tb-title{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--txt)}
+.tb-sub{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:600;
+  letter-spacing:.1em;color:var(--muted);text-transform:uppercase;
+  border:1px solid var(--bdr2);padding:2px 8px;border-radius:2px}
+.tb-right{margin-left:auto;font-family:'Barlow Condensed',sans-serif;font-size:10px;
+  letter-spacing:.1em;color:var(--muted);text-transform:uppercase;white-space:nowrap;
+  display:flex;align-items:center;gap:.6rem}
+.tb-qualified-badge{background:var(--g);color:#040E14;font-size:9px;font-weight:900;
+  letter-spacing:.1em;padding:2px 7px;border-radius:2px}
+
+/* ── tabs ───────────────────────────── */
+#tabs{
+  display:flex;align-items:stretch;border-bottom:1px solid var(--bdr);
+  background:var(--bg2);flex-shrink:0;padding:0 1.4rem;gap:.2rem;
+  overflow-x:auto;overflow-y:hidden}
+.tab-btn{
+  font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);border:none;background:none;cursor:pointer;
+  padding:.6rem 1rem;position:relative;border-bottom:2px solid transparent;transition:all .15s}
+.tab-btn:hover{color:var(--txt)}
+.tab-btn.active{color:var(--g);border-bottom-color:var(--g)}
+.tab-btn.upper.active{color:var(--upper);border-bottom-color:var(--upper)}
+.tab-btn.middle.active{color:var(--middle);border-bottom-color:var(--middle)}
+.tab-btn.lower.active{color:var(--lower);border-bottom-color:var(--lower)}
+.tab-btn.qf.active{color:#FFD700;border-bottom-color:#FFD700}
+.tab-sep{flex:1}
+.bracket-badge{
+  font-size:8px;font-weight:700;letter-spacing:.08em;
+  padding:1px 5px;border-radius:2px;margin-left:.4rem;vertical-align:middle}
+.badge-upper{background:rgba(0,180,216,.2);color:var(--upper)}
+.badge-middle{background:rgba(0,212,160,.2);color:var(--middle)}
+.badge-lower{background:rgba(153,102,255,.2);color:var(--lower)}
+
+/* ── main area ──────────────────────── */
+#main{flex:1;overflow:hidden;position:relative}
+.b-section{
+  position:absolute;inset:0;overflow:auto;
+  display:none;padding:24px 32px 40px}
+.b-section.active{display:block}
+
+/* ── bracket layout ─────────────────── */
+.b-bracket{
+  display:inline-flex;align-items:stretch;
+  min-height:100%;gap:0}
+
+.b-round-wrap{
+  display:flex;flex-direction:column;flex-shrink:0;width:230px}
+.b-round-label{
+  font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);padding:.3rem .8rem .6rem;
+  border-bottom:1px solid var(--bdr);margin-bottom:0;white-space:nowrap;
+  flex-shrink:0}
+.b-round-matches{
+  display:flex;flex-direction:column;flex:1}
+
+/* ── connector columns ──────────────── */
+.b-conn{
+  display:flex;flex-direction:column;flex-shrink:0;width:40px;
+  padding-top:29px}/* 29px = label row height offset */
+.b-conn-slot{flex:1;position:relative;min-height:1px}
+
+/* Simple horizontal connector (1:1 routing) */
+.b-conn.simple .b-conn-slot::before{
+  content:'';position:absolute;
+  left:0;right:0;top:50%;
+  border-top:1px solid var(--bdr2)}
+
+/* Y-connector top half (of pair) */
+.b-y-top::before{
+  content:'';position:absolute;
+  left:0;right:0;top:50%;bottom:0;
+  border-top:1px solid var(--bdr2);
+  border-right:1px solid var(--bdr2)}
+/* Y-connector bottom half (of pair) */
+.b-y-bot::before{
+  content:'';position:absolute;
+  left:0;right:0;top:0;bottom:50%;
+  border-bottom:1px solid var(--bdr2);
+  border-right:1px solid var(--bdr2)}
+/* Merge point horizontal → next round */
+.b-y-mid::before{
+  content:'';position:absolute;
+  left:0;right:0;top:50%;
+  border-top:1px solid var(--bdr2)}
+
+/* ── match slot within round ────────── */
+.b-slot{
+  flex:1;display:flex;align-items:center;
+  min-height:88px;padding:8px 10px}
+.b-slot.spacer{visibility:hidden;pointer-events:none}
+
+/* ── match card ─────────────────────── */
+.match-card{
+  width:100%;background:var(--bg3);
+  border:1px solid var(--bdr);border-radius:4px;
+  overflow:hidden;position:relative;cursor:default}
+.match-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+.match-num{
+  position:absolute;left:-22px;top:50%;transform:translateY(-50%);
+  font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;
+  letter-spacing:.06em;color:var(--muted);opacity:.6}
+.match-team{
+  display:flex;align-items:center;gap:.45rem;
+  padding:.3rem .5rem;min-height:32px;position:relative}
+.match-team:first-of-type{border-bottom:1px solid var(--bdr)}
+.team-logo{
+  width:20px;height:20px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center}
+.team-logo img{width:100%;height:100%;object-fit:contain;
+  filter:drop-shadow(0 0 4px rgba(0,180,216,.3))}
+.team-logo.empty{
+  width:18px;height:18px;border:1px dashed rgba(255,255,255,.12);border-radius:2px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:7px;color:rgba(255,255,255,.2)}
+.team-abbr{
+  font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;
+  letter-spacing:.04em;color:var(--txt);flex:1;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team-abbr.tbd{color:rgba(255,255,255,.2);font-style:italic;font-size:11px}
+.team-abbr.source{color:rgba(130,210,230,.35);font-size:10px;font-weight:600;
+  letter-spacing:.03em}
+.team-score{
+  font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:900;
+  letter-spacing:.04em;color:var(--muted);min-width:16px;text-align:right}
+.team-score.win{color:var(--g)}
+.match-info{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.2rem .5rem;border-top:1px solid var(--bdr);
+  background:rgba(0,0,0,.2)}
+.match-time{
+  font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:600;
+  letter-spacing:.08em;color:var(--muted);opacity:.7}
+.match-label{
+  font-family:'Barlow Condensed',sans-serif;font-size:8px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;padding:1px 5px;border-radius:2px}
+.lbl-upper{background:rgba(0,180,216,.15);color:var(--upper)}
+.lbl-middle{background:rgba(0,212,160,.15);color:var(--middle)}
+.lbl-lower{background:rgba(153,102,255,.15);color:var(--lower)}
+.lbl-final{background:rgba(255,215,0,.15);color:#FFD700}
+
+/* ── upper bracket color accent ─────── */
+.b-section[data-bracket="upper"] .match-card::before{background:var(--upper)}
+.b-section[data-bracket="middle"] .match-card::before{background:var(--middle)}
+.b-section[data-bracket="lower"] .match-card::before{background:var(--lower)}
+.b-section[data-bracket="upper"] .b-conn .b-conn-slot::before,
+.b-section[data-bracket="upper"] .b-conn-slot.b-y-top::before,
+.b-section[data-bracket="upper"] .b-conn-slot.b-y-bot::before,
+.b-section[data-bracket="upper"] .b-conn-slot.b-y-mid::before{border-color:rgba(0,180,216,.25)}
+.b-section[data-bracket="middle"] .b-conn .b-conn-slot::before,
+.b-section[data-bracket="middle"] .b-conn-slot.b-y-top::before,
+.b-section[data-bracket="middle"] .b-conn-slot.b-y-bot::before,
+.b-section[data-bracket="middle"] .b-conn-slot.b-y-mid::before{border-color:rgba(0,212,160,.25)}
+.b-section[data-bracket="lower"] .b-conn .b-conn-slot::before,
+.b-section[data-bracket="lower"] .b-conn-slot.b-y-top::before,
+.b-section[data-bracket="lower"] .b-conn-slot.b-y-bot::before,
+.b-section[data-bracket="lower"] .b-conn-slot.b-y-mid::before{border-color:rgba(153,102,255,.25)}
+
+/* ── qualified section ──────────────── */
+.qf-section{display:flex;gap:24px;padding:32px;flex-wrap:wrap;align-items:flex-start}
+.qf-card{
+  width:280px;background:var(--bg3);border:1px solid var(--bdr2);border-radius:6px;
+  overflow:hidden;position:relative}
+.qf-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.qf-card.upper::before{background:var(--upper)}
+.qf-card.middle::before{background:var(--middle)}
+.qf-card.lower::before{background:var(--lower)}
+.qf-header{
+  padding:.6rem 1rem;border-bottom:1px solid var(--bdr);
+  display:flex;align-items:center;gap:.5rem}
+.qf-icon{
+  width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:900}
+.qf-icon.upper{background:rgba(0,180,216,.2);color:var(--upper)}
+.qf-icon.middle{background:rgba(0,212,160,.2);color:var(--middle)}
+.qf-icon.lower{background:rgba(153,102,255,.2);color:var(--lower)}
+.qf-title{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:900;
+  letter-spacing:.08em;text-transform:uppercase}
+.qf-title.upper{color:var(--upper)}
+.qf-title.middle{color:var(--middle)}
+.qf-title.lower{color:var(--lower)}
+.qf-team{
+  display:flex;align-items:center;gap:.7rem;padding:1rem;min-height:72px}
+.qf-team-logo{width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+.qf-team-logo img{width:100%;height:100%;object-fit:contain;
+  filter:drop-shadow(0 0 8px rgba(0,180,216,.4))}
+.qf-team-logo.empty{
+  width:38px;height:38px;border:2px dashed rgba(255,255,255,.1);border-radius:4px;
+  display:flex;align-items:center;justify-content:center}
+.qf-team-name{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;
+  letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.18)}
+.qf-team-name.filled{color:var(--txt)}
+.qf-desc{padding:.5rem 1rem .7rem;font-family:'Barlow Condensed',sans-serif;font-size:10px;
+  font-weight:600;letter-spacing:.08em;color:var(--muted);border-top:1px solid var(--bdr)}
+
+/* ── final match highlight ──────────── */
+.match-card.is-final{border-color:rgba(255,215,0,.3)}
+.match-card.is-final::before{background:#FFD700}
+
+/* ── SVG background map ─────────────── */
+#bg-map{
+  position:fixed;right:0;bottom:0;width:480px;height:360px;
+  pointer-events:none;z-index:0;opacity:.06;
+  transform-origin:bottom right}
+</style>
+</head>
+<body>
+<div id="screen">
+
+<!-- Background map -->
+<img id="bg-map" src="../assets/kickoff/pacific-bangkok-v4.svg" alt="">
+
+<!-- Topbar -->
+<div id="topbar">
+  <a href="index.html" class="tb-back">← BACK</a>
+  <div class="tb-sep"></div>
+  <div>
+    <div class="tb-eyebrow">PACIFIC · KICKOFF 2027</div>
+    <div class="tb-title">🇹🇭 Bangkok</div>
+  </div>
+  <div class="tb-sub">TRIPLE ELIMINATION</div>
+  <div class="tb-right">
+    <span>3 QUALIFIED</span>
+    <span class="tb-qualified-badge">JAN 2027</span>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div id="tabs">
+  <button class="tab-btn upper active" data-tab="upper">
+    UPPER<span class="bracket-badge badge-upper">12팀</span>
+  </button>
+  <button class="tab-btn middle" data-tab="middle">
+    MIDDLE<span class="bracket-badge badge-middle">↓ 낙오</span>
+  </button>
+  <button class="tab-btn lower" data-tab="lower">
+    LOWER<span class="bracket-badge badge-lower">↓ 낙오</span>
+  </button>
+  <div class="tab-sep"></div>
+  <button class="tab-btn qf" data-tab="qualified">★ QUALIFIED</button>
+</div>
+
+<!-- Main -->
+<div id="main">
+
+<!-- ═══════════════ UPPER BRACKET ═══════════════ -->
+<div class="b-section active" id="tab-upper" data-bracket="upper">
+<div class="b-bracket" id="upper-bracket"></div>
+</div>
+
+<!-- ═══════════════ MIDDLE BRACKET ═══════════════ -->
+<div class="b-section" id="tab-middle" data-bracket="middle">
+<div class="b-bracket" id="middle-bracket"></div>
+</div>
+
+<!-- ═══════════════ LOWER BRACKET ═══════════════ -->
+<div class="b-section" id="tab-lower" data-bracket="lower">
+<div class="b-bracket" id="lower-bracket"></div>
+</div>
+
+<!-- ═══════════════ QUALIFIED ═══════════════ -->
+<div class="b-section" id="tab-qualified" data-bracket="qf">
+<div class="qf-section" id="qf-section"></div>
+</div>
+
+</div><!-- #main -->
+</div><!-- #screen -->
+
+<script>
+/* ── 팀 데이터 ──────────────────────────────────────── */
+const BASE = '../assets/teams/VCT 2027';
+const PACIFIC = `${BASE}/VCT Pacific/Pacific_Partnership`;
+const PACIFIC_OQ = `${BASE}/VCT Pacific/Pacific_OQ`;
+
+const TEAMS = {
+  T1:   {abbr:'T1',   name:'T1',              logo:`${PACIFIC}/T1.webp`,    sub:'KR', seed:1},
+  GEN:  {abbr:'GEN',  name:'Gen.G Esports',   logo:`${PACIFIC}/GEN.png`,    sub:'KR', seed:2},
+  CR:   {abbr:'CR',   name:'Crazy Raccoon',   logo:`${PACIFIC}/CR.png`,     sub:'JP', seed:3},
+  ZETA: {abbr:'ZETA', name:'ZETA Division',   logo:`${PACIFIC}/ZETA.png`,   sub:'JP', seed:4},
+  GAM:  {abbr:'GAM',  name:'GAM Esports',     logo:`${PACIFIC}/GAM.svg`,    sub:'VN', seed:5},
+  FS:   {abbr:'FS',   name:'FULL SENSE',      logo:`${PACIFIC}/FS.svg`,     sub:'TH', seed:6},
+  RRQ:  {abbr:'RRQ',  name:'Rex Regum Qeon',  logo:`${PACIFIC}/RRQ.svg`,    sub:'ID', seed:7},
+  PRX:  {abbr:'PRX',  name:'Paper Rex',       logo:`${PACIFIC}/PRX.webp`,   sub:'SEA',seed:8},
+  VL:   {abbr:'VL',   name:'VARREL',          logo:`${PACIFIC_OQ}/Korea/VL.png`, sub:'KR', seed:9, oq:true},
+};
+
+/* ── 매치 데이터 ──────────────────────────────────────
+   ta/tb: 팀 ID 또는 null(TBD) 또는 annotation 문자열
+   sa/sb: 스코어
+   t=time, lbl=label, final=true로 하이라이트
+─────────────────────────────────────────────────────── */
+const MD = {
+  /* Upper R1 (Jan 11-12) — 시드 배정 미정, 하위 8팀 */
+  1:  {ta:null,tb:null,sa:'-',sb:'-',t:'Jan 11 · 7 PM'},
+  2:  {ta:null,tb:null,sa:'-',sb:'-',t:'Jan 11 · 10 PM'},
+  3:  {ta:null,tb:null,sa:'-',sb:'-',t:'Jan 12 · 7 PM'},
+  4:  {ta:null,tb:null,sa:'-',sb:'-',t:'Jan 12 · 10 PM'},
+  /* Upper R2 (Jan 13-14) — R1 승자 vs 상위 4팀(시드) */
+  5:  {ta:'W of 1',  tb:null,         sa:'-',sb:'-',t:'Jan 13 · 7 PM'},
+  6:  {ta:'W of 2',  tb:null,         sa:'-',sb:'-',t:'Jan 13 · 10 PM'},
+  7:  {ta:'W of 3',  tb:null,         sa:'-',sb:'-',t:'Jan 14 · 7 PM'},
+  8:  {ta:'W of 4',  tb:null,         sa:'-',sb:'-',t:'Jan 14 · 10 PM'},
+  /* Upper R3 (Jan 17) */
+  13: {ta:'W of 5',  tb:'W of 6',     sa:'-',sb:'-',t:'Jan 17 · 7 PM'},
+  14: {ta:'W of 7',  tb:'W of 8',     sa:'-',sb:'-',t:'Jan 17 · 10 PM'},
+  /* Upper Final (Jan 28) */
+  26: {ta:'W of 13', tb:'W of 14',    sa:'-',sb:'-',t:'Jan 28 · 7 PM', lbl:'UPPER FINAL', final:true},
+  /* Middle R1 (Jan 15-16) */
+  9:  {ta:'L of 1',  tb:'L of 8',     sa:'-',sb:'-',t:'Jan 15 · 7 PM'},
+  10: {ta:'L of 2',  tb:'L of 7',     sa:'-',sb:'-',t:'Jan 15 · 10 PM'},
+  11: {ta:'L of 3',  tb:'L of 6',     sa:'-',sb:'-',t:'Jan 16 · 7 PM'},
+  12: {ta:'L of 4',  tb:'L of 5',     sa:'-',sb:'-',t:'Jan 16 · 10 PM'},
+  /* Middle R2 (Jan 19) */
+  15: {ta:'W of 9',  tb:'W of 10',    sa:'-',sb:'-',t:'Jan 19 · 7 PM'},
+  16: {ta:'W of 11', tb:'W of 12',    sa:'-',sb:'-',t:'Jan 19 · 10 PM'},
+  /* Middle R3 (Jan 21) — 상위 대괄호 R3 패자 합류 */
+  19: {ta:'L of 13', tb:'W of 15',    sa:'-',sb:'-',t:'Jan 21 · 7 PM'},
+  20: {ta:'L of 14', tb:'W of 16',    sa:'-',sb:'-',t:'Jan 21 · 10 PM'},
+  /* Middle R4 (Jan 28) */
+  27: {ta:'W of 19', tb:'W of 20',    sa:'-',sb:'-',t:'Jan 28 · 10 PM'},
+  /* Middle Final (Jan 29) — 상위 결승 패자 합류 */
+  28: {ta:'L of 26', tb:'W of 27',    sa:'-',sb:'-',t:'Jan 29 · 7 PM', lbl:'MIDDLE FINAL', final:true},
+  /* Lower R1 (Jan 20) */
+  17: {ta:'L of 9',  tb:'L of 10',    sa:'-',sb:'-',t:'Jan 20 · 7 PM'},
+  18: {ta:'L of 11', tb:'L of 12',    sa:'-',sb:'-',t:'Jan 20 · 10 PM'},
+  /* Lower R2 (Jan 23) — 중간 R2 패자 합류 */
+  21: {ta:'W of 17', tb:'L of 16',    sa:'-',sb:'-',t:'Jan 23 · 7 PM'},
+  22: {ta:'W of 18', tb:'L of 15',    sa:'-',sb:'-',t:'Jan 23 · 10 PM'},
+  /* Lower R3 (Jan 24) — 중간 R3 패자 합류 */
+  23: {ta:'W of 22', tb:'L of 19',    sa:'-',sb:'-',t:'Jan 24 · 7 PM'},
+  24: {ta:'W of 21', tb:'L of 20',    sa:'-',sb:'-',t:'Jan 24 · 10 PM'},
+  /* Lower R4 (Jan 27) */
+  25: {ta:'W of 23', tb:'W of 24',    sa:'-',sb:'-',t:'Jan 27 · 7 PM'},
+  /* Lower R5 (Jan 29) — 중간 R4 패자 합류 */
+  29: {ta:'W of 25', tb:'L of 27',    sa:'-',sb:'-',t:'Jan 29 · 10 PM'},
+  /* Lower Final (Jan 30) — 중간 결승 패자 합류 */
+  30: {ta:'L of 28', tb:'W of 29',    sa:'-',sb:'-',t:'Jan 30 · 7 PM', lbl:'LOWER FINAL', final:true},
+};
+
+/* ── 브래킷 구조 정의 ─────────────────────────────────
+   type: 'matches' | 'conn-simple' | 'conn-y'
+   matches: 매치 ID 배열 (해당 라운드)
+   pairs: Y-커넥터 그룹 수 (각 그룹에 2개 슬롯)
+─────────────────────────────────────────────────────── */
+const UPPER_STRUCTURE = [
+  {type:'matches',  label:'Upper Round 1', ids:[1,2,3,4]},
+  {type:'conn-simple', n:4},
+  {type:'matches',  label:'Upper Round 2', ids:[5,6,7,8], note:'W of R1 + 상위시드 (bye)'},
+  {type:'conn-y',   pairs:2}, /* (5+6)→13, (7+8)→14 */
+  {type:'matches',  label:'Upper Round 3', ids:[13,14]},
+  {type:'conn-y',   pairs:1}, /* (13+14)→26 */
+  {type:'matches',  label:'Upper Final',   ids:[26]},
+];
+
+const MIDDLE_STRUCTURE = [
+  {type:'matches',  label:'Middle Round 1', ids:[9,10,11,12], note:'Upper R1·R2 패자 교차'},
+  {type:'conn-y',   pairs:2},  /* (9+10)→15, (11+12)→16 */
+  {type:'matches',  label:'Middle Round 2', ids:[15,16]},
+  {type:'conn-simple', n:2},
+  {type:'matches',  label:'Middle Round 3', ids:[19,20], note:'Upper R3 패자 합류'},
+  {type:'conn-y',   pairs:1},
+  {type:'matches',  label:'Middle Round 4', ids:[27]},
+  {type:'conn-simple', n:1},
+  {type:'matches',  label:'Middle Final',   ids:[28], note:'Upper Final 패자 합류'},
+];
+
+const LOWER_STRUCTURE = [
+  {type:'matches',  label:'Lower Round 1', ids:[17,18], note:'Middle R1 패자'},
+  {type:'conn-simple', n:2},
+  {type:'matches',  label:'Lower Round 2', ids:[21,22], note:'Middle R2 패자 합류'},
+  {type:'conn-simple', n:2},
+  {type:'matches',  label:'Lower Round 3', ids:[23,24], note:'Middle R3 패자 합류'},
+  {type:'conn-y',   pairs:1},
+  {type:'matches',  label:'Lower Round 4', ids:[25]},
+  {type:'conn-simple', n:1},
+  {type:'matches',  label:'Lower Round 5', ids:[29], note:'Middle R4 패자 합류'},
+  {type:'conn-simple', n:1},
+  {type:'matches',  label:'Lower Final',   ids:[30], note:'Middle Final 패자 합류'},
+];
+
+/* ── 팀 슬롯 렌더링 ───────────────────────────────── */
+function teamHTML(val, score, cssClass) {
+  let logo = '', abbr = '';
+  if (val && TEAMS[val]) {
+    const t = TEAMS[val];
+    logo = `<div class="team-logo"><img src="${t.logo}" alt="${t.abbr}" onerror="this.style.display='none'"></div>`;
+    abbr = `<span class="team-abbr">${t.abbr}</span>`;
+  } else if (val) {
+    logo = `<div class="team-logo empty">?</div>`;
+    abbr = `<span class="team-abbr source">${val}</span>`;
+  } else {
+    logo = `<div class="team-logo empty">?</div>`;
+    abbr = `<span class="team-abbr tbd">TBD</span>`;
+  }
+  const sc = `<span class="team-score${score && score !== '-' ? ' win' : ''}">${score || '-'}</span>`;
+  return `<div class="match-team ${cssClass}">${logo}${abbr}${sc}</div>`;
+}
+
+/* ── 매치 카드 렌더링 ─────────────────────────────── */
+function matchCardHTML(id) {
+  const m = MD[id];
+  if (!m) return '';
+  const lbl = m.lbl ? `<span class="match-label lbl-final">${m.lbl}</span>` : '';
+  const isFinal = m.final ? ' is-final' : '';
+  return `
+  <div class="match-card${isFinal}">
+    <div class="match-num">${id}</div>
+    ${teamHTML(m.ta, m.sa, 'slot-a')}
+    ${teamHTML(m.tb, m.sb, 'slot-b')}
+    <div class="match-info">
+      <span class="match-time">${m.t || ''}</span>
+      ${lbl}
+    </div>
+  </div>`;
+}
+
+/* ── 라운드 열 렌더링 ─────────────────────────────── */
+function buildRoundCol(label, ids, note) {
+  const noteHTML = note
+    ? `<span style="font-size:8px;color:rgba(130,210,230,.25);font-weight:400;letter-spacing:.04em;margin-left:.4rem">${note}</span>`
+    : '';
+  const slots = ids.map(id => `
+    <div class="b-slot">
+      ${matchCardHTML(id)}
+    </div>`).join('');
+  return `
+  <div class="b-round-wrap">
+    <div class="b-round-label">${label}${noteHTML}</div>
+    <div class="b-round-matches">${slots}</div>
+  </div>`;
+}
+
+/* ── 커넥터 열 렌더링 ─────────────────────────────── */
+function buildConnSimple(n) {
+  const slots = Array.from({length:n}, () =>
+    `<div class="b-conn-slot"></div>`).join('');
+  return `<div class="b-conn simple">${slots}</div>`;
+}
+
+function buildConnY(pairs) {
+  let inner = '';
+  for (let i = 0; i < pairs; i++) {
+    inner += `
+      <div class="b-conn-slot b-y-top"></div>
+      <div class="b-conn-slot b-y-bot"></div>`;
+  }
+  return `<div class="b-conn">${inner}</div>`;
+}
+
+/* ── 브래킷 전체 렌더링 ───────────────────────────── */
+function renderBracket(containerId, structure) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  let html = '';
+  for (const seg of structure) {
+    if (seg.type === 'matches') {
+      html += buildRoundCol(seg.label, seg.ids, seg.note);
+    } else if (seg.type === 'conn-simple') {
+      html += buildConnSimple(seg.n);
+    } else if (seg.type === 'conn-y') {
+      html += buildConnY(seg.pairs);
+    }
+  }
+  el.innerHTML = html;
+}
+
+/* ── Qualified 섹션 ───────────────────────────────── */
+function renderQualified() {
+  const qf = [
+    {cls:'upper', icon:'U', title:'UPPER', desc:'Upper Final (Jan 28) 승자', matchId:26},
+    {cls:'middle', icon:'M', title:'MIDDLE', desc:'Middle Final (Jan 29) 승자', matchId:28},
+    {cls:'lower', icon:'L', title:'LOWER', desc:'Lower Final (Jan 30) 승자', matchId:30},
+  ];
+  const el = document.getElementById('qf-section');
+  el.innerHTML = qf.map(q => {
+    const m = MD[q.matchId];
+    const winner = m && m.winner ? TEAMS[m.winner] : null;
+    const logoH = winner
+      ? `<div class="qf-team-logo"><img src="${winner.logo}" alt="${winner.abbr}" onerror="this.style.display='none'"></div>`
+      : `<div class="qf-team-logo empty"></div>`;
+    const nameH = `<div class="qf-team-name${winner ? ' filled' : ''}">${winner ? winner.abbr : '— TBD —'}</div>`;
+    return `
+    <div class="qf-card ${q.cls}">
+      <div class="qf-header">
+        <div class="qf-icon ${q.cls}">${q.icon}</div>
+        <div class="qf-title ${q.cls}">${q.title} QUALIFIED</div>
+      </div>
+      <div class="qf-team">${logoH}${nameH}</div>
+      <div class="qf-desc">${q.desc}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ── 초기화 ──────────────────────────────────────── */
+renderBracket('upper-bracket', UPPER_STRUCTURE);
+renderBracket('middle-bracket', MIDDLE_STRUCTURE);
+renderBracket('lower-bracket', LOWER_STRUCTURE);
+renderQualified();
+
+/* ── 탭 전환 ─────────────────────────────────────── */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.b-section').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    const sec = document.getElementById('tab-' + target);
+    if (sec) sec.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
