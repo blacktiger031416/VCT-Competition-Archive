@@ -400,14 +400,19 @@ function saveData() {
   const all = {};
   for (const [k,arr] of Object.entries(ALL_GROUPS))
     arr.forEach((m,i) => { all[k+'_'+i]={s1:m.s1,s2:m.s2,w:m.w}; });
-  try { localStorage.setItem(LS_KEY, JSON.stringify(all)); } catch(e) {}
+  try {
+    const str = JSON.stringify(all);
+    localStorage.setItem(LS_KEY, str);
+    sessionStorage.setItem(LS_KEY, str);
+  } catch(e) { console.error('saveData error:', e); }
 }
 function loadData() {
   try {
-    const all = JSON.parse(localStorage.getItem(LS_KEY)||'{}');
+    const raw = localStorage.getItem(LS_KEY) || sessionStorage.getItem(LS_KEY) || '{}';
+    const all = JSON.parse(raw);
     for (const [k,arr] of Object.entries(ALL_GROUPS))
       arr.forEach((m,i) => { const d=all[k+'_'+i]; if(d){m.s1=d.s1;m.s2=d.s2;m.w=d.w;} });
-  } catch(e) {}
+  } catch(e) { console.error('loadData error:', e); }
 }
 
 /* Helpers */
@@ -689,6 +694,11 @@ render();
 /* bfcache 복원 시 데이터 재로드 */
 window.addEventListener('pageshow', function(e){
   if(e.persisted){ loadData(); render(); }
+});
+/* 페이지 떠나기 직전 / 탭 비활성화 시 저장 */
+window.addEventListener('beforeunload', saveData);
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState === 'hidden') saveData();
 });
 </script>
 </body>
