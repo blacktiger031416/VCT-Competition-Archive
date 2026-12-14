@@ -820,9 +820,32 @@ function buildMap() {
       document.getElementById('mapLoading').classList.add('done');
       renderPins(currentPhase);
 
-      /* hash로 돌아왔을 때 자동으로 해당 KickOff 도시 모달 열기 */
+      /* hash로 돌아왔을 때 자동으로 해당 KickOff / KickOff OQ 도시 모달 열기 */
       const hash = location.hash;
-      if (hash && hash.startsWith('#kickoff-')) {
+      if (hash && hash.startsWith('#kickoff-oq-')) {
+        const oqSlug = hash.slice('#kickoff-oq-'.length); // e.g. "na", "brazil", "kr"
+        const oqSlugMap = {
+          'na':'na','brazil':'brazil','lan':'lan','las':'las',
+          'eu':'eu','tr':'tr','mena':'mena',
+          'cn':'cn',
+          'kr':'kr','jp':'jp','sa':'sa','th':'th','vn':'vn','sea':'sea','id':'id','oce':'oce'
+        };
+        const oqId = oqSlugMap[oqSlug];
+        if (oqId) {
+          const oqPhaseBtn = document.querySelector('.phase-btn[data-phase="kickoff-oq"]');
+          document.querySelectorAll('.phase-btn').forEach(b => b.classList.remove('active'));
+          if (oqPhaseBtn) oqPhaseBtn.classList.add('active');
+          currentPhase = 'kickoff-oq';
+          const phaseLabel = phaseLabels['kickoff-oq'];
+          document.getElementById('sectionPhase').textContent = phaseLabel;
+          document.getElementById('sectionName').innerHTML = phaseLabel.replace(/(\s)(?=\S+$)/,'<br>');
+          renderPins('kickoff-oq');
+          setTimeout(() => {
+            const target = (phases['kickoff-oq'] || []).find(p => p.id === oqId);
+            if (target) { openModal(target, 'kickoff-oq'); history.replaceState(null,'',location.pathname); }
+          }, 80);
+        }
+      } else if (hash && hash.startsWith('#kickoff-')) {
         const citySlug = hash.slice('#kickoff-'.length); // e.g. "bangkok"
         const slugMap = {'bangkok':'Bangkok','sao-paulo':'São Paulo','berlin':'Berlin','hangzhou':'Hangzhou'};
         const targetName = slugMap[citySlug];
