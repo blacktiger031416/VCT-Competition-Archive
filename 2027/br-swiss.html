@@ -515,6 +515,14 @@ body{background:var(--bg);color:var(--txt);font-family:'Barlow',sans-serif}
 <div id="save-toast"></div>
 
 <script src="../auth.js"></script>
+<script src="americas-roster-am-modal.js"></script>
+<script>
+function openTeamRoster(key) {
+  const t = TEAMS[key];
+  if (!t || !window.openRosterAm) return;
+  window.openRosterAm(t.abbr, t.name, t.logo, 'br', t.color || '#FF6B1A');
+}
+</script>
 <script>
 
 /* ── CRT off ── */
@@ -555,22 +563,22 @@ function triggerCrtOff(e) {
 /* ── Data ── */
 const BASE_LOGO = '../assets/teams/VCT 2027/VCT Americas/Americas_OQ/Brazil/';
 const TEAMS = {
-  FX:   {abbr:'FX',   name:'Fluxo W7M',          logo:BASE_LOGO+'FX.png',   invited:true},
-  TG2:  {abbr:'2G',   name:'2Game Esports',       logo:BASE_LOGO+'2G.png',   invited:true},
-  TSS:  {abbr:'TSS',  name:'Team Solid',           logo:BASE_LOGO+'TSS.png',  invited:true},
-  NXT:  {abbr:'NXT',  name:'Next',                 logo:BASE_LOGO+'NXT.png',  invited:true},
-  ELV:  {abbr:'ELV',  name:'ELEVATE',              logo:BASE_LOGO+'ELV.png',  invited:true},
-  CORE: {abbr:'CORE', name:'Manticore',            logo:BASE_LOGO+'CORE.png', invited:true},
-  BRA:  {abbr:'BRA',  name:'BRASIL2002',           logo:BASE_LOGO+'BRA.png',  invited:false},
-  GG:   {abbr:'GG',   name:'GANGUE',               logo:BASE_LOGO+'GG.png',   invited:false},
-  MFS:  {abbr:'MFS',  name:'Mafiosos',             logo:BASE_LOGO+'MFS.png',  invited:false},
-  TB3:  {abbr:'TB3',  name:'TIME DO B3M',          logo:BASE_LOGO+'TB3.png',  invited:false},
-  STV:  {abbr:'STV',  name:'SÓ TEM VELHO',         logo:BASE_LOGO+'STV.png',  invited:false},
-  ARS:  {abbr:'ARS',  name:'Arashi',               logo:BASE_LOGO+'ARS.png',  invited:false},
-  R99:  {abbr:'99',   name:'ARRANCA DREAMS',       logo:BASE_LOGO+'99.png',   invited:false},
-  ZINT: {abbr:'0INT', name:'0 intelecto',          logo:BASE_LOGO+'0INT.png', invited:false},
-  PDC:  {abbr:'PDC',  name:'Piranhas do Caribe',   logo:BASE_LOGO+'PDC.png',  invited:false},
-  G0D:  {abbr:'G0D',  name:'Master Bank',          logo:BASE_LOGO+'G0D.png',  invited:false},
+  FX:   {abbr:'FX',   name:'Fluxo W7M',          logo:BASE_LOGO+'FX.png',   color:'#9300FF', invited:true},
+  TG2:  {abbr:'2G',   name:'2Game Esports',       logo:BASE_LOGO+'2G.png',   color:'#794AFA', invited:true},
+  TSS:  {abbr:'TSS',  name:'Team Solid',           logo:BASE_LOGO+'TSS.png',  color:'#FFFFFF', invited:true},
+  NXT:  {abbr:'NXT',  name:'Next',                 logo:BASE_LOGO+'NXT.png',  color:'#FFFFFF', invited:true},
+  ELV:  {abbr:'ELV',  name:'ELEVATE',              logo:BASE_LOGO+'ELV.png',  color:'#D61F27', invited:true},
+  CORE: {abbr:'CORE', name:'Manticore',            logo:BASE_LOGO+'CORE.png', color:'#DBDBDB', invited:true},
+  BRA:  {abbr:'BRA',  name:'BRASIL2002',           logo:BASE_LOGO+'BRA.png',  color:'#02BB3D', invited:false},
+  GG:   {abbr:'GG',   name:'GANGUE',               logo:BASE_LOGO+'GG.png',   color:'#D8D7D7', invited:false},
+  MFS:  {abbr:'MFS',  name:'Mafiosos',             logo:BASE_LOGO+'MFS.png',  color:'#020202', invited:false},
+  TB3:  {abbr:'TB3',  name:'TIME DO B3M',          logo:BASE_LOGO+'TB3.png',  color:'#FF4655', invited:false},
+  STV:  {abbr:'STV',  name:'SÓ TEM VELHO',         logo:BASE_LOGO+'STV.png',  color:'#4BD7E0', invited:false},
+  ARS:  {abbr:'ARS',  name:'Arashi',               logo:BASE_LOGO+'ARS.png',  color:'#F36E22', invited:false},
+  R99:  {abbr:'99',   name:'ARRANCA DREAMS',       logo:BASE_LOGO+'99.png',   color:'#8305DB', invited:false},
+  ZINT: {abbr:'0INT', name:'0 intelecto',          logo:BASE_LOGO+'0INT.png', color:'#FDFDFD', invited:false},
+  PDC:  {abbr:'PDC',  name:'Piranhas do Caribe',   logo:BASE_LOGO+'PDC.png',  color:'#FFC284', invited:false},
+  G0D:  {abbr:'G0D',  name:'Master Bank',          logo:BASE_LOGO+'G0D.png',  color:'#FB0417', invited:false},
 };
 
 /* w: 1=t1 wins, 2=t2 wins, null=TBD | sc: '2-0' or '2-1' */
@@ -681,7 +689,7 @@ function renderContent() {
   teams.forEach(k => {
     const t=TEAMS[k], r=rec[k];
     const cls = r.status==='adv'?'adv':r.status==='elim'?'elim':'';
-    html += `<div class="standing-row ${cls}">
+    html += `<div class="standing-row ${cls}" style="cursor:pointer" onclick="openTeamRoster('${k}')">
       <div class="st-logo"><img src="${t.logo}" alt="${t.abbr}" onerror="this.style.display='none'"></div>
       <span class="st-abbr">${t.abbr}</span>
       <span class="st-record">${r.w}-${r.l}</span>
@@ -765,10 +773,10 @@ function renderMatchCard(m, rndKey, idx) {
     return m.w===mySlot ? `${a}` : `${b}`;
   }
 
-  function teamRow(t, slot) {
+  function teamRow(t, slot, tKey) {
     if (!t) return `<div class="mt-row tbd"><div class="mt-logo"></div><div class="mt-info"><span class="mt-abbr">TBD</span></div></div>`;
     const win = m.w===slot;
-    return `<div class="mt-row ${win?'win':''}">
+    return `<div class="mt-row ${win?'win':''}" onclick="event.stopPropagation();openTeamRoster('${tKey}')" style="cursor:pointer">
       <div class="mt-logo"><img src="${t.logo}" alt="${t.abbr}" onerror="this.style.display='none'"></div>
       <div class="mt-info"><span class="mt-abbr">${t.abbr}</span><span class="mt-name">${t.name}</span></div>
       <span class="mt-score">${scoreStr(m.w,slot)}</span>
@@ -781,9 +789,9 @@ function renderMatchCard(m, rndKey, idx) {
       <span class="match-bo-badge">Bo3</span>
       ${adminBtn}
     </div>
-    ${teamRow(t1,1)}
+    ${teamRow(t1,1,m.t1)}
     <div class="match-vs"><div class="match-vs-line"></div><span class="match-vs-txt">VS</span><div class="match-vs-line"></div></div>
-    ${teamRow(t2,2)}
+    ${teamRow(t2,2,m.t2)}
   </div>`;
 }
 
