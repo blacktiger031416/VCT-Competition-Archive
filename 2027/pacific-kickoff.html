@@ -15,9 +15,24 @@
   font-size:14px}
 html,body{height:100%;background:var(--bg);color:var(--txt);overflow:hidden}
 #screen{display:flex;flex-direction:column;height:100%;width:100%;
-  animation:crtOn .5s ease both}
-@keyframes crtOn{from{opacity:0;transform:scaleY(.92)}to{opacity:1;transform:scaleY(1)}}
-@keyframes crtOff{to{opacity:0;transform:scaleY(.88)}}
+  transform:scaleY(.02);opacity:0;transform-origin:center;
+  animation:crtOn .55s cubic-bezier(.16,1,.3,1) .08s forwards}
+#screen::after{content:'';position:absolute;left:0;right:0;top:0;height:4px;
+  background:linear-gradient(to bottom,transparent,rgba(0,180,216,.7),transparent);
+  animation:scanSweep .7s .35s linear forwards;z-index:100;opacity:0;pointer-events:none}
+@keyframes crtOn{
+  0%  {transform:scaleY(.02);filter:brightness(8);opacity:.9}
+  18% {transform:scaleY(.02);filter:brightness(10)}
+  34% {transform:scaleY(1);filter:brightness(2.5)}
+  70% {filter:brightness(1.1)}
+  100%{transform:scaleY(1);filter:brightness(1);opacity:1}}
+@keyframes crtOff{
+  0%  {transform:scaleY(1);filter:brightness(1);opacity:1}
+  35% {transform:scaleY(1);filter:brightness(4) saturate(2)}
+  55% {transform:scaleY(.04);filter:brightness(9) saturate(0)}
+  80% {transform:scaleY(.02);filter:brightness(.4)}
+  100%{transform:scaleY(0);filter:brightness(0);opacity:0}}
+@keyframes scanSweep{0%{top:-4px;opacity:1}100%{top:100%;opacity:.3}}
 
 /* topbar */
 #topbar{display:flex;align-items:center;gap:.7rem;padding:.55rem 1.2rem;
@@ -45,7 +60,7 @@ html,body{height:100%;background:var(--bg);color:var(--txt);overflow:hidden}
 /* region banner */
 #region-banner{
   flex-shrink:0;display:flex;align-items:stretch;
-  min-height:220px;position:relative;overflow:hidden;
+  min-height:280px;position:relative;overflow:hidden;
   border-bottom:1px solid rgba(0,180,216,.12)}
 #region-banner::before{
   content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
@@ -56,7 +71,7 @@ html,body{height:100%;background:var(--bg);color:var(--txt);overflow:hidden}
   content:'';position:absolute;bottom:0;left:0;right:0;height:1px;z-index:2;
   background:linear-gradient(90deg,transparent,rgba(0,180,216,.5) 40%,rgba(0,180,216,.85) 50%,rgba(0,180,216,.5) 60%,transparent)}
 .rb-info{position:relative;z-index:3;display:flex;flex-direction:column;gap:.35rem;
-  align-self:flex-end;padding:1.4rem 1.8rem 1.4rem;flex-shrink:0}
+  align-self:flex-end;padding:1.4rem 1.8rem 1.4rem 0;flex-shrink:0}
 .rb-label{font-family:'Barlow Condensed',sans-serif;font-size:9px;letter-spacing:.22em;
   text-transform:uppercase;color:rgba(0,180,216,.55)}
 .rb-name{font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:900;
@@ -70,11 +85,16 @@ html,body{height:100%;background:var(--bg);color:var(--txt);overflow:hidden}
 .rb-badge.upper{color:var(--ub);border:1px solid rgba(0,180,216,.3);background:rgba(0,180,216,.08)}
 .rb-badge.middle{color:var(--mb);border:1px solid rgba(0,212,160,.3);background:rgba(0,212,160,.08)}
 .rb-badge.lower{color:var(--lb);border:1px solid rgba(153,102,255,.3);background:rgba(153,102,255,.08)}
+.rb-logo{height:90px;width:auto;flex-shrink:0;position:relative;z-index:3;align-self:flex-start;
+  margin:1.4rem 0 0 1.8rem;
+  filter:drop-shadow(0 0 18px rgba(0,180,216,.5)) drop-shadow(0 0 50px rgba(0,180,216,.2));opacity:.9}
+.rb-divider{width:1px;height:60px;background:rgba(0,180,216,.14);flex-shrink:0;
+  position:relative;z-index:3;align-self:flex-start;margin:2rem 1.4rem 0}
 .rb-bkk{position:absolute;right:0;top:0;bottom:0;z-index:2;display:flex;align-items:center;
-  pointer-events:none;overflow:hidden}
-.rb-bkk img{height:100%;width:auto;display:block;
-  mask-image:linear-gradient(to left,rgba(0,0,0,.85) 50%,transparent 95%);
-  -webkit-mask-image:linear-gradient(to left,rgba(0,0,0,.85) 50%,transparent 95%)}
+  pointer-events:none;overflow:hidden;width:65%}
+.rb-bkk img{height:140%;width:auto;display:block;margin-left:auto;
+  mask-image:linear-gradient(to left,rgba(0,0,0,.9) 40%,transparent 90%);
+  -webkit-mask-image:linear-gradient(to left,rgba(0,0,0,.9) 40%,transparent 90%)}
 
 /* bracket cards */
 .bcard{width:188px;background:var(--s1);border:1px solid var(--bdr);border-radius:3px;
@@ -221,6 +241,8 @@ html,body{height:100%;background:var(--bg);color:var(--txt);overflow:hidden}
     <div id="main">
 
       <div id="region-banner">
+        <img class="rb-logo" src="../assets/vct-pacific.webp" alt="VCT Pacific">
+        <div class="rb-divider"></div>
         <div class="rb-info">
           <span class="rb-label">VCT 2027 · Pacific · Thailand</span>
           <span class="rb-name">KICKOFF<br>BANGKOK</span>

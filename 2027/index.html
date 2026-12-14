@@ -983,6 +983,12 @@ function closeModal() {
   setTimeout(() => overlay.classList.remove('open','closing'), 200);
 }
 
+function navigateOut(url) {
+  const overlay = document.getElementById('modalOverlay');
+  overlay.classList.add('closing');
+  setTimeout(() => { window.location.href = url; }, 220);
+}
+
 document.getElementById('modalClose').addEventListener('click', closeModal);
 document.getElementById('modalOverlay').addEventListener('click', e => {
   if (e.target === document.getElementById('modalOverlay')) closeModal();
@@ -1472,7 +1478,7 @@ function buildKickoffPanelHTML(p, color) {
     </div>
     <div class="oq-content" style="--mc:${color}">
       <div class="oq-sweep" style="--mc:${color}"></div>
-      ${p.bracketUrl ? `<a href="${p.bracketUrl}" class="eu-oq-btn" style="--btn-color:${color};display:block;margin-bottom:.7rem">
+      ${p.bracketUrl ? `<a href="javascript:void(0)" onclick="navigateOut('${p.bracketUrl}')" class="eu-oq-btn" style="--btn-color:${color};display:block;margin-bottom:.7rem">
         <div class="eu-oq-corner tl"></div><div class="eu-oq-corner tr"></div>
         <div class="eu-oq-corner bl"></div><div class="eu-oq-corner br"></div>
         <div class="eu-oq-scan"></div>
