@@ -515,14 +515,6 @@ body{background:var(--bg);color:var(--txt);font-family:'Barlow',sans-serif}
 <div id="save-toast"></div>
 
 <script src="../auth.js"></script>
-<script src="americas-roster-am-modal.js"></script>
-<script>
-function openTeamRoster(key) {
-  const t = TEAMS[key];
-  if (!t || !window.openRosterAm) return;
-  window.openRosterAm(t.abbr, t.name, t.logo, 'br', t.color || '#FF6B1A');
-}
-</script>
 <script>
 
 /* ── CRT off ── */
@@ -689,7 +681,7 @@ function renderContent() {
   teams.forEach(k => {
     const t=TEAMS[k], r=rec[k];
     const cls = r.status==='adv'?'adv':r.status==='elim'?'elim':'';
-    html += `<div class="standing-row ${cls}" style="cursor:pointer" onclick="openTeamRoster('${k}')">
+    html += `<div class="standing-row ${cls}">
       <div class="st-logo"><img src="${t.logo}" alt="${t.abbr}" onerror="this.style.display='none'"></div>
       <span class="st-abbr">${t.abbr}</span>
       <span class="st-record">${r.w}-${r.l}</span>
@@ -773,10 +765,10 @@ function renderMatchCard(m, rndKey, idx) {
     return m.w===mySlot ? `${a}` : `${b}`;
   }
 
-  function teamRow(t, slot, tKey) {
+  function teamRow(t, slot) {
     if (!t) return `<div class="mt-row tbd"><div class="mt-logo"></div><div class="mt-info"><span class="mt-abbr">TBD</span></div></div>`;
     const win = m.w===slot;
-    return `<div class="mt-row ${win?'win':''}" onclick="event.stopPropagation();openTeamRoster('${tKey}')" style="cursor:pointer">
+    return `<div class="mt-row ${win?'win':''}">
       <div class="mt-logo"><img src="${t.logo}" alt="${t.abbr}" onerror="this.style.display='none'"></div>
       <div class="mt-info"><span class="mt-abbr">${t.abbr}</span><span class="mt-name">${t.name}</span></div>
       <span class="mt-score">${scoreStr(m.w,slot)}</span>
@@ -789,9 +781,9 @@ function renderMatchCard(m, rndKey, idx) {
       <span class="match-bo-badge">Bo3</span>
       ${adminBtn}
     </div>
-    ${teamRow(t1,1,m.t1)}
+    ${teamRow(t1,1)}
     <div class="match-vs"><div class="match-vs-line"></div><span class="match-vs-txt">VS</span><div class="match-vs-line"></div></div>
-    ${teamRow(t2,2,m.t2)}
+    ${teamRow(t2,2)}
   </div>`;
 }
 
