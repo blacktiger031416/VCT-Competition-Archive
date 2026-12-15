@@ -161,7 +161,7 @@
     text('team', m.team.toUpperCase());
     field('name').textContent = m.name;
     _scheduleFit(root, m.name);
-    text('avg', m.avg.toFixed(1));
+    text('avg', Math.round(m.avg));
     text('maps', m.records.length + ' MAPS PLAYED');
     text('bestMap', m.best.map.toUpperCase());
     text('agent', m.best.agent.toUpperCase());
@@ -194,7 +194,7 @@
       var ease = function(t) { return 1 - Math.pow(1 - t, 3); };
       var tick = function(now) {
         var progress = function(delay, duration) { return ease(Math.max(0, Math.min(1, (now - start - delay) / duration))); };
-        avg.textContent = (m.avg * progress(720, 850)).toFixed(1);
+        avg.textContent = Math.round(m.avg * progress(720, 850));
         peak.textContent = Math.round(m.best.acs * progress(940, 750));
         if (now - start < 1690) root._amvpFrame = requestAnimationFrame(tick);
         else { root._amvpFrame = 0; _scheduleFit(null, null); /* 카운트업 완료 후 최종 avg/peak 피팅 */ }
