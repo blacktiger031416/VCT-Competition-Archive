@@ -17,6 +17,7 @@
   var NAME_SPLIT_R = 1 / NAME_MIN_R; /* ≈ 1.538 */
   var TEAM_SAFE    = SAFE_RATIO * 0.80; /* 팀 배너: clip-path + padding 보정 → 0.72× */
   var TEAM_MIN_R   = 0.65;        /* 팀 배너 한 줄 최소 비율 */
+  var NAME_RIGHT_PAD = 20;       /* 닉네임 → AVG ACS 구분선 최소 여백(px) */
 
   /* ── 히든 프로브 (다중 split 후보 측정 — fitName / fitTeamName 전용) ── */
   var _probe = null;
@@ -296,6 +297,60 @@
     }
   }
 
+  /* ── 팀 배너 텍스트 색상 — 상대 휘도(WCAG) 기준 흑/백 자동 선택 ── */
+  function teamTextColor(hex) {
+    if (!hex) return '#fff';
+    hex = String(hex).replace(/^#/, '');
+    if (hex.length === 3) hex = hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
+    if (hex.length !== 6 || /[^0-9a-f]/i.test(hex)) return '#fff';
+    var r = parseInt(hex.substr(0,2),16);
+    var g = parseInt(hex.substr(2,2),16);
+    var b = parseInt(hex.substr(4,2),16);
+    function lin(c) { c/=255; return c<=0.03928 ? c/12.92 : Math.pow((c+0.055)/1.055,2.4); }
+    var L = 0.2126*lin(r) + 0.7152*lin(g) + 0.0722*lin(b);
+    /* L < 0.179 → 흰색이 더 높은 대비, L ≥ 0.179 → 검은색이 더 높은 대비 */
+    return L < 0.179 ? '#fff' : '#000';
+  }
+
+  /* ── 이탤릭 돌출 포함 시각적 우측 경계 측정 (Range API) ── */
+  function _getVisualRight(el) {
+    try {
+      if (el.childElementCount > 0) {
+        var maxR = 0;
+        el.querySelectorAll('span').forEach(function(s) {
+          var rng = document.createRange();
+          rng.selectNodeContents(s);
+          var vr = rng.getBoundingClientRect();
+          if (vr.right > maxR) maxR = vr.right;
+        });
+        return maxR || el.getBoundingClientRect().right;
+      }
+      var rng = document.createRange();
+      rng.selectNodeContents(el);
+      return rng.getBoundingClientRect().right || el.getBoundingClientRect().right;
+    } catch(e) {
+      return el.getBoundingClientRect().right;
+    }
+  }
+
+  /* ── 닉네임 우측 여백 보정 — fitName 직후 호출 ── */
+  function _enforceRightPad(nameEl) {
+    if (!nameEl || !nameEl.isConnected) return;
+    var ident = nameEl.parentElement;
+    if (!ident) return;
+    var identRight = ident.getBoundingClientRect().right;
+    var visualRight = _getVisualRight(nameEl);
+    var gap = identRight - visualRight;
+    if (gap >= NAME_RIGHT_PAD) return;
+    var excess = NAME_RIGHT_PAD - gap;
+    var curPx = parseFloat(getComputedStyle(nameEl).fontSize);
+    var nameLeft = nameEl.getBoundingClientRect().left;
+    var curW = visualRight - nameLeft;
+    if (curW > excess) {
+      nameEl.style.fontSize = (curPx * (curW - excess) / curW).toFixed(2) + 'px';
+    }
+  }
+
   /* ── div 내부 너비 (padding 제외) ── */
   function getDivInnerW(divEl) {
     if (!divEl) return 0;
@@ -336,7 +391,10 @@
 
     /* ── 2. 닉네임 (팀 배너 높이 확정 후) ── */
     var nameEl = root.querySelector('[data-field="name"]');
-    if (nameEl) fitName(nameEl, name, prefix);
+    if (nameEl) {
+      fitName(nameEl, name, prefix);
+      _enforceRightPad(nameEl); /* 이탤릭 돌출 포함 우측 여백 보정 */
+    }
 
     /* ── 3. 통계 필드 (실제 렌더 너비 기준 단일 라인) ── */
 
@@ -394,6 +452,7 @@
     fitTeamName    : fitTeamName,
     fitAllFields   : fitAllFields,
     getDivInnerW   : getDivInnerW,
+    teamTextColor  : teamTextColor,
     SAFE_RATIO     : SAFE_RATIO,
     NAME_SPLIT_R   : NAME_SPLIT_R,
   };
