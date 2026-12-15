@@ -40,7 +40,7 @@
       var key = _p.id != null ? _p.id : _p.name;
       if (!groups.has(key)) groups.set(key, []);
       var list = groups.get(key);
-      if (list.some(function(r) { return r.map === _p.map; })) continue;
+      if (list.some(function(r) { return r.mapN === _p.mapN; })) continue;
       list.push(_p);
     }
     if (!groups.size) return null;
@@ -261,6 +261,7 @@
 
       mvpMaps.push({ name: mapName, winner: mapWinner });
 
+      var _mapN = i;
       m.players.forEach(function(p) {
         var teamName = p.side === 'a' ? window.MATCH_TEAM_A : window.MATCH_TEAM_B;
         mvpPlayers.push({
@@ -268,6 +269,7 @@
           name: p.name || '',
           team: teamName,
           map: mapName,
+          mapN: _mapN,
           agent: p.agent || '',
           k: parseFloat(p.k),
           d: parseFloat(p.d),
