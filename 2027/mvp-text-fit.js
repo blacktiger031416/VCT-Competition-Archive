@@ -114,9 +114,10 @@
       - teamH - 6
     );
 
-    var fullW  = measureW(name, el);
-    var basePx = parseFloat(getComputedStyle(el).fontSize);
-    var R      = fullW / safeW;
+    /* 프로브 대신 실제 렌더링 너비 사용 (font-variant, kerning, 웹폰트 완전 반영) */
+    var actualNameW = el.getBoundingClientRect().width;
+    var basePx      = parseFloat(getComputedStyle(el).fontSize);
+    var R           = actualNameW / safeW;
 
     /* Case 1: 기본 크기로 충분 */
     if (R <= 1.0) return;
