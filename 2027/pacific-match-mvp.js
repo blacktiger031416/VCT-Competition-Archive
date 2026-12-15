@@ -25,11 +25,15 @@
   /* ── 3. calculateMatchMVP (레퍼런스 그대로) ──────────────── */
   function calculateMatchMVP(data) {
     if (!data || !Array.isArray(data.maps) || !Array.isArray(data.players) || !Number.isInteger(data.bestOf)) return null;
-    var wins = new Map();
-    for (var _m of data.maps) { if (!_m.winner) return null; wins.set(_m.winner, (wins.get(_m.winner) || 0) + 1); }
-    var teams = [...wins].sort(function(a, b) { return b[1] - a[1]; });
-    if (!teams.length || teams[0][1] < Math.floor(data.bestOf / 2) + 1 || teams[0][1] === (teams[1] ? teams[1][1] : -1)) return null;
-    var winner = teams[0][0], groups = new Map(), validMaps = new Set(data.maps.map(function(m) { return m.name; }));
+    var winner = data.matchWinner;
+    if (!winner) {
+      var wins = new Map();
+      for (var _m of data.maps) { if (!_m.winner) return null; wins.set(_m.winner, (wins.get(_m.winner) || 0) + 1); }
+      var teams = [...wins].sort(function(a, b) { return b[1] - a[1]; });
+      if (!teams.length || teams[0][1] < Math.floor(data.bestOf / 2) + 1 || teams[0][1] === (teams[1] ? teams[1][1] : -1)) return null;
+      winner = teams[0][0];
+    }
+    var groups = new Map(), validMaps = new Set(data.maps.map(function(m) { return m.name; }));
     for (var _p of data.players) {
       if (_p.team !== winner || !validMaps.has(_p.map)) continue;
       if (!Number.isFinite(_p.acs) || !_p.agent || ![_p.k, _p.d, _p.a].every(Number.isFinite)) continue;
@@ -225,9 +229,10 @@
     }
 
     var needed = Math.floor(bo / 2) + 1;
-    if (scoreA < needed && scoreB < needed) return null; // 시리즈 미완료
-    if (scoreA === scoreB) return null; // 동점 불가
+    if (scoreA < needed && scoreB < needed) return null;
+    if (scoreA === scoreB) return null;
 
+    var matchWinner = scoreA > scoreB ? window.MATCH_TEAM_A : window.MATCH_TEAM_B;
     var mvpMaps = [];
     var mvpPlayers = [];
 
@@ -237,24 +242,25 @@
       var ss = _scoreState[sid];
       var aScore = ss ? parseInt(ss.l) : NaN;
       var bScore = ss ? parseInt(ss.r) : NaN;
-      // rtState에서도 시도 (우선순위 낮음)
       if ((isNaN(aScore) || isNaN(bScore)) && m.rtState && m.rtState.stats) {
         aScore = parseInt(m.rtState.stats.aScore);
         bScore = parseInt(m.rtState.stats.bScore);
       }
-      if (isNaN(aScore) || isNaN(bScore) || aScore + bScore === 0) continue; // 미플레이 맵
+      var roundOk = !isNaN(aScore) && !isNaN(bScore) && aScore + bScore > 0;
+      var hasData = m.players && m.players.some(function(p) { return parseFloat(p.acs) > 0; });
+      if (!roundOk && !hasData) continue;
 
-      var mapWinner = aScore > bScore ? window.MATCH_TEAM_A : (bScore > aScore ? window.MATCH_TEAM_B : null);
-      if (!mapWinner) continue; // 동점 맵 제외
+      var mapWinner = roundOk
+        ? (aScore > bScore ? window.MATCH_TEAM_A : (bScore > aScore ? window.MATCH_TEAM_B : null))
+        : null;
+      if (roundOk && !mapWinner) continue;
 
-      // 맵 이름: DOM에서 읽기
       var nameEl = document.getElementById('m' + (i + 1) + '-sb-map-name');
       var mapName = nameEl && nameEl.textContent && nameEl.textContent.trim() !== '-' && nameEl.textContent.trim() !== ''
         ? nameEl.textContent.trim() : ('Map ' + (i + 1));
 
       mvpMaps.push({ name: mapName, winner: mapWinner });
 
-      // 양 팀 선수 수집 (calculateMatchMVP 내부에서 승리팀만 필터링)
       m.players.forEach(function(p) {
         var teamName = p.side === 'a' ? window.MATCH_TEAM_A : window.MATCH_TEAM_B;
         mvpPlayers.push({
@@ -272,7 +278,7 @@
     }
 
     if (!mvpMaps.length) return null;
-    return { bestOf: bo, maps: mvpMaps, players: mvpPlayers };
+    return { bestOf: bo, maps: mvpMaps, players: mvpPlayers, matchWinner: matchWinner };
   }
 
   /* ── 7. 갱신 로직 ────────────────────────────────────────── */

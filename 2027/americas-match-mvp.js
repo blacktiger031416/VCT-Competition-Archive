@@ -25,11 +25,15 @@
   /* ── 3. calculateMatchMVP ────────────────────────────────── */
   function calculateMatchMVP(data) {
     if (!data || !Array.isArray(data.maps) || !Array.isArray(data.players) || !Number.isInteger(data.bestOf)) return null;
-    var wins = new Map();
-    for (var _m of data.maps) { if (!_m.winner) return null; wins.set(_m.winner, (wins.get(_m.winner) || 0) + 1); }
-    var teams = [...wins].sort(function(a, b) { return b[1] - a[1]; });
-    if (!teams.length || teams[0][1] < Math.floor(data.bestOf / 2) + 1 || teams[0][1] === (teams[1] ? teams[1][1] : -1)) return null;
-    var winner = teams[0][0], groups = new Map(), validMaps = new Set(data.maps.map(function(m) { return m.name; }));
+    var winner = data.matchWinner;
+    if (!winner) {
+      var wins = new Map();
+      for (var _m of data.maps) { if (!_m.winner) return null; wins.set(_m.winner, (wins.get(_m.winner) || 0) + 1); }
+      var teams = [...wins].sort(function(a, b) { return b[1] - a[1]; });
+      if (!teams.length || teams[0][1] < Math.floor(data.bestOf / 2) + 1 || teams[0][1] === (teams[1] ? teams[1][1] : -1)) return null;
+      winner = teams[0][0];
+    }
+    var groups = new Map(), validMaps = new Set(data.maps.map(function(m) { return m.name; }));
     for (var _p of data.players) {
       if (_p.team !== winner || !validMaps.has(_p.map)) continue;
       if (!Number.isFinite(_p.acs) || !_p.agent || ![_p.k, _p.d, _p.a].every(Number.isFinite)) continue;
@@ -226,6 +230,7 @@
     if (scoreA < needed && scoreB < needed) return null;
     if (scoreA === scoreB) return null;
 
+    var matchWinner = scoreA > scoreB ? window.MATCH_TEAM_A : window.MATCH_TEAM_B;
     var mvpMaps = [];
     var mvpPlayers = [];
 
@@ -239,10 +244,14 @@
         aScore = parseInt(m.rtState.stats.aScore);
         bScore = parseInt(m.rtState.stats.bScore);
       }
-      if (isNaN(aScore) || isNaN(bScore) || aScore + bScore === 0) continue;
+      var roundOk = !isNaN(aScore) && !isNaN(bScore) && aScore + bScore > 0;
+      var hasData = m.players && m.players.some(function(p) { return parseFloat(p.acs) > 0; });
+      if (!roundOk && !hasData) continue;
 
-      var mapWinner = aScore > bScore ? window.MATCH_TEAM_A : (bScore > aScore ? window.MATCH_TEAM_B : null);
-      if (!mapWinner) continue;
+      var mapWinner = roundOk
+        ? (aScore > bScore ? window.MATCH_TEAM_A : (bScore > aScore ? window.MATCH_TEAM_B : null))
+        : null;
+      if (roundOk && !mapWinner) continue;
 
       var nameEl = document.getElementById('m' + (i + 1) + '-sb-map-name');
       var mapName = nameEl && nameEl.textContent && nameEl.textContent.trim() !== '-' && nameEl.textContent.trim() !== ''
@@ -267,7 +276,7 @@
     }
 
     if (!mvpMaps.length) return null;
-    return { bestOf: bo, maps: mvpMaps, players: mvpPlayers };
+    return { bestOf: bo, maps: mvpMaps, players: mvpPlayers, matchWinner: matchWinner };
   }
 
   /* ── 8. 갱신 로직 ────────────────────────────────────────── */
