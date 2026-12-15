@@ -32,16 +32,19 @@
     var winner = teams[0][0], groups = new Map(), validMaps = new Set(data.maps.map(function(m) { return m.name; }));
     for (var _p of data.players) {
       if (_p.team !== winner || !validMaps.has(_p.map)) continue;
-      if (!Number.isFinite(_p.acs) || !_p.agent || ![_p.k, _p.d, _p.a].every(Number.isFinite)) return null;
+      if (!Number.isFinite(_p.acs) || !_p.agent || ![_p.k, _p.d, _p.a].every(Number.isFinite)) continue;
       var key = _p.id != null ? _p.id : _p.name;
       if (!groups.has(key)) groups.set(key, []);
       var list = groups.get(key);
-      if (list.some(function(r) { return r.map === _p.map; })) return null;
+      if (list.some(function(r) { return r.map === _p.map; })) continue;
       list.push(_p);
     }
-    for (var mapN of validMaps) {
-      if ([...groups.values()].flat().filter(function(p) { return p.map === mapN; }).length !== 5) return null;
-    }
+    var completeMaps = new Set([...validMaps].filter(function(mapN) {
+      return [...groups.values()].flat().filter(function(p) { return p.map === mapN; }).length === 5;
+    }));
+    if (!completeMaps.size) return null;
+    groups.forEach(function(list, key) { groups.set(key, list.filter(function(p) { return completeMaps.has(p.map); })); });
+    groups.forEach(function(list, key) { if (!list.length) groups.delete(key); });
     var ranking = [...groups.values()].map(function(records) {
       var best = [...records].sort(function(a, b) { return b.acs - a.acs; })[0];
       return { name: records[0].name, team: winner, records: records, avg: records.reduce(function(s, p) { return s + p.acs; }, 0) / records.length, best: best };
