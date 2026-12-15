@@ -58,9 +58,7 @@
       var totalDeathB = b.records.reduce(function(s, p) { return s + p.d; }, 0);
       return totalDeathA - totalDeathB;
     });
-    if (!ranking[0]) return null;
-    ranking[0].mapsTotal = data.maps.length;
-    return ranking[0];
+    return ranking[0] || null;
   }
 
   /* ── 4. startAmericasWaves ───────────────────────────────── */
@@ -167,7 +165,7 @@
     field('name').textContent = m.name;
     _scheduleFit(root, m.name);
     text('avg', Math.round(m.avg));
-    text('maps', (m.mapsTotal || m.records.length) + ' MAPS PLAYED');
+    text('maps', m.records.length + ' MAPS PLAYED');
     text('bestMap', m.best.map.toUpperCase());
     text('agent', m.best.agent.toUpperCase());
     text('kda', m.best.k + ' / ' + m.best.d + ' / ' + m.best.a);
