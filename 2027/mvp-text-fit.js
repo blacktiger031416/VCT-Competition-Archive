@@ -4,16 +4,21 @@
  *
  * 노출: window.MVPTextFit
  *   .fitAllFields(root, name, prefix)  — 모든 필드 피팅 (외부 호출용)
- *   .fitSingleLine(el, availW)         — 단일 라인 강제 피팅
- *   .fitName(el, name, prefix)         — 닉네임 (최대 2줄 분할)
+ *   .fitSingleLine(el, availW)         — 단일 라인 강제 피팅 (통계 필드용)
+ *   .fitName(el, name, prefix)         — 닉네임 (기본 65% 이상 → 한 줄, 미만 → 최대 2줄)
+ *   .fitTeamName(el, availW)           — 팀 배너 (최대 2줄 공백 기준 분할)
  */
 (function () {
   'use strict';
 
-  var SAFE_RATIO    = 0.90; /* 좌우 각 5% 여백 → 텍스트 90% 사용 */
-  var NAME_SPLIT_R  = 1.40; /* R > 1.4 → 2줄 분할 */
+  var SAFE_RATIO   = 0.90;        /* 좌우 각 5% 여백 → 텍스트 90% 사용 */
+  var NAME_MIN_R   = 0.65;        /* 닉네임 한 줄 최소 비율 (기본 크기의 65%) */
+  /* R > 1/NAME_MIN_R(≈1.538) 일 때만 2줄 분할 */
+  var NAME_SPLIT_R = 1 / NAME_MIN_R; /* ≈ 1.538 */
+  var TEAM_SAFE    = SAFE_RATIO * 0.80; /* 팀 배너: clip-path + padding 보정 → 0.72× */
+  var TEAM_MIN_R   = 0.65;        /* 팀 배너 한 줄 최소 비율 */
 
-  /* ── 히든 프로브 (텍스트 너비 측정) ── */
+  /* ── 히든 프로브 (다중 split 후보 측정 — fitName / fitTeamName 전용) ── */
   var _probe = null;
   function _getProbe() {
     if (!_probe) {
@@ -29,11 +34,13 @@
   function measureW(text, refEl) {
     var cs = getComputedStyle(refEl);
     var p  = _getProbe();
-    p.style.fontSize      = cs.fontSize;
-    p.style.fontFamily    = cs.fontFamily;
-    p.style.fontWeight    = cs.fontWeight;
-    p.style.fontStyle     = cs.fontStyle;
-    p.style.letterSpacing = cs.letterSpacing;
+    p.style.fontSize           = cs.fontSize;
+    p.style.fontFamily         = cs.fontFamily;
+    p.style.fontWeight         = cs.fontWeight;
+    p.style.fontStyle          = cs.fontStyle;
+    p.style.letterSpacing      = cs.letterSpacing;
+    p.style.fontVariant        = cs.fontVariant;         /* tabular-nums 등 포함 */
+    p.style.fontVariantNumeric = cs.fontVariantNumeric || '';
     p.textContent = text;
     return p.getBoundingClientRect().width;
   }
@@ -42,29 +49,34 @@
     return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   }
 
-  /* ── 단일 라인 피팅: availW 안에 들어오도록 font-size 축소 ── */
+  /* ── 단일 라인 피팅 ─────────────────────────────────────────────
+   * 실제 렌더링된 너비를 직접 측정하여 tabular-nums / kerning 등 완전 반영
+   * ─────────────────────────────────────────────────────────────── */
   function fitSingleLine(el, availW) {
     if (!el || !el.isConnected || availW <= 0) return;
     var safeW = availW * SAFE_RATIO;
-    el.style.fontSize  = '';
+    el.style.fontSize   = '';
     el.style.whiteSpace = 'nowrap';
-    var text  = el.textContent || '';
-    if (!text.trim()) return;
-    var textW = measureW(text, el);
-    if (textW <= safeW) return;
+    if (!(el.textContent || '').trim()) return;
+
+    /* getBoundingClientRect()는 항상 synchronous layout을 강제 → 정확한 실제 너비 */
+    var actualW = el.getBoundingClientRect().width;
+    if (actualW <= safeW) return;
 
     var basePx = parseFloat(getComputedStyle(el).fontSize);
-    el.style.fontSize = (basePx * safeW / textW).toFixed(2) + 'px';
+    el.style.fontSize = (basePx * safeW / actualW).toFixed(2) + 'px';
 
-    /* 이탤릭 돌출 등 실제 렌더링 오차 보정 */
-    el.getBoundingClientRect(); /* force layout */
-    var actualW = el.getBoundingClientRect().width;
-    if (actualW > safeW) {
-      el.style.fontSize = (parseFloat(el.style.fontSize) * safeW / actualW).toFixed(2) + 'px';
+    /* 이탤릭 돌출 등 2차 보정 */
+    var corrW = el.getBoundingClientRect().width;
+    if (corrW > safeW) {
+      el.style.fontSize = (parseFloat(el.style.fontSize) * safeW / corrW).toFixed(2) + 'px';
     }
   }
 
-  /* ── 닉네임 피팅: 단일 라인 축소 or 최대 2줄 분할 ── */
+  /* ── 닉네임 피팅 ────────────────────────────────────────────────
+   * 기본 폰트 크기의 65% 이상에서 한 줄 표시 가능하면 한 줄 유지.
+   * 그보다 작아야 하는 긴 닉네임만 균형 2줄로 분할.
+   * ─────────────────────────────────────────────────────────────── */
   function fitName(el, name, prefix) {
     if (!el || !el.isConnected || !name) return;
 
@@ -73,6 +85,7 @@
     el.style.whiteSpace   = 'nowrap';
     el.style.overflowWrap = 'normal';
     el.style.wordBreak    = 'normal';
+    el.style.lineHeight   = '';
     el.textContent = name;
 
     /* 사용 가능한 너비: winner 셀 − 로고 − gap */
@@ -88,7 +101,7 @@
     var availW  = Math.max(1, winnerW - logoW - (isNaN(gapVal) ? 0 : gapVal));
     var safeW   = availW * SAFE_RATIO;
 
-    /* 사용 가능한 높이: body − 패딩 − 팀 배너 */
+    /* 사용 가능한 높이: body − 패딩 − 팀 배너 (fitTeamName이 먼저 실행된 뒤 측정) */
     var bodyEl    = ident.closest('.' + prefix + '-body');
     var bodyH     = bodyEl ? bodyEl.getBoundingClientRect().height : 0;
     var bodyCS    = bodyEl ? getComputedStyle(bodyEl) : null;
@@ -108,10 +121,10 @@
     /* Case 1: 기본 크기로 충분 */
     if (R <= 1.0) return;
 
-    /* Case 2: 1.0 < R ≤ 1.4 — 폰트 축소, 한 줄 유지 */
+    /* Case 2: 1.0 < R ≤ 1/0.65(≈1.538) — 한 줄 유지, 폰트 축소 */
     if (R <= NAME_SPLIT_R) {
       el.style.fontSize = (basePx / R).toFixed(2) + 'px';
-      el.getBoundingClientRect();
+      /* Post-render 보정 */
       var actualW1 = el.getBoundingClientRect().width;
       if (actualW1 > safeW) {
         el.style.fontSize = (parseFloat(el.style.fontSize) * safeW / actualW1).toFixed(2) + 'px';
@@ -119,7 +132,7 @@
       return;
     }
 
-    /* Case 3: R > 1.4 — 균형 2줄 분할 */
+    /* Case 3: R > 1.538 — 균형 2줄 분할 */
     function meas(t) { return measureW(t, el); }
 
     var line1, line2;
@@ -135,6 +148,7 @@
       line1 = name.substring(0, bestIdx).trim();
       line2 = name.substring(bestIdx).replace(/^\s+/, '');
     } else {
+      /* 공백 없음: 가장 균형 잡힌 위치에서 문자 단위 분할 */
       var ci = 1, cd = Infinity;
       for (var j = 1; j < name.length; j++) {
         var dj = Math.abs(meas(name.substring(0, j)) - meas(name.substring(j)));
@@ -147,12 +161,14 @@
     var maxLineW = Math.max(meas(line1), meas(line2));
     var newPx    = basePx * Math.min(1, safeW / maxLineW);
 
-    /* 세로 높이 검사: 2줄 × line-height(1.05) ≤ nameAreaH */
-    var twoLineH = newPx * 1.05 * 2;
+    /* 세로 높이 검사: 2줄 × line-height(1.0) ≤ nameAreaH */
+    var lineH    = 1.0; /* 2줄 간격 최소화 */
+    var twoLineH = newPx * lineH * 2;
     if (twoLineH > nameAreaH) newPx = newPx * (nameAreaH / twoLineH);
 
     var spanSt = 'display:block;white-space:nowrap;word-break:normal;overflow-wrap:normal';
     el.style.fontSize     = newPx.toFixed(2) + 'px';
+    el.style.lineHeight   = String(lineH);
     el.style.whiteSpace   = 'normal';
     el.style.overflowWrap = 'normal';
     el.style.wordBreak    = 'normal';
@@ -173,6 +189,103 @@
     }
   }
 
+  /* ── 팀 배너 피팅 ───────────────────────────────────────────────
+   * 65% 이상에서 한 줄 가능 → 한 줄. 미만이면 공백 기준 최대 2줄 분할.
+   * 첫 줄 ≥ 두 번째 줄, 너비 차이 최소 위치를 선택.
+   * availW: .{prefix}-ident 요소의 너비 (winnerW - logoW - gap)
+   * ─────────────────────────────────────────────────────────────── */
+  function fitTeamName(el, availW) {
+    if (!el || !el.isConnected || availW <= 0) return;
+
+    var text = (el.textContent || '').trim();
+    if (!text) return;
+
+    var safeW = availW * TEAM_SAFE; /* 0.72 × identW */
+
+    /* 초기화 */
+    el.style.fontSize   = '';
+    el.style.whiteSpace = 'nowrap';
+    el.style.textAlign  = '';
+    el.textContent = text;
+
+    /* 실제 렌더링 너비 측정 */
+    var naturalW = el.getBoundingClientRect().width;
+
+    if (naturalW <= safeW) return; /* 충분히 짧음 */
+
+    var basePx = parseFloat(getComputedStyle(el).fontSize);
+    var R = naturalW / safeW;
+    var singlePx = basePx / R;
+
+    /* 한 줄 유지 가능 (기본 크기의 65% 이상)? */
+    if (singlePx >= basePx * TEAM_MIN_R) {
+      el.style.fontSize = singlePx.toFixed(2) + 'px';
+      var corrW = el.getBoundingClientRect().width;
+      if (corrW > safeW) {
+        el.style.fontSize = (parseFloat(el.style.fontSize) * safeW / corrW).toFixed(2) + 'px';
+      }
+      return;
+    }
+
+    /* 2줄 분할 시도 */
+    var spaces = [];
+    var re = /\s+/g, sm2;
+    while ((sm2 = re.exec(text)) !== null) {
+      spaces.push({ s: sm2.index, e: sm2.index + sm2[0].length });
+    }
+
+    if (!spaces.length) {
+      /* 공백 없음 → 최소 한 줄 크기로 고정 */
+      el.style.fontSize = (basePx * TEAM_MIN_R).toFixed(2) + 'px';
+      return;
+    }
+
+    /* 최적 분할: 첫 줄 ≥ 두 번째 줄 & 너비 차이 최소 */
+    var validIdx = -1, validDiff = Infinity;
+    var anyIdx   = -1, anyDiff   = Infinity;
+
+    for (var i = 0; i < spaces.length; i++) {
+      var l1 = text.substring(0, spaces[i].s).trim();
+      var l2 = text.substring(spaces[i].e).trim();
+      if (!l1 || !l2) continue;
+
+      var w1 = measureW(l1, el);
+      var w2 = measureW(l2, el);
+      var diff = Math.abs(w1 - w2);
+
+      if (w1 >= w2 && diff < validDiff) { validDiff = diff; validIdx = i; }
+      if (diff < anyDiff)               { anyDiff   = diff; anyIdx   = i; }
+    }
+
+    var splitIdx = validIdx >= 0 ? validIdx : anyIdx;
+    if (splitIdx < 0) {
+      el.style.fontSize = (basePx * TEAM_MIN_R).toFixed(2) + 'px';
+      return;
+    }
+
+    var line1t = text.substring(0, spaces[splitIdx].s).trim();
+    var line2t = text.substring(spaces[splitIdx].e).trim();
+    var maxLW  = Math.max(measureW(line1t, el), measureW(line2t, el));
+    var newPx  = basePx * Math.min(1, safeW / maxLW);
+
+    el.style.fontSize   = newPx.toFixed(2) + 'px';
+    el.style.whiteSpace = 'normal';
+    el.style.textAlign  = 'center';
+
+    var spanSt = 'display:block;white-space:nowrap;text-align:center';
+    el.innerHTML = '<span style="' + spanSt + '">' + esc(line1t) + '</span>' +
+                   '<span style="' + spanSt + '">' + esc(line2t) + '</span>';
+
+    /* Post-render 보정 */
+    el.getBoundingClientRect();
+    var spans2 = el.querySelectorAll('span');
+    var maxSpanW = 0;
+    spans2.forEach(function(s) { maxSpanW = Math.max(maxSpanW, s.getBoundingClientRect().width); });
+    if (maxSpanW > safeW) {
+      el.style.fontSize = (parseFloat(el.style.fontSize) * safeW / maxSpanW).toFixed(2) + 'px';
+    }
+  }
+
   /* ── div 내부 너비 (padding 제외) ── */
   function getDivInnerW(divEl) {
     if (!divEl) return 0;
@@ -189,15 +302,14 @@
    * fitAllFields(root, name, prefix)
    * MVP 카드 내 모든 텍스트 필드에 피팅 적용
    *   prefix: 'pmvp' (Pacific) | 'amvp' (Americas) | …
+   *
+   * 실행 순서: 팀 배너 → 닉네임 → 통계 필드
+   * (팀 배너 높이 확정 후 닉네임 가용 세로 공간 계산)
    */
   function fitAllFields(root, name, prefix) {
     if (!root || !root.isConnected) return;
 
-    /* 닉네임 (최대 2줄) */
-    var nameEl = root.querySelector('[data-field="name"]');
-    if (nameEl) fitName(nameEl, name, prefix);
-
-    /* 팀 배너: clip-path polygon(9%…91%) + 패딩 보정 → 유효 너비 70% */
+    /* ── 1. 팀 배너 먼저 (닉네임이 가용 높이 계산에 팀 높이를 사용하므로) ── */
     var teamEl = root.querySelector('[data-field="team"]');
     if (teamEl) {
       var identEl  = teamEl.parentElement;
@@ -208,9 +320,15 @@
         var logoW   = logoEl.getBoundingClientRect().width;
         var gapV    = parseFloat(getComputedStyle(winnerEl).gap) || 0;
         var identW  = Math.max(1, winnerW - logoW - gapV);
-        fitSingleLine(teamEl, identW * 0.70);
+        fitTeamName(teamEl, identW);
       }
     }
+
+    /* ── 2. 닉네임 (팀 배너 높이 확정 후) ── */
+    var nameEl = root.querySelector('[data-field="name"]');
+    if (nameEl) fitName(nameEl, name, prefix);
+
+    /* ── 3. 통계 필드 (실제 렌더 너비 기준 단일 라인) ── */
 
     /* AVG ACS */
     var avgEl = root.querySelector('[data-field="avg"]');
@@ -228,7 +346,7 @@
       if (mapsDiv) fitSingleLine(mapsEl, getDivInnerW(mapsDiv));
     }
 
-    /* Agent name: agent-info 너비 기준 */
+    /* Agent name */
     var agentEl = root.querySelector('[data-field="agent"]');
     if (agentEl) {
       var agentInfo = agentEl.closest('.' + prefix + '-agent-info');
@@ -263,6 +381,7 @@
     measureW       : measureW,
     fitSingleLine  : fitSingleLine,
     fitName        : fitName,
+    fitTeamName    : fitTeamName,
     fitAllFields   : fitAllFields,
     getDivInnerW   : getDivInnerW,
     SAFE_RATIO     : SAFE_RATIO,
