@@ -15,7 +15,7 @@
   if (!document.getElementById('amvp-style')) {
     var _css = document.createElement('style');
     _css.id = 'amvp-style';
-    _css.textContent = ".amvp{--team:#ffb36a;--accent:#ff9d42;position:relative;isolation:isolate;overflow:hidden;color:#fff7ee;background:radial-gradient(ellipse at 18% 30%,#51240c 0,transparent 45%),linear-gradient(110deg,#1c0e07 0%,#1a100b 45%,#2a101b 100%);border:1px solid #a25927;font:14px system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;container-type:inline-size;box-sizing:border-box}.amvp *{box-sizing:border-box}.amvp[hidden],.amvp [hidden]{display:none!important}.amvp-back{position:absolute;inset:0;pointer-events:none;z-index:-1}.amvp-back svg{width:100%;height:100%;display:block}.amvp-header{position:absolute;top:3.1%;left:2%;display:flex;align-items:center;gap:1.15cqw;z-index:1}.amvp-header svg,.amvp-header img{width:2.7cqw;height:2.7cqw;min-width:23px;min-height:23px;object-fit:contain}.amvp-header span{font-size:clamp(11px,1.34cqw,29px);font-weight:850;letter-spacing:.23em;white-space:nowrap}.amvp-body{min-height:clamp(174px,16.28cqw,360px);display:grid;grid-template-columns:33% 18% 22% 15% 12%;align-items:center;padding:4.15cqw 2.1cqw 1.65cqw .95cqw}.amvp-winner{display:flex;align-items:center;gap:.65cqw;min-width:0}.amvp-logo{position:relative;flex:0 0 12.2cqw;aspect-ratio:1;display:grid;place-items:center;font-size:2.5cqw;color:var(--team);font-weight:900}.amvp-radar{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.amvp-logo img{width:57%;height:57%;object-fit:contain;position:relative;z-index:1}.amvp-ident{min-width:0;display:flex;flex-direction:column;align-items:flex-start}.amvp-name{font-size:clamp(34px,5.1cqw,108px);line-height:1.05;letter-spacing:-.035em;font-weight:950;font-style:italic;text-transform:uppercase;overflow-wrap:normal;word-break:normal;white-space:nowrap;min-width:0;max-width:100%;text-shadow:0 2px 6px #130905}.amvp-team{margin-top:.65cqw;background:var(--team);color:#211007;clip-path:polygon(9% 0,100% 0,91% 100%,0 100%);padding:.12em 1.65em .14em;font-weight:900;letter-spacing:.2em;font-size:clamp(10px,1.03cqw,22px);max-width:100%;white-space:nowrap;overflow:hidden}.amvp-div{position:relative;min-width:0;min-height:8.7cqw;border-left:1px solid #bf702e;display:flex;flex-direction:column;justify-content:center;padding-left:2.55cqw}.amvp-div:before{content:'';position:absolute;left:-.23cqw;top:50%;width:.55cqw;height:.55cqw;background:#ffab51;transform:translateY(-50%);box-shadow:0 0 6px #ff9b4166}.amvp-label{color:#f5e6d7;font-size:clamp(10px,1.12cqw,25px);font-weight:800;letter-spacing:.025em;white-space:nowrap}.amvp-label i{color:#ff9b41;font-style:italic;font-weight:950;letter-spacing:-.06em;margin-left:.5cqw}.amvp-average strong{font-size:clamp(29px,4.9cqw,105px);letter-spacing:-.035em;line-height:1.12;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}.amvp-sub{font-size:clamp(9px,.94cqw,21px);font-weight:700;letter-spacing:.11em;color:#ead7c5;white-space:nowrap}.amvp-sub:before{content:'|||';color:#ffad56;margin-right:.85cqw;letter-spacing:.04em}.amvp-agent{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:1.35cqw;padding-left:2cqw}.amvp-portrait{width:7.1cqw;height:7.8cqw;flex:none;display:grid;place-items:center;position:relative;background:#3b1e12;border:1px solid #e38b40;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}.amvp-portrait img{width:100%;height:100%;object-fit:cover;object-position:center}.amvp-portrait:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,#ffad50 0 7%,transparent 7% 93%,#ffad50 93%)}.amvp-portrait span{font-size:2.8cqw}.amvp-agent-info{min-width:0}.amvp-agent strong,.amvp-kda strong,.amvp-peak strong{display:block;font-size:clamp(19px,2.65cqw,56px);font-weight:900;line-height:1.2;white-space:nowrap;margin-top:.55cqw;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.amvp-agent strong{white-space:normal;overflow-wrap:anywhere}.amvp-map{font-weight:650;color:#cba88e;font-size:clamp(9px,.82cqw,18px);letter-spacing:.1em;display:block;margin-top:.25cqw}.amvp-kda{padding-left:1.7cqw}.amvp-kda strong{font-size:clamp(17px,2.5cqw,53px)}.amvp-peak{padding-left:1.7cqw}.amvp-peak strong{color:#ffb36a;font-size:clamp(24px,3.3cqw,70px)}.amvp-radar-spin{transform-origin:110px 110px;animation:amvp-spin 7s linear infinite}.amvp-radar-pulse{transform-origin:110px 110px;animation:amvp-pulse 4s ease-out infinite}.amvp-signal{stroke-dasharray:12 480;animation:amvp-flow 4.8s linear infinite}.amvp-signal.s2{animation-delay:-1.5s}.amvp-signal.s3{animation-delay:-3.1s}.amvp-signal.s4{animation-delay:-2.1s}.amvp-signal.s5{animation-delay:-.8s}.amvp.enter .amvp-ident,.amvp.enter .amvp-average,.amvp.enter .amvp-agent-info,.amvp.enter .amvp-kda,.amvp.enter .amvp-peak{animation:amvp-in .65s cubic-bezier(.2,.7,.2,1) both}.amvp.enter .amvp-average{animation-delay:.12s}.amvp.enter .amvp-agent-info{animation-delay:.2s}.amvp.enter .amvp-kda{animation-delay:.27s}.amvp.enter .amvp-peak{animation-delay:.34s}.amvp.fx-off *{animation:none!important}@keyframes amvp-spin{to{transform:rotate(360deg)}}@keyframes amvp-pulse{0%{transform:scale(1);opacity:.52}85%,100%{transform:scale(1.8);opacity:0}}@keyframes amvp-flow{from{stroke-dashoffset:492}to{stroke-dashoffset:0}}@keyframes amvp-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}@container(max-width:850px){.amvp-body{min-height:155px;padding-top:38px;padding-bottom:14px}.amvp-name{font-size:clamp(26px,5.5cqw,48px)}.amvp-div{padding-left:1.5cqw}.amvp-label i{display:none}.amvp-agent{gap:1cqw}.amvp-header{top:9px}.amvp-kda strong{font-size:clamp(13px,2.5cqw,24px)}.amvp-average strong{font-size:clamp(24px,4.7cqw,44px)}.amvp-sub{letter-spacing:0}.amvp-sub:before{display:none}}@container(max-width:620px){.amvp-body{grid-template-columns:minmax(0,1fr) minmax(0,.64fr);gap:14px 8px;padding:42px 13px 15px}.amvp-winner{gap:7px}.amvp-logo{flex-basis:72px}.amvp-name{font-size:34px}.amvp-team{margin-top:5px}.amvp-average{padding-left:15px}.amvp-agent{grid-column:1/-1;border-top:1px solid #73401f;border-left:0;padding:12px 0 0;min-height:0}.amvp-agent:before{display:none}.amvp-portrait{width:52px;height:55px}.amvp-agent-info strong{font-size:23px}.amvp-kda,.amvp-peak{padding:0 0 0 12px;min-height:46px}.amvp-kda strong{font-size:23px}.amvp-average strong{font-size:35px}.amvp-peak strong{font-size:28px}.amvp-back svg{opacity:.7}.amvp-header{left:14px}.amvp-label{font-size:10px}}@media(prefers-reduced-motion:reduce){.amvp *{animation:none!important}}";
+    _css.textContent = ".amvp{--team:#ffb36a;--accent:#ff9d42;position:relative;isolation:isolate;overflow:hidden;color:#fff7ee;background:radial-gradient(ellipse at 18% 30%,#51240c 0,transparent 45%),linear-gradient(110deg,#1c0e07 0%,#1a100b 45%,#2a101b 100%);border:1px solid #a25927;font:14px system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;container-type:inline-size;box-sizing:border-box}.amvp *{box-sizing:border-box}.amvp[hidden],.amvp [hidden]{display:none!important}.amvp-back{position:absolute;inset:0;pointer-events:none;z-index:-1}.amvp-back svg{width:100%;height:100%;display:block}.amvp-header{position:absolute;top:3.1%;left:2%;display:flex;align-items:center;gap:1.15cqw;z-index:1}.amvp-header svg,.amvp-header img{width:2.7cqw;height:2.7cqw;min-width:23px;min-height:23px;object-fit:contain}.amvp-header span{font-size:clamp(11px,1.34cqw,29px);font-weight:850;letter-spacing:.23em;white-space:nowrap}.amvp-body{min-height:clamp(174px,16.28cqw,360px);display:grid;grid-template-columns:33% 18% 22% 15% 12%;align-items:center;padding:4.15cqw 2.1cqw 1.65cqw .95cqw}.amvp-winner{display:flex;align-items:center;gap:.65cqw;min-width:0}.amvp-logo{position:relative;flex:0 0 12.2cqw;aspect-ratio:1;display:grid;place-items:center;font-size:2.5cqw;color:var(--team);font-weight:900}.amvp-radar{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.amvp-logo img{width:57%;height:57%;object-fit:contain;position:relative;z-index:1}.amvp-ident{min-width:0;display:flex;flex-direction:column;align-items:flex-start}.amvp-name{font-size:clamp(34px,5.1cqw,108px);line-height:1.05;letter-spacing:-.035em;font-weight:950;font-style:italic;text-transform:uppercase;overflow-wrap:normal;word-break:normal;white-space:nowrap;min-width:0;max-width:100%;text-shadow:0 2px 6px #130905}.amvp-team{margin-top:.65cqw;background:var(--team);color:#211007;clip-path:polygon(9% 0,100% 0,91% 100%,0 100%);padding:.12em 1.65em .14em;font-weight:900;letter-spacing:.2em;font-size:clamp(10px,1.03cqw,22px);max-width:100%;white-space:nowrap}.amvp-div{position:relative;min-width:0;min-height:8.7cqw;border-left:1px solid #bf702e;display:flex;flex-direction:column;justify-content:center;padding-left:2.55cqw}.amvp-div:before{content:'';position:absolute;left:-.23cqw;top:50%;width:.55cqw;height:.55cqw;background:#ffab51;transform:translateY(-50%);box-shadow:0 0 6px #ff9b4166}.amvp-label{color:#f5e6d7;font-size:clamp(10px,1.12cqw,25px);font-weight:800;letter-spacing:.025em;white-space:nowrap}.amvp-label i{color:#ff9b41;font-style:italic;font-weight:950;letter-spacing:-.06em;margin-left:.5cqw}.amvp-average strong{font-size:clamp(29px,4.9cqw,105px);letter-spacing:-.035em;line-height:1.12;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}.amvp-sub{font-size:clamp(9px,.94cqw,21px);font-weight:700;letter-spacing:.11em;color:#ead7c5;white-space:nowrap}.amvp-sub:before{content:'|||';color:#ffad56;margin-right:.85cqw;letter-spacing:.04em}.amvp-agent{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:1.35cqw;padding-left:2cqw}.amvp-portrait{width:7.1cqw;height:7.8cqw;flex:none;display:grid;place-items:center;position:relative;background:#3b1e12;border:1px solid #e38b40;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}.amvp-portrait img{width:100%;height:100%;object-fit:cover;object-position:center}.amvp-portrait:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,#ffad50 0 7%,transparent 7% 93%,#ffad50 93%)}.amvp-portrait span{font-size:2.8cqw}.amvp-agent-info{min-width:0}.amvp-agent strong,.amvp-kda strong,.amvp-peak strong{display:block;font-size:clamp(19px,2.65cqw,56px);font-weight:900;line-height:1.2;white-space:nowrap;margin-top:.55cqw;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.amvp-agent strong{white-space:normal;overflow-wrap:anywhere}.amvp-map{font-weight:650;color:#cba88e;font-size:clamp(9px,.82cqw,18px);letter-spacing:.1em;display:block;margin-top:.25cqw}.amvp-kda{padding-left:1.7cqw}.amvp-kda strong{font-size:clamp(17px,2.5cqw,53px)}.amvp-peak{padding-left:1.7cqw}.amvp-peak strong{color:#ffb36a;font-size:clamp(24px,3.3cqw,70px)}.amvp-radar-spin{transform-origin:110px 110px;animation:amvp-spin 7s linear infinite}.amvp-radar-pulse{transform-origin:110px 110px;animation:amvp-pulse 4s ease-out infinite}.amvp-signal{stroke-dasharray:12 480;animation:amvp-flow 4.8s linear infinite}.amvp-signal.s2{animation-delay:-1.5s}.amvp-signal.s3{animation-delay:-3.1s}.amvp-signal.s4{animation-delay:-2.1s}.amvp-signal.s5{animation-delay:-.8s}.amvp.enter .amvp-ident,.amvp.enter .amvp-average,.amvp.enter .amvp-agent-info,.amvp.enter .amvp-kda,.amvp.enter .amvp-peak{animation:amvp-in .65s cubic-bezier(.2,.7,.2,1) both}.amvp.enter .amvp-average{animation-delay:.12s}.amvp.enter .amvp-agent-info{animation-delay:.2s}.amvp.enter .amvp-kda{animation-delay:.27s}.amvp.enter .amvp-peak{animation-delay:.34s}.amvp.fx-off *{animation:none!important}@keyframes amvp-spin{to{transform:rotate(360deg)}}@keyframes amvp-pulse{0%{transform:scale(1);opacity:.52}85%,100%{transform:scale(1.8);opacity:0}}@keyframes amvp-flow{from{stroke-dashoffset:492}to{stroke-dashoffset:0}}@keyframes amvp-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}@container(max-width:850px){.amvp-body{min-height:155px;padding-top:38px;padding-bottom:14px}.amvp-name{font-size:clamp(26px,5.5cqw,48px)}.amvp-div{padding-left:1.5cqw}.amvp-label i{display:none}.amvp-agent{gap:1cqw}.amvp-header{top:9px}.amvp-kda strong{font-size:clamp(13px,2.5cqw,24px)}.amvp-average strong{font-size:clamp(24px,4.7cqw,44px)}.amvp-sub{letter-spacing:0}.amvp-sub:before{display:none}}@container(max-width:620px){.amvp-body{grid-template-columns:minmax(0,1fr) minmax(0,.64fr);gap:14px 8px;padding:42px 13px 15px}.amvp-winner{gap:7px}.amvp-logo{flex-basis:72px}.amvp-name{font-size:34px}.amvp-team{margin-top:5px}.amvp-average{padding-left:15px}.amvp-agent{grid-column:1/-1;border-top:1px solid #73401f;border-left:0;padding:12px 0 0;min-height:0}.amvp-agent:before{display:none}.amvp-portrait{width:52px;height:55px}.amvp-agent-info strong{font-size:23px}.amvp-kda,.amvp-peak{padding:0 0 0 12px;min-height:46px}.amvp-kda strong{font-size:23px}.amvp-average strong{font-size:35px}.amvp-peak strong{font-size:28px}.amvp-back svg{opacity:.7}.amvp-header{left:14px}.amvp-label{font-size:10px}}@media(prefers-reduced-motion:reduce){.amvp *{animation:none!important}}";
     document.head.appendChild(_css);
   }
 
@@ -115,164 +115,36 @@
     sync();
   }
 
-  /* ── 5. 이름 피팅 유틸리티 ─────────────────────────────────── */
-  var _nameCtx = { el: null, name: '' };
-  var _nameRO = null;
-  var _nameRaf = 0;
+  /* ── 5. 텍스트 피팅 — MVPTextFit 위임 ──────────────────────── */
+  var _fitCtx = { root: null, name: '' };
+  var _fitRO  = null;
+  var _fitRaf = 0;
 
-  function _getProbe() {
-    if (!_getProbe._p) {
-      var p = document.createElement('span');
-      p.style.cssText = 'position:fixed;left:-9999px;top:0;visibility:hidden;white-space:nowrap;padding:0;border:0;margin:0;line-height:1';
-      document.body.appendChild(p);
-      _getProbe._p = p;
-    }
-    return _getProbe._p;
-  }
-  _getProbe._p = null;
-
-  function _measureW(text, refEl) {
-    var cs = getComputedStyle(refEl);
-    var p = _getProbe();
-    p.style.fontSize      = cs.fontSize;
-    p.style.fontFamily    = cs.fontFamily;
-    p.style.fontWeight    = cs.fontWeight;
-    p.style.fontStyle     = cs.fontStyle;
-    p.style.letterSpacing = cs.letterSpacing;
-    p.textContent = text;
-    return p.getBoundingClientRect().width;
-  }
-
-  function _esc(s) {
-    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  }
-
-  function _doNameFit(el, name) {
-    if (!el || !el.isConnected || !name) return;
-
-    el.style.fontSize    = '';
-    el.style.whiteSpace  = 'nowrap';
-    el.style.overflowWrap = 'normal';
-    el.style.wordBreak   = 'normal';
-    el.textContent = name;
-
-    var ident    = el.parentElement;
-    var winnerEl = ident && ident.parentElement;
-    var logoEl   = winnerEl && winnerEl.querySelector('.amvp-logo');
-    if (!winnerEl || !logoEl) return;
-    var winnerW = winnerEl.getBoundingClientRect().width;
-    var logoW   = logoEl.getBoundingClientRect().width;
-    var gapVal  = parseFloat(getComputedStyle(winnerEl).gap) || parseFloat(getComputedStyle(winnerEl).columnGap) || 0;
-    var availW  = Math.max(1, winnerW - logoW - (isNaN(gapVal) ? 0 : gapVal));
-    var safeW   = availW * 0.95;
-
-    var bodyEl  = ident.closest('.amvp-body');
-    var bodyH   = bodyEl ? bodyEl.getBoundingClientRect().height : 0;
-    var bodyCS  = bodyEl ? getComputedStyle(bodyEl) : null;
-    var teamEl  = el.nextElementSibling;
-    var teamH   = teamEl ? teamEl.getBoundingClientRect().height : 0;
-    var nameAreaH = Math.max(40,
-      bodyH
-      - (bodyCS ? parseFloat(bodyCS.paddingTop)    : 0)
-      - (bodyCS ? parseFloat(bodyCS.paddingBottom) : 0)
-      - teamH - 6
-    );
-
-    var fullW = _measureW(name, el);
-    var basePx = parseFloat(getComputedStyle(el).fontSize);
-    var R = fullW / safeW;
-
-    if (R <= 1.0) return;
-
-    if (R <= 1.4) {
-      el.style.fontSize = (basePx / R).toFixed(2) + 'px';
-      var actualW1 = el.getBoundingClientRect().width;
-      if (actualW1 > safeW) {
-        el.style.fontSize = (parseFloat(el.style.fontSize) * safeW / actualW1).toFixed(2) + 'px';
-      }
-      return;
-    }
-
-    function meas(t) { return _measureW(t, el); }
-
-    var line1, line2;
-    var spacesRe = /\s+/g, sm, bestIdx = -1, bestDiff = Infinity;
-    while ((sm = spacesRe.exec(name)) !== null) {
-      var l1s = name.substring(0, sm.index).trim();
-      var l2s = name.substring(sm.index + sm[0].length).trim();
-      if (!l1s || !l2s) continue;
-      var ds = Math.abs(meas(l1s) - meas(l2s));
-      if (ds < bestDiff) { bestDiff = ds; bestIdx = sm.index; }
-    }
-
-    if (bestIdx >= 0) {
-      line1 = name.substring(0, bestIdx).trim();
-      line2 = name.substring(bestIdx).replace(/^\s+/, '');
-    } else {
-      var ci = 1, cd = Infinity;
-      for (var j = 1; j < name.length; j++) {
-        var dj = Math.abs(meas(name.substring(0, j)) - meas(name.substring(j)));
-        if (dj < cd) { cd = dj; ci = j; }
-      }
-      line1 = name.substring(0, ci);
-      line2 = name.substring(ci);
-    }
-
-    var maxLineW = Math.max(meas(line1), meas(line2));
-    var scaleW   = Math.min(1, safeW / maxLineW);
-    var newPx    = basePx * scaleW;
-
-    var twoLineH = newPx * 1.05 * 2;
-    if (twoLineH > nameAreaH) {
-      newPx = newPx * (nameAreaH / twoLineH);
-    }
-
-    var spanSt = 'display:block;white-space:nowrap;word-break:normal;overflow-wrap:normal';
-    el.style.fontSize    = newPx.toFixed(2) + 'px';
-    el.style.whiteSpace  = 'normal';
-    el.style.overflowWrap = 'normal';
-    el.style.wordBreak   = 'normal';
-    el.innerHTML = '<span style="' + spanSt + '">' + _esc(line1) + '</span>' +
-                   '<span style="' + spanSt + '">' + _esc(line2) + '</span>';
-
-    el.getBoundingClientRect();
-    var spans = el.querySelectorAll('span');
-    var actualMaxW = 0;
-    spans.forEach(function(s) { actualMaxW = Math.max(actualMaxW, s.getBoundingClientRect().width); });
-    if (actualMaxW > safeW) {
-      el.style.fontSize = (parseFloat(el.style.fontSize) * safeW / actualMaxW).toFixed(2) + 'px';
-    }
-    var actualH = el.getBoundingClientRect().height;
-    if (actualH > nameAreaH) {
-      el.style.fontSize = (parseFloat(el.style.fontSize) * nameAreaH / actualH).toFixed(2) + 'px';
+  function _runFit() {
+    _fitRaf = 0;
+    if (!_fitCtx.root || !_fitCtx.root.isConnected) return;
+    if (window.MVPTextFit) {
+      window.MVPTextFit.fitAllFields(_fitCtx.root, _fitCtx.name, 'amvp');
     }
   }
 
-  function _scheduleNameFit(root, name) {
-    var el = root.querySelector('[data-field="name"]');
-    _nameCtx.el = el;
-    _nameCtx.name = name;
+  function _scheduleFit(root, name) {
+    if (root) _fitCtx.root = root;
+    if (name) _fitCtx.name = name;
 
-    if (_nameRO) _nameRO.disconnect();
-    if (!_nameRO) {
-      _nameRO = new ResizeObserver(function() {
-        if (!_nameCtx.el || !_nameCtx.el.isConnected) return;
-        if (_nameRaf) cancelAnimationFrame(_nameRaf);
-        _nameRaf = requestAnimationFrame(function() {
-          _nameRaf = 0;
-          _doNameFit(_nameCtx.el, _nameCtx.name);
-        });
-      });
-    }
-    var ident = el && el.parentElement;
-    if (ident) _nameRO.observe(ident);
+    /* ResizeObserver: 루트 너비 변경 시 모든 필드 재계산 */
+    if (_fitRO) _fitRO.disconnect();
+    _fitRO = new ResizeObserver(function() {
+      if (!_fitCtx.root || !_fitCtx.root.isConnected) return;
+      if (_fitRaf) cancelAnimationFrame(_fitRaf);
+      _fitRaf = requestAnimationFrame(_runFit);
+    });
+    if (_fitCtx.root) _fitRO.observe(_fitCtx.root);
 
+    /* 웹폰트 로딩 완료 후 실제 너비로 재계산 */
     document.fonts.ready.then(function() {
-      if (_nameRaf) cancelAnimationFrame(_nameRaf);
-      _nameRaf = requestAnimationFrame(function() {
-        _nameRaf = 0;
-        _doNameFit(_nameCtx.el, _nameCtx.name);
-      });
+      if (_fitRaf) cancelAnimationFrame(_fitRaf);
+      _fitRaf = requestAnimationFrame(_runFit);
     });
   }
 
@@ -288,7 +160,7 @@
     var text = function(n, v) { field(n).textContent = v; };
     text('team', m.team.toUpperCase());
     field('name').textContent = m.name;
-    _scheduleNameFit(root, m.name);
+    _scheduleFit(root, m.name);
     text('avg', m.avg.toFixed(1));
     text('maps', m.records.length + ' MAPS PLAYED');
     text('bestMap', m.best.map.toUpperCase());
@@ -322,7 +194,7 @@
         avg.textContent = (m.avg * progress(720, 850)).toFixed(1);
         peak.textContent = Math.round(m.best.acs * progress(940, 750));
         if (now - start < 1690) root._amvpFrame = requestAnimationFrame(tick);
-        else root._amvpFrame = 0;
+        else { root._amvpFrame = 0; _scheduleFit(null, null); /* 카운트업 완료 후 최종 avg/peak 피팅 */ }
       };
       root._amvpFrame = requestAnimationFrame(tick);
     }
