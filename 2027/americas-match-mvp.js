@@ -36,7 +36,7 @@
     var groups = new Map(), validMaps = new Set(data.maps.map(function(m) { return m.name; }));
     for (var _p of data.players) {
       if (_p.team !== winner || !validMaps.has(_p.map)) continue;
-      if (!Number.isFinite(_p.acs) || !_p.agent || ![_p.k, _p.d, _p.a].every(Number.isFinite)) continue;
+      if (!Number.isFinite(_p.acs) || !_p.agent) continue;
       var key = _p.id != null ? _p.id : _p.name;
       if (!groups.has(key)) groups.set(key, []);
       var list = groups.get(key);
