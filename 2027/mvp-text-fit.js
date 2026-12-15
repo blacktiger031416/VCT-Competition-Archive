@@ -15,8 +15,6 @@
   var NAME_MIN_R   = 0.65;        /* 닉네임 한 줄 최소 비율 (기본 크기의 65%) */
   /* R > 1/NAME_MIN_R(≈1.538) 일 때만 2줄 분할 */
   var NAME_SPLIT_R = 1 / NAME_MIN_R; /* ≈ 1.538 */
-  var TEAM_SAFE    = SAFE_RATIO * 0.80; /* 팀 배너: clip-path + padding 보정 → 0.72× */
-  var TEAM_MIN_R   = 0.65;        /* 팀 배너 한 줄 최소 비율 */
   var NAME_RIGHT_PAD = 20;       /* 닉네임 → AVG ACS 구분선 최소 여백(px) */
 
   /* ── 히든 프로브 (다중 split 후보 측정 — fitName / fitTeamName 전용) ── */
@@ -193,10 +191,27 @@
 
   /* ── 팀 배너 피팅 ───────────────────────────────────────────────
    * 공백이 있으면 무조건 2줄 분할 (한 줄에 들어와도 분할).
-   * 공백 없으면 한 줄 (너비 초과 시 최소 14px까지만 축소).
+   * 공백 없으면 한 줄 (너비 초과 시 최소 12px까지만 축소).
    * 분할 위치: 첫 줄 ≥ 두 번째 줄 & 너비 차이 최소.
    * availW: .{prefix}-ident 요소의 너비 (winnerW - logoW - gap)
+   *
+   * clip-path:polygon(9% 0,100% 0,91% 100%,0 100%) 보정:
+   *   2줄 배너에서 각 줄 중앙 높이(≈25%/75%)의 슬란트 클립=6.75%
+   *   → 양쪽 6.75% × 2 = 13.5% 가시영역 손실 + 최소 여백 24px(12px×2)
+   *   단일 라인은 중앙(50%)에서 클립=4.5% × 2 = 9%
    * ─────────────────────────────────────────────────────────────── */
+  var TEAM_CLIP_PCT = 0.09;    /* polygon 슬란트 비율 (9%) */
+  var TEAM_SAFE_PX  = 12;      /* 텍스트↔클립 최소 여백 (px) */
+  var TEAM_MIN_PX   = 12;      /* 절대 최솟값 (px) */
+
+  function _teamSafeW(availW, twoLine) {
+    /* 2줄: 각 줄 중앙 y ≈ 25%/75% → 슬란트 클립 = CLIP_PCT × 0.75 = 6.75% 양쪽
+     * 단일: y = 50% → 슬란트 클립 = CLIP_PCT × 0.5 = 4.5% 양쪽
+     * 최종 가시 너비 = availW × (1 - 2 × clip) - 2 × SAFE_PX */
+    var clip = twoLine ? TEAM_CLIP_PCT * 0.75 : TEAM_CLIP_PCT * 0.5;
+    return Math.max(1, availW * (1 - 2 * clip) - 2 * TEAM_SAFE_PX);
+  }
+
   function fitTeamName(el, availW) {
     if (!el || !el.isConnected || availW <= 0) return;
 
@@ -214,13 +229,11 @@
     var text = el.dataset.origTeamName;
     if (!text) return;
 
-    var MIN_PX = 14;             /* 절대 최솟값 */
-    var safeW  = availW * TEAM_SAFE; /* 0.72 × identW (클립패스+패딩 보정) */
-
     /* 초기화: 항상 원본 텍스트로 리셋 */
-    el.style.fontSize   = '';
-    el.style.whiteSpace = 'nowrap';
-    el.style.textAlign  = '';
+    el.style.fontSize      = '';
+    el.style.whiteSpace    = 'nowrap';
+    el.style.textAlign     = '';
+    el.style.letterSpacing = '';
     el.textContent = text;
 
     var basePx = parseFloat(getComputedStyle(el).fontSize);
@@ -234,18 +247,23 @@
 
     /* ── 공백 없음: 단일 라인 ── */
     if (!spaces.length) {
-      var naturalW = el.getBoundingClientRect().width;
-      if (naturalW > safeW) {
-        el.style.fontSize = Math.max(MIN_PX, basePx * safeW / naturalW).toFixed(2) + 'px';
-        var corrW2 = el.getBoundingClientRect().width;
-        if (corrW2 > safeW) {
-          el.style.fontSize = Math.max(MIN_PX, parseFloat(el.style.fontSize) * safeW / corrW2).toFixed(2) + 'px';
+      var safeW1 = _teamSafeW(availW, false);
+      var naturalW = measureW(text, el);
+      if (naturalW > safeW1) {
+        el.style.fontSize = Math.max(TEAM_MIN_PX, basePx * safeW1 / naturalW).toFixed(2) + 'px';
+        /* Post-render 보정: measureW로 실제 텍스트 너비 재측정 */
+        el.getBoundingClientRect();
+        var corrW2 = measureW(text, el);
+        if (corrW2 > safeW1) {
+          el.style.fontSize = Math.max(TEAM_MIN_PX, parseFloat(getComputedStyle(el).fontSize) * safeW1 / corrW2).toFixed(2) + 'px';
         }
       }
+      _applyTeamLetterSpacingAdjust(el);
       return;
     }
 
     /* ── 공백 있음: 항상 2줄 분할 ── */
+    var safeW = _teamSafeW(availW, true);
     var splitIdx;
 
     if (spaces.length === 1) {
@@ -274,10 +292,10 @@
     var line1t = text.substring(0, spaces[splitIdx].s).trim();
     var line2t = text.substring(spaces[splitIdx].e).trim();
 
-    /* 가장 긴 줄이 safeW 초과 시 폰트 축소 (최소 14px) */
+    /* 가장 긴 줄이 safeW 초과 시 폰트 축소 */
     var maxLW = Math.max(measureW(line1t, el), measureW(line2t, el));
     if (maxLW > safeW) {
-      el.style.fontSize = Math.max(MIN_PX, basePx * safeW / maxLW).toFixed(2) + 'px';
+      el.style.fontSize = Math.max(TEAM_MIN_PX, basePx * safeW / maxLW).toFixed(2) + 'px';
     }
 
     el.style.whiteSpace = 'normal';
@@ -287,13 +305,36 @@
     el.innerHTML = '<span style="' + spanSt + '">' + esc(line1t) + '</span>' +
                    '<span style="' + spanSt + '">' + esc(line2t) + '</span>';
 
-    /* Post-render 보정 */
-    el.getBoundingClientRect();
-    var spans2 = el.querySelectorAll('span');
-    var maxSpanW = 0;
-    spans2.forEach(function(s) { maxSpanW = Math.max(maxSpanW, s.getBoundingClientRect().width); });
-    if (maxSpanW > safeW) {
-      el.style.fontSize = Math.max(MIN_PX, parseFloat(el.style.fontSize || basePx) * safeW / maxSpanW).toFixed(2) + 'px';
+    /* ── Post-render 보정: measureW로 정확한 텍스트 너비 재측정 ──
+     * span.getBoundingClientRect().width는 display:block 시 컨테이너 너비를
+     * 반환할 수 있어 부정확. measureW(probe 기반)가 텍스트 너비 기준으로 정확. */
+    el.getBoundingClientRect(); /* force layout */
+    var postMaxW = Math.max(measureW(line1t, el), measureW(line2t, el));
+    if (postMaxW > safeW) {
+      el.style.fontSize = Math.max(TEAM_MIN_PX, parseFloat(getComputedStyle(el).fontSize) * safeW / postMaxW).toFixed(2) + 'px';
+      /* 2차 보정 (이탤릭 돌출, kern 등) */
+      el.getBoundingClientRect();
+      var postMaxW2 = Math.max(measureW(line1t, el), measureW(line2t, el));
+      if (postMaxW2 > safeW) {
+        el.style.fontSize = Math.max(TEAM_MIN_PX, parseFloat(getComputedStyle(el).fontSize) * safeW / postMaxW2).toFixed(2) + 'px';
+      }
+    }
+
+    _applyTeamLetterSpacingAdjust(el);
+  }
+
+  /* 폰트가 작을 때 자간 소폭 축소 (가독성 확보) */
+  function _applyTeamLetterSpacingAdjust(el) {
+    var fPx = parseFloat(getComputedStyle(el).fontSize);
+    var BASE_LS = 0.20; /* .amvp-team/.pmvp-team 기본 letter-spacing */
+    var MIN_LS  = 0.08; /* 최솟값 */
+    if (fPx < 16) {
+      /* 16px → 0.20em, 12px → 0.08em 선형 보간 */
+      var t  = Math.max(0, Math.min(1, (fPx - TEAM_MIN_PX) / (16 - TEAM_MIN_PX)));
+      var ls = MIN_LS + t * (BASE_LS - MIN_LS);
+      el.style.letterSpacing = ls.toFixed(3) + 'em';
+    } else {
+      el.style.letterSpacing = '';
     }
   }
 
@@ -455,5 +496,7 @@
     teamTextColor  : teamTextColor,
     SAFE_RATIO     : SAFE_RATIO,
     NAME_SPLIT_R   : NAME_SPLIT_R,
+    TEAM_CLIP_PCT  : TEAM_CLIP_PCT,
+    TEAM_SAFE_PX   : TEAM_SAFE_PX,
   };
 })();
