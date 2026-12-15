@@ -39,12 +39,7 @@
       if (list.some(function(r) { return r.map === _p.map; })) continue;
       list.push(_p);
     }
-    var completeMaps = new Set([...validMaps].filter(function(mapN) {
-      return [...groups.values()].flat().filter(function(p) { return p.map === mapN; }).length === 5;
-    }));
-    if (!completeMaps.size) return null;
-    groups.forEach(function(list, key) { groups.set(key, list.filter(function(p) { return completeMaps.has(p.map); })); });
-    groups.forEach(function(list, key) { if (!list.length) groups.delete(key); });
+    if (!groups.size) return null;
     var ranking = [...groups.values()].map(function(records) {
       var best = [...records].sort(function(a, b) { return b.acs - a.acs; })[0];
       return { name: records[0].name, team: winner, records: records, avg: records.reduce(function(s, p) { return s + p.acs; }, 0) / records.length, best: best };
