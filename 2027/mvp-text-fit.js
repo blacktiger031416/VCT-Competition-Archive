@@ -190,8 +190,9 @@
   }
 
   /* ── 팀 배너 피팅 ───────────────────────────────────────────────
-   * 65% 이상에서 한 줄 가능 → 한 줄. 미만이면 공백 기준 최대 2줄 분할.
-   * 첫 줄 ≥ 두 번째 줄, 너비 차이 최소 위치를 선택.
+   * 공백이 있으면 무조건 2줄 분할 (한 줄에 들어와도 분할).
+   * 공백 없으면 한 줄 (너비 초과 시 최소 14px까지만 축소).
+   * 분할 위치: 첫 줄 ≥ 두 번째 줄 & 너비 차이 최소.
    * availW: .{prefix}-ident 요소의 너비 (winnerW - logoW - gap)
    * ─────────────────────────────────────────────────────────────── */
   function fitTeamName(el, availW) {
@@ -200,7 +201,8 @@
     var text = (el.textContent || '').trim();
     if (!text) return;
 
-    var safeW = availW * TEAM_SAFE; /* 0.72 × identW */
+    var MIN_PX = 14;             /* 절대 최솟값 */
+    var safeW  = availW * TEAM_SAFE; /* 0.72 × identW (클립패스+패딩 보정) */
 
     /* 초기화 */
     el.style.fontSize   = '';
@@ -208,67 +210,63 @@
     el.style.textAlign  = '';
     el.textContent = text;
 
-    /* 실제 렌더링 너비 측정 */
-    var naturalW = el.getBoundingClientRect().width;
-
-    if (naturalW <= safeW) return; /* 충분히 짧음 */
-
     var basePx = parseFloat(getComputedStyle(el).fontSize);
-    var R = naturalW / safeW;
-    var singlePx = basePx / R;
 
-    /* 한 줄 유지 가능 (기본 크기의 65% 이상)? */
-    if (singlePx >= basePx * TEAM_MIN_R) {
-      el.style.fontSize = singlePx.toFixed(2) + 'px';
-      var corrW = el.getBoundingClientRect().width;
-      if (corrW > safeW) {
-        el.style.fontSize = (parseFloat(el.style.fontSize) * safeW / corrW).toFixed(2) + 'px';
-      }
-      return;
-    }
-
-    /* 2줄 분할 시도 */
+    /* 공백 위치 수집 */
     var spaces = [];
     var re = /\s+/g, sm2;
     while ((sm2 = re.exec(text)) !== null) {
       spaces.push({ s: sm2.index, e: sm2.index + sm2[0].length });
     }
 
+    /* ── 공백 없음: 단일 라인 ── */
     if (!spaces.length) {
-      /* 공백 없음 → 최소 한 줄 크기로 고정 */
-      el.style.fontSize = (basePx * TEAM_MIN_R).toFixed(2) + 'px';
+      var naturalW = el.getBoundingClientRect().width;
+      if (naturalW > safeW) {
+        el.style.fontSize = Math.max(MIN_PX, basePx * safeW / naturalW).toFixed(2) + 'px';
+        var corrW2 = el.getBoundingClientRect().width;
+        if (corrW2 > safeW) {
+          el.style.fontSize = Math.max(MIN_PX, parseFloat(el.style.fontSize) * safeW / corrW2).toFixed(2) + 'px';
+        }
+      }
       return;
     }
 
-    /* 최적 분할: 첫 줄 ≥ 두 번째 줄 & 너비 차이 최소 */
-    var validIdx = -1, validDiff = Infinity;
-    var anyIdx   = -1, anyDiff   = Infinity;
+    /* ── 공백 있음: 항상 2줄 분할 ── */
+    var splitIdx;
 
-    for (var i = 0; i < spaces.length; i++) {
-      var l1 = text.substring(0, spaces[i].s).trim();
-      var l2 = text.substring(spaces[i].e).trim();
-      if (!l1 || !l2) continue;
+    if (spaces.length === 1) {
+      splitIdx = 0;
+    } else {
+      /* 최적 분할: 첫 줄 ≥ 두 번째 줄 & 너비 차이 최소 */
+      var validIdx = -1, validDiff = Infinity;
+      var anyIdx   = -1, anyDiff   = Infinity;
 
-      var w1 = measureW(l1, el);
-      var w2 = measureW(l2, el);
-      var diff = Math.abs(w1 - w2);
+      for (var i = 0; i < spaces.length; i++) {
+        var l1c = text.substring(0, spaces[i].s).trim();
+        var l2c = text.substring(spaces[i].e).trim();
+        if (!l1c || !l2c) continue;
 
-      if (w1 >= w2 && diff < validDiff) { validDiff = diff; validIdx = i; }
-      if (diff < anyDiff)               { anyDiff   = diff; anyIdx   = i; }
-    }
+        var w1 = measureW(l1c, el);
+        var w2 = measureW(l2c, el);
+        var diff = Math.abs(w1 - w2);
 
-    var splitIdx = validIdx >= 0 ? validIdx : anyIdx;
-    if (splitIdx < 0) {
-      el.style.fontSize = (basePx * TEAM_MIN_R).toFixed(2) + 'px';
-      return;
+        if (w1 >= w2 && diff < validDiff) { validDiff = diff; validIdx = i; }
+        if (diff < anyDiff)               { anyDiff   = diff; anyIdx   = i; }
+      }
+
+      splitIdx = validIdx >= 0 ? validIdx : anyIdx;
     }
 
     var line1t = text.substring(0, spaces[splitIdx].s).trim();
     var line2t = text.substring(spaces[splitIdx].e).trim();
-    var maxLW  = Math.max(measureW(line1t, el), measureW(line2t, el));
-    var newPx  = basePx * Math.min(1, safeW / maxLW);
 
-    el.style.fontSize   = newPx.toFixed(2) + 'px';
+    /* 가장 긴 줄이 safeW 초과 시 폰트 축소 (최소 14px) */
+    var maxLW = Math.max(measureW(line1t, el), measureW(line2t, el));
+    if (maxLW > safeW) {
+      el.style.fontSize = Math.max(MIN_PX, basePx * safeW / maxLW).toFixed(2) + 'px';
+    }
+
     el.style.whiteSpace = 'normal';
     el.style.textAlign  = 'center';
 
@@ -282,7 +280,7 @@
     var maxSpanW = 0;
     spans2.forEach(function(s) { maxSpanW = Math.max(maxSpanW, s.getBoundingClientRect().width); });
     if (maxSpanW > safeW) {
-      el.style.fontSize = (parseFloat(el.style.fontSize) * safeW / maxSpanW).toFixed(2) + 'px';
+      el.style.fontSize = Math.max(MIN_PX, parseFloat(el.style.fontSize || basePx) * safeW / maxSpanW).toFixed(2) + 'px';
     }
   }
 
