@@ -1099,14 +1099,14 @@ const OQ_STAGE_DATA = (function(){
         rosterRegion:'na', rosterDispatch:'am',
         bracketUrl:'na-oq-playoff.html', bracketUrlLabel:'NA OQ PLAYOFF',
         invitedTeams:[
-          {abbr:'SRB', name:'Shopify Rebellion Black',logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/SRB.png',  color:'#FF8C00cc',badge:'SWISS STAGE'},
-          {abbr:'YFP', name:'YFP',                    logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/YFP.png',  color:'#FF8C00cc',badge:'SWISS STAGE'},
-          {abbr:'ENVY',name:'ENVY',                   logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/ENVY.png', color:'#FF8C00cc',badge:'SWISS STAGE'},
-          {abbr:'OAFS',name:'Oafs',                   logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/OAF.png',  color:'#FF8C00cc',badge:'SWISS STAGE'},
-          {abbr:'FAKE',name:'counterfeit',             logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/FAKE.png', color:'#FF8C00cc',badge:'SWISS STAGE'},
-          {abbr:'C9',  name:'Cloud9',                 logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/C9.png',   color:'#FF8C00cc',badge:'SWISS STAGE'},
-          {abbr:'QOR', name:'QoR',                    logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/QOR.png',  color:'#FF8C00cc',badge:'SWISS STAGE'},
-          {abbr:'WC',  name:'Wildcard',               logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/WC.png',   color:'#FF8C00cc',badge:'SWISS STAGE'},
+          {abbr:'SRB', name:'Shopify Rebellion Black',logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/SRB.png',  color:'#000000',badge:'SWISS STAGE'},
+          {abbr:'YFP', name:'YFP',                    logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/YFP.png',  color:'#1031DF',badge:'SWISS STAGE'},
+          {abbr:'ENVY',name:'ENVY',                   logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/ENVY.png', color:'#1079F4',badge:'SWISS STAGE'},
+          {abbr:'OAF', name:'Oafs',                   logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/OAF.png',  color:'#FFFFFF',badge:'SWISS STAGE'},
+          {abbr:'FAKE',name:'counterfeit',             logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/FAKE.png', color:'#A4BBC5',badge:'SWISS STAGE'},
+          {abbr:'C9',  name:'Cloud9',                 logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/C9.png',   color:'#05AEEE',badge:'SWISS STAGE'},
+          {abbr:'QOR', name:'QoR',                    logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/QOR.png',  color:'#3BCFFC',badge:'SWISS STAGE'},
+          {abbr:'WC',  name:'Wildcard',               logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/WC.png',   color:'#FF273C',badge:'SWISS STAGE'},
         ]},
     ]},
     brazil:{stages:[
@@ -1763,8 +1763,9 @@ function bindOQStageEvents(data, color) {
     });
   });
 
-  /* ── 로스터 클릭 가능 팀 카드 이벤트 ── */
-  tv.addEventListener('click', e => {
+  /* ── 로스터 클릭 가능 팀 카드 이벤트 (중복 방지) ── */
+  if (tv._oqRosterHandler) tv.removeEventListener('click', tv._oqRosterHandler);
+  tv._oqRosterHandler = e => {
     const slot = e.target.closest('.rv2-clickable');
     if (!slot) return;
     const abbr   = slot.dataset.rv2Abbr;
@@ -1779,7 +1780,8 @@ function bindOQStageEvents(data, color) {
     } else if (window.openRosterV2) {
       window.openRosterV2(abbr, name, logo, region, teamColor);
     }
-  });
+  };
+  tv.addEventListener('click', tv._oqRosterHandler);
 }
 
 window.addEventListener('resize', () => {
