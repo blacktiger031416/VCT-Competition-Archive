@@ -198,13 +198,24 @@
   function fitTeamName(el, availW) {
     if (!el || !el.isConnected || availW <= 0) return;
 
-    var text = (el.textContent || '').trim();
+    /* ── 원본 텍스트 보존 ──────────────────────────────────────────
+     * fitTeamName이 재실행될 때 el.textContent를 읽으면
+     * <span>NOT OUTDONE</span><span>ANYWHERE</span>의 textContent가
+     * "NOT OUTDONEANYHERE"(공백 소실)로 돌아옴.
+     * 최초 실행 시 원본 텍스트를 data 속성에 저장 → 항상 재사용.
+     * ─────────────────────────────────────────────────────────────── */
+    if (!el.dataset.origTeamName) {
+      var raw = (el.textContent || '').trim();
+      if (!raw) return;
+      el.dataset.origTeamName = raw;
+    }
+    var text = el.dataset.origTeamName;
     if (!text) return;
 
     var MIN_PX = 14;             /* 절대 최솟값 */
     var safeW  = availW * TEAM_SAFE; /* 0.72 × identW (클립패스+패딩 보정) */
 
-    /* 초기화 */
+    /* 초기화: 항상 원본 텍스트로 리셋 */
     el.style.fontSize   = '';
     el.style.whiteSpace = 'nowrap';
     el.style.textAlign  = '';
