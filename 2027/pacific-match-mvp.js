@@ -115,7 +115,132 @@
     sync();
   }
 
-  /* ── 5. mountMatchMVP (레퍼런스 그대로) ─────────────────── */
+  /* ── 5. 이름 피팅 유틸리티 ─────────────────────────────────── */
+  var _nameCtx = { el: null, name: '' };
+  var _nameRO = null;
+  var _nameRaf = 0;
+
+  function _getProbe() {
+    if (!_getProbe._p) {
+      var p = document.createElement('span');
+      p.style.cssText = 'position:fixed;left:-9999px;top:0;visibility:hidden;white-space:nowrap;padding:0;border:0;margin:0;line-height:1';
+      document.body.appendChild(p);
+      _getProbe._p = p;
+    }
+    return _getProbe._p;
+  }
+  _getProbe._p = null;
+
+  function _measureW(text, refEl) {
+    var cs = getComputedStyle(refEl);
+    var p = _getProbe();
+    p.style.fontSize     = cs.fontSize;
+    p.style.fontFamily   = cs.fontFamily;
+    p.style.fontWeight   = cs.fontWeight;
+    p.style.fontStyle    = cs.fontStyle;
+    p.style.letterSpacing = cs.letterSpacing;
+    p.textContent = text;
+    return p.getBoundingClientRect().width;
+  }
+
+  function _esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function _doNameFit(el, name) {
+    if (!el || !el.isConnected || !name) return;
+
+    /* 초기화: 인라인 스타일 제거 후 기본 CSS 크기로 복원 */
+    el.style.fontSize = '';
+    el.style.whiteSpace = '';
+    el.textContent = name;
+
+    var ident = el.parentElement;
+    if (!ident) return;
+    var availW = ident.getBoundingClientRect().width;
+    if (availW < 1) return;
+
+    var fullW = _measureW(name, el);
+    var R = fullW / availW;
+
+    /* ── Case 1: R ≤ 1.0 — 기본 크기로 한 줄 표시 ── */
+    if (R <= 1.0) return;
+
+    /* ── Case 2: 1.0 < R ≤ 1.4 — 폰트 축소 후 한 줄 표시 ── */
+    if (R <= 1.4) {
+      var basePx = parseFloat(getComputedStyle(el).fontSize);
+      el.style.fontSize = (basePx / R).toFixed(2) + 'px';
+      el.style.whiteSpace = 'nowrap';
+      return;
+    }
+
+    /* ── Case 3: R > 1.4 — 두 줄 분할 ── */
+    var basePx2 = parseFloat(getComputedStyle(el).fontSize);
+    function meas(t) { return _measureW(t, el); }
+
+    var line1, line2;
+    var spacesRe = /\s+/g, sm, bestIdx = -1, bestDiff = Infinity;
+    while ((sm = spacesRe.exec(name)) !== null) {
+      var l1s = name.substring(0, sm.index).trim();
+      var l2s = name.substring(sm.index + sm[0].length).trim();
+      if (!l1s || !l2s) continue;
+      var ds = Math.abs(meas(l1s) - meas(l2s));
+      if (ds < bestDiff) { bestDiff = ds; bestIdx = sm.index; }
+    }
+
+    if (bestIdx >= 0) {
+      /* 공백 기준 최적 분할 */
+      line1 = name.substring(0, bestIdx).trim();
+      line2 = name.substring(bestIdx).replace(/^\s+/, '');
+    } else {
+      /* 공백 없음: 너비 차이가 최소인 문자 위치에서 분할 */
+      var ci = 1, cd = Infinity;
+      for (var j = 1; j < name.length; j++) {
+        var dj = Math.abs(meas(name.substring(0, j)) - meas(name.substring(j)));
+        if (dj < cd) { cd = dj; ci = j; }
+      }
+      line1 = name.substring(0, ci);
+      line2 = name.substring(ci);
+    }
+
+    var maxW = Math.max(meas(line1), meas(line2));
+    var scale = Math.min(1, availW / maxW);
+    el.style.fontSize = (basePx2 * scale).toFixed(2) + 'px';
+    el.style.whiteSpace = 'normal';
+    el.innerHTML = _esc(line1) + '<br>' + _esc(line2);
+  }
+
+  function _scheduleNameFit(root, name) {
+    var el = root.querySelector('[data-field="name"]');
+    _nameCtx.el = el;
+    _nameCtx.name = name;
+
+    /* ResizeObserver: ident 너비 변경 시 재계산 */
+    if (_nameRO) _nameRO.disconnect();
+    if (!_nameRO) {
+      _nameRO = new ResizeObserver(function() {
+        if (!_nameCtx.el || !_nameCtx.el.isConnected) return;
+        if (_nameRaf) cancelAnimationFrame(_nameRaf);
+        _nameRaf = requestAnimationFrame(function() {
+          _nameRaf = 0;
+          _doNameFit(_nameCtx.el, _nameCtx.name);
+        });
+      });
+    }
+    var ident = el && el.parentElement;
+    if (ident) _nameRO.observe(ident);
+
+    /* 폰트 로딩 완료 후 실제 너비로 계산 */
+    document.fonts.ready.then(function() {
+      if (_nameRaf) cancelAnimationFrame(_nameRaf);
+      _nameRaf = requestAnimationFrame(function() {
+        _nameRaf = 0;
+        _doNameFit(_nameCtx.el, _nameCtx.name);
+      });
+    });
+  }
+
+  /* ── 6. mountMatchMVP ─────────────────────────────────────── */
   function mountMatchMVP(root, data, options) {
     options = options || {};
     if (root._pmvpFrame) cancelAnimationFrame(root._pmvpFrame);
@@ -126,14 +251,8 @@
     var field = function(n) { return root.querySelector('[data-field="' + n + '"]'); };
     var text = function(n, v) { field(n).textContent = v; };
     text('team', m.team.toUpperCase());
-    text('name', m.name);
-    /* 이름 길이에 따라 폰트 크기 단계적 축소 (1줄 유지 우선, 매우 긴 이름만 줄바꿈 허용) */
-    var nameEl = field('name');
-    var nLen = m.name.length;
-    var nScale = nLen <= 5 ? 1 : nLen <= 8 ? 0.86 : nLen <= 11 ? 0.70 : 0.58;
-    nameEl.style.fontSize = nScale < 1
-      ? 'clamp(' + Math.round(22 * nScale) + 'px,' + (5.1 * nScale).toFixed(2) + 'cqw,' + Math.round(108 * nScale) + 'px)'
-      : '';
+    field('name').textContent = m.name; /* 초기 텍스트 설정 — 실제 피팅은 _scheduleNameFit에서 */
+    _scheduleNameFit(root, m.name);
     text('avg', m.avg.toFixed(1));
     text('maps', m.records.length + ' MAPS PLAYED');
     text('bestMap', m.best.map.toUpperCase());
