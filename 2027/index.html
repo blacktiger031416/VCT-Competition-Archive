@@ -994,12 +994,16 @@ function openModal(p, phaseKey) {
     return;
   }
 
-  /* CN KickOff OQ → 화려한 CN 패널 */
-  if (phaseKey === 'kickoff-oq' && p.id === 'cn' && p.teams && p.teams.length) {
-    tv.innerHTML = buildCNOQPanelHTML(p, color);
-    overlay.classList.remove('closing');
-    overlay.classList.add('open');
-    return;
+  /* CN KickOff OQ → 표준 OQ 스테이지 패널 */
+  if (phaseKey === 'kickoff-oq' && p.id === 'cn') {
+    const cnData = OQ_STAGE_DATA.cn;
+    if (cnData) {
+      tv.innerHTML = buildOQPanelHTML(cnData, color, 0);
+      bindOQStageEvents(cnData, color);
+      overlay.classList.remove('closing');
+      overlay.classList.add('open');
+      return;
+    }
   }
 
   if (p.teams && p.teams.length) {
@@ -1406,6 +1410,18 @@ const OQ_STAGE_DATA = (function(){
       {key:'oq',      name:'OPEN<br>QUALIFIER',  meta:'오픈 브래킷 · 1·2위 LCQ 진출', invites:0, desc:'Swiss Stage · 상위 8팀 → OQ Playoff 진출', bracketUrl:'sa-qualifier.html', hideTeams:true},
       {key:'playoff', name:'OQ<br>PLAYOFF',       meta:'8팀 · 초청 없음',              invites:0, total:8, desc:'OQ 통과팀 8팀<br>상위 2팀 → LCQ 진출'},
       {key:'lcq',     name:'LAST CHANCE<br>QUALIFIER', meta:'4팀 · 초청 없음',         invites:0, desc:'SA 1·2위 + OCE 1위 + SEA Playoff 2위<br>초청팀 없음 — 1위 팀 → KickOff'},
+    ]},
+    cn:{stages:[
+      {key:'threshold', name:'THRESHOLD', meta:'13팀 참가 · 상위 4팀 KickOff 진출',
+        total:13, invites:2,
+        desc:'CN 오픈 퀄리파이어 · 상위 4팀 → KickOff 본선 진출',
+        rosterRegion:'cn', rosterDispatch:'',
+        invitedTeams:[
+          {abbr:'DRG',  name:'Dragon Ranger Gaming', logo:`${CN_OQ}/DRG.png`,  color:'#2E60F9', badge:'CONFIRMED'},
+          {abbr:'NOVA', name:'NOVA Esports',          logo:`${CN_OQ}/NOVA.png`, color:'#A455BA', badge:'CONFIRMED'},
+        ],
+        oqTeams: CN_OQ_TEAMS.filter(t => t.abbr !== 'DRG' && t.abbr !== 'NOVA'),
+      },
     ]},
     oce:{stages:[
       {key:'oq',     name:'OPEN<br>QUALIFIER', meta:'오픈 브래킷 · 1위 LCQ 진출', invites:0,desc:'1위 팀이 LCQ에 진출합니다.'},
