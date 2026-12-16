@@ -693,7 +693,7 @@ const OQ_PINS = [
 
 const KICKOFF_OQ_PINS = [
   ...OQ_PINS.map(p => p.id === 'cn' ? {...p, teams: CN_OQ_TEAMS} : p),
-  {id:'lcq', flag:'<img src="../assets/vct-americas.png" style="width:22px;height:22px;object-fit:contain;opacity:.9">',
+  {id:'lcq', flag:'<img src="../assets/vct-americas.png" style="width:22px;height:22px;object-fit:contain;opacity:.9" onerror="this.style.display=\'none\'">',
    name:'Last Chance Qualifier', region:'americas', sub:'LCQ', lat:10, lng:-128},
 ];
 
@@ -944,17 +944,14 @@ function openModal(p, phaseKey) {
 
   /* LCQ 핀 */
   if (phaseKey === 'kickoff-oq' && p.id === 'lcq') {
-    tv.innerHTML = `<div style="padding:.4rem 0 .6rem">
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;
-        letter-spacing:.12em;text-transform:uppercase;color:${color};opacity:.6;margin-bottom:.5rem">AMERICAS LAST CHANCE QUALIFIER</div>
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:13px;color:rgba(255,255,255,.65);line-height:1.6">
-        LATAM Final 패자 + 기타 OQ 패자<br>
-        1위 팀 → Americas KickOff 진출
-      </div>
-    </div>`;
-    overlay.classList.remove('closing');
-    overlay.classList.add('open');
-    return;
+    const lcqData = OQ_STAGE_DATA.lcq;
+    if (lcqData) {
+      tv.innerHTML = buildOQPanelHTML(lcqData, color, 0);
+      bindOQStageEvents(lcqData, color);
+      overlay.classList.remove('closing');
+      overlay.classList.add('open');
+      return;
+    }
   }
 
   /* Non-CN KickOff OQ → 스테이지 패널 */
@@ -1393,6 +1390,27 @@ const OQ_STAGE_DATA = (function(){
     oce:{stages:[
       {key:'oq',     name:'OPEN<br>QUALIFIER', meta:'오픈 브래킷 · 1위 LCQ 진출', invites:0,desc:'1위 팀이 LCQ에 진출합니다.'},
       {key:'lcq',    name:'LAST CHANCE<br>QUALIFIER',meta:'4팀 · 초청 없음',       invites:0,desc:'SA 1·2위 + OCE 1위 + SEA Playoff 2위<br>초청팀 없음 — 1위 팀 → KickOff'},
+    ]},
+    lcq:{stages:[
+      {key:'swiss', name:'LCQ<br>SWISS STAGE', meta:'3팀 초청 · 1위 Grand Final 진출',
+        total:3, invites:3,
+        desc:'각 OQ 통과팀 3팀<br>1위 팀 → LCQ Grand Final 진출 · <span style="color:rgba(255,255,255,.35)">팀 클릭 시 로스터 확인</span>',
+        rosterRegion:'na', rosterDispatch:'am',
+        invitedTeams:[
+          {abbr:'YFP', name:'YFP',  logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/North America/YFP.png', color:'#1031DF', badge:'NA OQ PLAYOFF'},
+          {abbr:'ELV', name:'ELVN', logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/ELV.png',              color:'#E8C028', badge:'BR OQ PLAYOFF', region:'br'},
+          {abbr:'TBD', name:null,   logo:null, color:'#FF8C00', badge:'LATAM FINAL'},
+        ],
+      },
+      {key:'grand_final', name:'LCQ<br>GRAND FINAL', meta:'2팀 · Swiss Stage 통과팀',
+        total:2, invites:2,
+        desc:'LCQ Swiss Stage 통과 2팀<br>1위 팀 → Americas KickOff 진출',
+        rosterRegion:'na', rosterDispatch:'am',
+        invitedTeams:[
+          {abbr:'TBD', name:null, logo:null, color:'#FF8C00', badge:'SWISS STAGE'},
+          {abbr:'TBD', name:null, logo:null, color:'#FF8C00', badge:'SWISS STAGE'},
+        ],
+      },
     ]},
   };
 })();
