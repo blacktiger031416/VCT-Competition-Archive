@@ -312,7 +312,7 @@ body::after{content:'';position:fixed;inset:0;
         <div class="rb-info">
           <span class="rb-label">VCT 2027 · Latin America</span>
           <span class="rb-name">LATAM FINAL</span>
-          <span class="rb-sub">LAN 1위 vs LAS 1위 · Bo3</span>
+          <span class="rb-sub">LAN 1위 vs LAS 1위 · Bo5</span>
         </div>
         <div class="rb-map">
           <img class="rb-latam-map" src="../assets/americas-latam.svg" alt="LATAM">
@@ -325,15 +325,14 @@ body::after{content:'';position:fixed;inset:0;
             <div class="fmc-sweep"></div>
             <div class="fmc-header">
               <span class="fmc-label">LATAM FINAL · MATCH</span>
-              <span class="fmc-bo">Bo3</span>
+              <span class="fmc-bo">Bo5</span>
               <button class="fmc-admin-btn" id="adminBtn" style="display:none" onclick="openModal()">결과 입력</button>
             </div>
             <div class="fmc-body">
               <!-- LEONES -->
               <div class="fmc-team" id="teamA">
                 <div class="fmc-logo-wrap" id="logoA"
-                  onclick="triggerRosterLEO()"
-                  style="border-color:rgba(168,78,29,.35)">
+                  style="border-color:rgba(168,78,29,.35);cursor:default">
                   <img src="../assets/teams/VCT 2027/VCT Americas/Americas_OQ/LAN/LEON.png" alt="LEO"
                     onerror="this.style.display='none'">
                 </div>
@@ -354,8 +353,7 @@ body::after{content:'';position:fixed;inset:0;
               <!-- 9z Globant -->
               <div class="fmc-team" id="teamB">
                 <div class="fmc-logo-wrap" id="logoB"
-                  onclick="triggerRoster9ZG()"
-                  style="border-color:rgba(114,52,255,.35)">
+                  style="border-color:rgba(114,52,255,.35);cursor:default">
                   <img src="../assets/teams/VCT 2027/VCT Americas/Americas_OQ/LAS/9Z.png" alt="9ZG"
                     onerror="this.style.display='none'">
                 </div>
@@ -386,16 +384,16 @@ body::after{content:'';position:fixed;inset:0;
       <button class="sb-close" onclick="closeModal()">✕</button>
     </div>
     <div class="sb-body">
-      <div class="sb-label">LEONES vs 9z Globant · Bo3</div>
+      <div class="sb-label">LEONES vs 9z Globant · Bo5</div>
       <div class="sb-round-wrap">
         <div class="sb-round-col">
           <div class="sb-round-tname" id="mTA">LEO</div>
-          <input class="sb-round-input" id="inp1" type="number" min="0" max="2" value="" placeholder="0" oninput="syncInputs()">
+          <input class="sb-round-input" id="inp1" type="number" min="0" max="3" value="" placeholder="0" oninput="syncInputs()">
         </div>
         <div class="sb-round-sep">:</div>
         <div class="sb-round-col">
           <div class="sb-round-tname" id="mTB">9ZG</div>
-          <input class="sb-round-input" id="inp2" type="number" min="0" max="2" value="" placeholder="0" oninput="syncInputs()">
+          <input class="sb-round-input" id="inp2" type="number" min="0" max="3" value="" placeholder="0" oninput="syncInputs()">
         </div>
       </div>
     </div>
@@ -412,9 +410,10 @@ function isAdmin() { return !!(window.vctIsAdmin && window.vctIsAdmin()); }
 
 const LS_KEY = 'vct27_latam_final_v1';
 const TEAMS = {
-  A: { abbr:'LEO',  name:'LEONES',      logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/LAN/LEON.png', color:'#A84E1D', rosterRegion:'lan' },
-  B: { abbr:'9ZG',  name:'9z Globant',  logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/LAS/9Z.png',  color:'#7234FF', rosterRegion:'las' },
+  A: { abbr:'LEO',  name:'LEONES',     logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/LAN/LEON.png', color:'#A84E1D' },
+  B: { abbr:'9ZG',  name:'9z Globant', logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/LAS/9Z.png',  color:'#7234FF' },
 };
+const DETAIL_URL = 'las-swiss-match.html?teamA=LEONES&teamB=9z+Globant&abbrA=LEO&abbrB=9ZG&from=latam_final&bo5=1';
 
 let state = { s1: null, s2: null };
 
@@ -458,8 +457,11 @@ function render() {
   }
 
   const btn = document.getElementById('adminBtn');
-  if (btn) btn.style.display = isAdmin() ? 'inline-block' : 'none';
-  if (isAdmin()) btn.textContent = hasResult ? '수정' : '결과 입력';
+  if (btn) {
+    const admin = isAdmin();
+    btn.style.display = admin ? 'inline-block' : 'none';
+    if (admin) btn.textContent = hasResult ? '수정' : '결과 입력';
+  }
 }
 
 function openModal() {
@@ -475,14 +477,16 @@ function closeModal() {
 function syncInputs() {
   const v1 = parseInt(document.getElementById('inp1').value);
   const v2 = parseInt(document.getElementById('inp2').value);
-  const a = document.getElementById('mTA');
-  const b = document.getElementById('mTB');
-  const i1 = document.getElementById('inp1');
-  const i2 = document.getElementById('inp2');
-  a.className = 'sb-round-tname' + (!isNaN(v1)&&!isNaN(v2)&&v1>v2 ? ' win' : '');
-  b.className = 'sb-round-tname' + (!isNaN(v1)&&!isNaN(v2)&&v2>v1 ? ' win' : '');
-  i1.className = 'sb-round-input' + (!isNaN(v1)&&!isNaN(v2)&&v1>v2 ? ' win' : '');
-  i2.className = 'sb-round-input' + (!isNaN(v1)&&!isNaN(v2)&&v2>v1 ? ' win' : '');
+  ['mTA','mTB'].forEach((id,i) => {
+    const el = document.getElementById(id);
+    const win = !isNaN(v1)&&!isNaN(v2)&&(i===0?v1>v2:v2>v1);
+    el.className = 'sb-round-tname'+(win?' win':'');
+  });
+  ['inp1','inp2'].forEach((id,i) => {
+    const el = document.getElementById(id);
+    const win = !isNaN(v1)&&!isNaN(v2)&&(i===0?v1>v2:v2>v1);
+    el.className = 'sb-round-input'+(win?' win':'');
+  });
 }
 function confirmScore() {
   const v1 = parseInt(document.getElementById('inp1').value);
@@ -502,14 +506,12 @@ function triggerCrtOff(e) {
   setTimeout(() => { window.location.href = href; }, 340);
 }
 
-function triggerRosterLEO() {
-  if (window.openRosterAm) window.openRosterAm('LEO', 'LEONES', TEAMS.A.logo, 'lan', TEAMS.A.color);
-  else if (window.openRosterV2) window.openRosterV2('LEO', 'LEONES', TEAMS.A.logo, 'lan', TEAMS.A.color);
-}
-function triggerRoster9ZG() {
-  if (window.openRosterAm) window.openRosterAm('9ZG', '9z Globant', TEAMS.B.logo, 'las', TEAMS.B.color);
-  else if (window.openRosterV2) window.openRosterV2('9ZG', '9z Globant', TEAMS.B.logo, 'las', TEAMS.B.color);
-}
+/* 카드 클릭 → 상세 경기 페이지 */
+document.getElementById('matchCard').addEventListener('click', e => {
+  if (e.target.closest('.fmc-admin-btn')) return;
+  document.getElementById('screen').style.animation = 'crtOff .38s cubic-bezier(.6,0,.8,1) forwards';
+  setTimeout(() => { window.location.href = DETAIL_URL; }, 340);
+});
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeModal();
@@ -520,6 +522,10 @@ document.getElementById('scoreOverlay').addEventListener('click', e => {
 
 loadState();
 render();
+
+/* auth.js가 뒤늦게 로드될 수 있으므로 재렌더 */
+window.addEventListener('load', render);
+document.addEventListener('vct-admin-ready', render);
 </script>
 <script src="../auth.js"></script>
 <script src="roster-v2-modal.js"></script>
