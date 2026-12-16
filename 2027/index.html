@@ -691,9 +691,11 @@ const OQ_PINS = [
   {id:'oce',   flag:'🇦🇺',name:'Oceania',                region:'pacific', sub:'OCE', lat:-25.3,lng:133.8},
 ];
 
-const KICKOFF_OQ_PINS = OQ_PINS.map(p =>
-  p.id === 'cn' ? {...p, teams: CN_OQ_TEAMS} : p
-);
+const KICKOFF_OQ_PINS = [
+  ...OQ_PINS.map(p => p.id === 'cn' ? {...p, teams: CN_OQ_TEAMS} : p),
+  {id:'lcq', flag:'<img src="../assets/vct-americas.png" style="width:22px;height:22px;object-fit:contain;opacity:.9">',
+   name:'Last Chance Qualifier', region:'americas', sub:'LCQ', lat:10, lng:-128},
+];
 
 /* Cups OQ: 각 OQ 핀에 해당 서브리전 파트너 팀 자동 연결 */
 const _allPartnerTeams = [].concat(
@@ -939,6 +941,21 @@ function openModal(p, phaseKey) {
   }
   const grid = document.getElementById('mTeamsGrid');
   grid.innerHTML = '';
+
+  /* LCQ 핀 */
+  if (phaseKey === 'kickoff-oq' && p.id === 'lcq') {
+    tv.innerHTML = `<div style="padding:.4rem 0 .6rem">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;
+        letter-spacing:.12em;text-transform:uppercase;color:${color};opacity:.6;margin-bottom:.5rem">AMERICAS LAST CHANCE QUALIFIER</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:13px;color:rgba(255,255,255,.65);line-height:1.6">
+        LATAM Final 패자 + 기타 OQ 패자<br>
+        1위 팀 → Americas KickOff 진출
+      </div>
+    </div>`;
+    overlay.classList.remove('closing');
+    overlay.classList.add('open');
+    return;
+  }
 
   /* Non-CN KickOff OQ → 스테이지 패널 */
   if (phaseKey === 'kickoff-oq' && p.id !== 'cn') {
