@@ -912,7 +912,9 @@ function openModal(p, phaseKey) {
   modal.style.borderColor = color + '99';
 
   /* Header */
-  document.getElementById('mFlag').textContent = p.flag;
+  const mFlagEl = document.getElementById('mFlag');
+  if (p.flag && p.flag.trim().startsWith('<')) { mFlagEl.innerHTML = p.flag; }
+  else { mFlagEl.textContent = p.flag; }
   const tag = document.getElementById('mRegionTag');
   tag.textContent = REGION_LABELS[p.region];
   tag.style.cssText = `background:${color}22;color:${color};border:.5px solid ${color}55`;
