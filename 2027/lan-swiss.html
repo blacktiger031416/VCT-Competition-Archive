@@ -667,7 +667,8 @@ function renderContent() {
   teams.forEach(k => {
     const t=TEAMS[k], r=rec[k];
     const cls = r.status==='adv'?'adv':r.status==='elim'?'elim':'';
-    html += `<div class="standing-row ${cls}">
+    const rosterClick = `onclick="if(window.openRosterAm)window.openRosterAm('${t.abbr}','${t.name.replace(/'/g,"\\'")}','${t.logo}','lan','${t.color||''}')"`;
+    html += `<div class="standing-row ${cls}" ${rosterClick} style="cursor:pointer">
       <div class="st-logo"><img src="${t.logo}" alt="${t.abbr}" onerror="this.style.display='none'"></div>
       <span class="st-abbr">${t.abbr}</span>
       <span class="st-record">${r.w}-${r.l}</span>
@@ -860,5 +861,6 @@ renderContent();
 syncFromServer();
 window.addEventListener('auth-state-change', renderContent);
 </script>
+<script src="./americas-roster-am-modal.js"></script>
 </body>
 </html>
