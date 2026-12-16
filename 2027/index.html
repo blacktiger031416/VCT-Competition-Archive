@@ -1185,8 +1185,14 @@ const OQ_STAGE_DATA = (function(){
           {abbr:'CHV', name:'Chivas Esports', logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/LAN/CHV.png',  color:'#0E2C56', badge:'SWISS STAGE'},
           {abbr:'BBB', name:'Contra',         logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/LAN/BBB.png',  color:'#FF8100', badge:'SWISS STAGE'},
         ]},
-      {key:'latamfinal',name:'LATAM<br>FINAL',meta:'LAN 1위 vs LAS 1위',invites:0,total:2,
-        desc:'LAN OQ Playoff 1위 vs LAS OQ Playoff 1위<br>1경기 · 승자 → Americas KickOff / 패자 → LCQ',},
+      {key:'latamfinal',name:'LATAM<br>FINAL',meta:'LAN 1위 vs LAS 1위',invites:2,total:2,
+        desc:'LAN OQ Playoff 1위 vs LAS OQ Playoff 1위<br>1경기 · 승자 → Americas KickOff / 패자 → LCQ',
+        bracketUrl:'latam-final.html', bracketUrlLabel:'LATAM FINAL',
+        rosterRegion:'lan', rosterDispatch:'am',
+        invitedTeams:[
+          {abbr:'LEO', name:'LEONES',    logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/LAN/LEON.png', color:'#A84E1D', badge:'LAN PLAYOFF', region:'lan'},
+          {abbr:'9ZG', name:'9z Globant',logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/LAS/9Z.png',  color:'#7234FF', badge:'LAS PLAYOFF', region:'las'},
+        ]},
     ]},
     las:{stages:[
       {key:'oq',name:'OPEN<br>QUALIFIER',meta:'2 Qualifiers · 각 2그룹 Ro128',invites:0,
@@ -1218,8 +1224,14 @@ const OQ_STAGE_DATA = (function(){
           {abbr:'UW',  name:'University War',  logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/LAS/UW.png',   color:'#AA0418', badge:'SWISS STAGE'},
           {abbr:'ARG', name:'ARG.MIX',         logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/LAS/ARG..png', color:'#EBEDEC', badge:'SWISS STAGE'},
         ]},
-      {key:'latamfinal',name:'LATAM<br>FINAL',meta:'LAN 1위 vs LAS 1위',invites:0,total:2,
-        desc:'LAN OQ Playoff 1위 vs LAS OQ Playoff 1위<br>1경기 · 승자 → Americas KickOff / 패자 → LCQ',},
+      {key:'latamfinal',name:'LATAM<br>FINAL',meta:'LAN 1위 vs LAS 1위',invites:2,total:2,
+        desc:'LAN OQ Playoff 1위 vs LAS OQ Playoff 1위<br>1경기 · 승자 → Americas KickOff / 패자 → LCQ',
+        bracketUrl:'latam-final.html', bracketUrlLabel:'LATAM FINAL',
+        rosterRegion:'lan', rosterDispatch:'am',
+        invitedTeams:[
+          {abbr:'LEO', name:'LEONES',    logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/LAN/LEON.png', color:'#A84E1D', badge:'LAN PLAYOFF', region:'lan'},
+          {abbr:'9ZG', name:'9z Globant',logo:'../assets/teams/VCT 2027/VCT Americas/Americas_OQ/LAS/9Z.png',  color:'#7234FF', badge:'LAS PLAYOFF', region:'las'},
+        ]},
     ]},
     eu:{stages:[
       {key:'oq',     name:'OQ',      meta:'→ 상위 8팀 진출',    invites:0,desc:'상위 8팀이 Swiss Stage로 진출합니다.',bracketUrl:'eu-qualifier.html',bracketUrl2:'eu-qualifier-2.html',hideTeams:true},
@@ -1636,7 +1648,8 @@ function buildOQStageContentHTML(stage, color) {
   let slotsHTML = '';
   for (let i = 0; i < invites; i++) {
     const t = stage.invitedTeams?.[i];
-    const rData = (rr && t) ? ` data-rv2-abbr="${t.abbr}" data-rv2-name="${t.name||t.abbr}" data-rv2-logo="${t.logo||''}" data-rv2-region="${rr}" data-rv2-color="${t.color||''}"${rd?` data-rv2-dispatch="${rd}"`:''}`  : '';
+    const trr = (t && t.region) || rr;
+    const rData = (trr && t) ? ` data-rv2-abbr="${t.abbr}" data-rv2-name="${t.name||t.abbr}" data-rv2-logo="${t.logo||''}" data-rv2-region="${trr}" data-rv2-color="${t.color||''}"${rd?` data-rv2-dispatch="${rd}"`:''}`  : '';
     const rCursor = (rr && t) ? 'cursor:pointer;' : '';
     slotsHTML += `<div class="team-slot oq-slot${rr&&t?' rv2-clickable':''}" ${rData} style="${rCursor}border-color:${color}44;animation:oqSlotIn .25s ease ${i*0.05}s both">
       <div class="team-logo" style="border:1px solid ${color}66${t?'':''}">
