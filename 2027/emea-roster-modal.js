@@ -425,7 +425,9 @@ function render() {
   var logo = $e('emv2-logo');
   logo.src = emv2.logo||'';
   logo.alt = emv2.name||'';
-  $e('emv2-teamname').textContent = emv2.name||emv2.abbr||'';
+  var nameEl = $e('emv2-teamname');
+  nameEl.textContent = emv2.name||emv2.abbr||'';
+  nameEl.style.fontSize = (emv2.name||'').length > 16 ? 'clamp(14px, 2.6vw, 34px)' : '';
   $e('emv2-regionlabel').textContent = (emv2.region||'').toUpperCase()+' / '+(emv2.abbr||'');
 
   var cnt = d.main.filter(Boolean).length;
