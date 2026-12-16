@@ -124,7 +124,7 @@ var CSS = `
 .emv2m .capacity span { font: 10px var(--mono); letter-spacing: .12em; color: #9bb98b; line-height: 1.6; display: block; }
 .emv2m .cap-bars { position: absolute; bottom: 10px; left: 18px; right: 12px; display: flex; gap: 4px; }
 .emv2m .cap-bars i { height: 5px; flex: 1; background: #2d3b29; transform: skewX(-20deg); }
-.emv2m .cap-bars i.filled { background: var(--a); box-shadow: 0 0 6px #8fef5b4d; animation: emv2slot 5s ease-in-out infinite; animation-delay: calc(var(--i)*-.25s); }
+.emv2m .cap-bars i.filled { background: var(--team); box-shadow: 0 0 6px color-mix(in srgb, var(--team) 30%, transparent); animation: emv2slot 5s ease-in-out infinite; animation-delay: calc(var(--i)*-.25s); }
 .emv2m .close {
   position: absolute; right: 13px; top: 12px;
   width: 29px; height: 29px; background: #0f170da8;
