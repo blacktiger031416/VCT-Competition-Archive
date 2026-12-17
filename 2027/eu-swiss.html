@@ -419,7 +419,19 @@ body{background:var(--bg);color:var(--txt);font-family:'Barlow',sans-serif}
       <div class="r-corner tl"></div><div class="r-corner tr"></div>
       <div class="r-corner bl"></div><div class="r-corner br"></div>
       <div class="r-label">R3</div>
-      <div class="r-sub">1-1</div>
+      <div class="r-sub">2-0…</div>
+    </button>
+    <button class="r-btn" onclick="showRound('r4')" id="btn-r4">
+      <div class="r-corner tl"></div><div class="r-corner tr"></div>
+      <div class="r-corner bl"></div><div class="r-corner br"></div>
+      <div class="r-label">R4</div>
+      <div class="r-sub">2-1…</div>
+    </button>
+    <button class="r-btn" onclick="showRound('r5')" id="btn-r5">
+      <div class="r-corner tl"></div><div class="r-corner tr"></div>
+      <div class="r-corner bl"></div><div class="r-corner br"></div>
+      <div class="r-label">R5</div>
+      <div class="r-sub">2-2</div>
     </button>
   </div>
 
@@ -575,35 +587,59 @@ const TEAMS = {
 };
 
 /* w: 1=t1 wins, 2=t2 wins, null=TBD | sc: '2-0' or '2-1' */
-const DB_KEY = 'eu_swiss_v1';
+/* 3승 진출 / 3패 탈락 — 5라운드 Swiss */
+const DB_KEY = 'eu_swiss_v2';
 let DATA = {
-  r1: [
-    {t1:'SGE',  t2:'MPMT', w:null, sc:null},
-    {t1:'JL',   t2:'AURA', w:null, sc:null},
-    {t1:'MDR',  t2:'F9',   w:null, sc:null},
-    {t1:'UCAM', t2:'PXL',  w:null, sc:null},
+  r1: [ /* 0-0 풀 */
+    {t1:'NVJ',  t2:'AURA', w:null, sc:null},
+    {t1:'GX',   t2:'PXL',  w:null, sc:null},
+    {t1:'UCAM', t2:'CGN',  w:null, sc:null},
+    {t1:'MDR',  t2:'BAR',  w:null, sc:null},
+    {t1:'EP',   t2:'MPMT', w:null, sc:null},
+    {t1:'JL',   t2:'WIP',  w:null, sc:null},
+    {t1:'SGE',  t2:'F9',   w:null, sc:null},
+    {t1:'MIR',  t2:'MSA',  w:null, sc:null},
+  ],
+  r2a: [ /* 1-0 풀 */
     {t1:'NVJ',  t2:'BAR',  w:null, sc:null},
-    {t1:'MIR',  t2:'WIP',  w:null, sc:null},
-    {t1:'EP',   t2:'MSA',  w:null, sc:null},
-    {t1:'GX',   t2:'CGN',  w:null, sc:null},
+    {t1:'EP',   t2:'UCAM', w:null, sc:null},
+    {t1:'SGE',  t2:'GX',   w:null, sc:null},
+    {t1:'JL',   t2:'MSA',  w:null, sc:null},
   ],
-  r2a: [ /* 1-0 pool */
-    {t1:'TBD1', t2:'TBD2', w:null, sc:null},
-    {t1:'TBD3', t2:'TBD4', w:null, sc:null},
-    {t1:'TBD5', t2:'TBD6', w:null, sc:null},
-    {t1:'TBD7', t2:'TBD8', w:null, sc:null},
+  r2b: [ /* 0-1 풀 */
+    {t1:'PXL',  t2:'F9',   w:null, sc:null},
+    {t1:'CGN',  t2:'MPMT', w:null, sc:null},
+    {t1:'AURA', t2:'WIP',  w:null, sc:null},
+    {t1:'MDR',  t2:'MIR',  w:null, sc:null},
   ],
-  r2b: [ /* 0-1 pool */
-    {t1:'TBD9',  t2:'TBD10', w:null, sc:null},
-    {t1:'TBD11', t2:'TBD12', w:null, sc:null},
-    {t1:'TBD13', t2:'TBD14', w:null, sc:null},
-    {t1:'TBD15', t2:'TBD16', w:null, sc:null},
+  r3a: [ /* 2-0 풀 → 3-0 진출 */
+    {t1:'SGE',  t2:'UCAM', w:null, sc:null},
+    {t1:'JL',   t2:'NVJ',  w:null, sc:null},
   ],
-  r3: [ /* 1-1 pool */
-    {t1:'TBD1', t2:'TBD2', w:null, sc:null},
-    {t1:'TBD3', t2:'TBD4', w:null, sc:null},
-    {t1:'TBD5', t2:'TBD6', w:null, sc:null},
-    {t1:'TBD7', t2:'TBD8', w:null, sc:null},
+  r3b: [ /* 1-1 풀 */
+    {t1:'MIR',  t2:'F9',   w:null, sc:null},
+    {t1:'EP',   t2:'CGN',  w:null, sc:null},
+    {t1:'GX',   t2:'WIP',  w:null, sc:null},
+    {t1:'BAR',  t2:'MSA',  w:null, sc:null},
+  ],
+  r3c: [ /* 0-2 풀 → 0-3 탈락 */
+    {t1:'AURA', t2:'MDR',  w:null, sc:null},
+    {t1:'MPMT', t2:'PXL',  w:null, sc:null},
+  ],
+  r4a: [ /* 2-1 풀 */
+    {t1:'BAR',  t2:'JL',   w:null, sc:null},
+    {t1:'CGN',  t2:'F9',   w:null, sc:null},
+    {t1:'UCAM', t2:'WIP',  w:null, sc:null},
+  ],
+  r4b: [ /* 1-2 풀 */
+    {t1:'MDR',  t2:'MSA',  w:null, sc:null},
+    {t1:'MIR',  t2:'PXL',  w:null, sc:null},
+    {t1:'EP',   t2:'GX',   w:null, sc:null},
+  ],
+  r5: [ /* 2-2 풀 */
+    {t1:'WIP',  t2:'F9',   w:null, sc:null},
+    {t1:'MDR',  t2:'EP',   w:null, sc:null},
+    {t1:'JL',   t2:'MIR',  w:null, sc:null},
   ],
 };
 
@@ -640,15 +676,16 @@ function syncFromServer() {
 function getRecords() {
   const rec = {};
   Object.keys(TEAMS).forEach(k => { rec[k] = {w:0,l:0,status:'tbd'}; });
-  [...DATA.r1, ...DATA.r2a, ...DATA.r2b, ...DATA.r3].forEach(m => {
+  const all = [...DATA.r1,...DATA.r2a,...DATA.r2b,...DATA.r3a,...DATA.r3b,...DATA.r3c,...DATA.r4a,...DATA.r4b,...DATA.r5];
+  all.forEach(m => {
     if (!m.t1 || !m.t2 || m.w === null || !TEAMS[m.t1] || !TEAMS[m.t2]) return;
     if (m.w === 1) { rec[m.t1].w++; rec[m.t2].l++; }
     else           { rec[m.t2].w++; rec[m.t1].l++; }
   });
   Object.keys(rec).forEach(k => {
     const r = rec[k];
-    if (r.w >= 2) r.status = 'adv';
-    else if (r.l >= 2) r.status = 'elim';
+    if (r.w >= 3) r.status = 'adv';
+    else if (r.l >= 3) r.status = 'elim';
   });
   return rec;
 }
@@ -661,6 +698,10 @@ function showRound(r) {
   document.querySelectorAll('.r-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('btn-'+r)?.classList.add('active');
   renderContent();
+}
+
+function allMatches() {
+  return [...DATA.r1,...DATA.r2a,...DATA.r2b,...DATA.r3a,...DATA.r3b,...DATA.r3c,...DATA.r4a,...DATA.r4b,...DATA.r5];
 }
 
 function renderContent() {
@@ -694,7 +735,9 @@ function renderContent() {
   const showAll = curRound==='all';
   if (showAll||curRound==='r1') html += renderRound('ROUND 1','0-0 풀 · 8경기',DATA.r1,'r1');
   if (showAll||curRound==='r2') html += renderR2();
-  if (showAll||curRound==='r3') html += renderRound('ROUND 3','1-1 풀 · 4경기',DATA.r3,'r3');
+  if (showAll||curRound==='r3') html += renderR3();
+  if (showAll||curRound==='r4') html += renderR4();
+  if (showAll||curRound==='r5') html += renderRound('ROUND 5','2-2 풀 · 3경기',DATA.r5,'r5');
 
   document.getElementById('content').innerHTML = html;
 }
@@ -740,6 +783,53 @@ function renderR2() {
   html += `</div><div class="sub-label" style="margin-top:.8rem">0-1 풀</div>
       <div class="match-grid g4">`;
   DATA.r2b.forEach((m,i) => { html+=renderMatchCard(m,'r2b',i); });
+  html += `</div></div></div>`;
+  return html;
+}
+
+function renderR3() {
+  const all = [...DATA.r3a,...DATA.r3b,...DATA.r3c];
+  const st = all.every(m=>m.w!==null)?'done':all.some(m=>m.w!==null)?'live':'pending';
+  let html = `<div class="bracket-sec">
+    <div class="pc pc-tl"></div><div class="pc pc-tr"></div>
+    <div class="pc pc-bl"></div><div class="pc pc-br"></div>
+    <div class="grp-header">
+      <span class="grp-title">ROUND 3</span>
+      <span class="grp-badge ${st}">${st==='done'?'DONE':st==='live'?'LIVE':'UPCOMING'}</span>
+      <span class="grp-desc">2-0 / 1-1 / 0-2 풀</span>
+    </div>
+    <div class="panel-body">
+      <div class="sub-label">2-0 풀 <span style="font-size:.7em;opacity:.6;margin-left:.4rem">승자 진출 확정</span></div>
+      <div class="match-grid g4">`;
+  DATA.r3a.forEach((m,i) => { html+=renderMatchCard(m,'r3a',i); });
+  html += `</div><div class="sub-label" style="margin-top:.8rem">1-1 풀</div>
+      <div class="match-grid g4">`;
+  DATA.r3b.forEach((m,i) => { html+=renderMatchCard(m,'r3b',i); });
+  html += `</div><div class="sub-label" style="margin-top:.8rem">0-2 풀 <span style="font-size:.7em;opacity:.6;margin-left:.4rem">패자 탈락 확정</span></div>
+      <div class="match-grid g4">`;
+  DATA.r3c.forEach((m,i) => { html+=renderMatchCard(m,'r3c',i); });
+  html += `</div></div></div>`;
+  return html;
+}
+
+function renderR4() {
+  const all = [...DATA.r4a,...DATA.r4b];
+  const st = all.every(m=>m.w!==null)?'done':all.some(m=>m.w!==null)?'live':'pending';
+  let html = `<div class="bracket-sec">
+    <div class="pc pc-tl"></div><div class="pc pc-tr"></div>
+    <div class="pc pc-bl"></div><div class="pc pc-br"></div>
+    <div class="grp-header">
+      <span class="grp-title">ROUND 4</span>
+      <span class="grp-badge ${st}">${st==='done'?'DONE':st==='live'?'LIVE':'UPCOMING'}</span>
+      <span class="grp-desc">2-1 / 1-2 풀 · 각 3경기</span>
+    </div>
+    <div class="panel-body">
+      <div class="sub-label">2-1 풀 <span style="font-size:.7em;opacity:.6;margin-left:.4rem">승자 진출 확정</span></div>
+      <div class="match-grid g4">`;
+  DATA.r4a.forEach((m,i) => { html+=renderMatchCard(m,'r4a',i); });
+  html += `</div><div class="sub-label" style="margin-top:.8rem">1-2 풀 <span style="font-size:.7em;opacity:.6;margin-left:.4rem">패자 탈락 확정</span></div>
+      <div class="match-grid g4">`;
+  DATA.r4b.forEach((m,i) => { html+=renderMatchCard(m,'r4b',i); });
   html += `</div></div></div>`;
   return html;
 }
@@ -796,9 +886,14 @@ function renderMatchCard(m, rndKey, idx) {
 /* ── Score overlay ── */
 let _curKey=null, _curIdx=null, _selW=null, _selSc=null;
 
+function getRnd(rndKey) {
+  const map = {r1:DATA.r1,r2a:DATA.r2a,r2b:DATA.r2b,r3a:DATA.r3a,r3b:DATA.r3b,r3c:DATA.r3c,r4a:DATA.r4a,r4b:DATA.r4b,r5:DATA.r5};
+  return map[rndKey] || DATA[rndKey];
+}
+
 function openScore(rndKey, idx) {
   _curKey=rndKey; _curIdx=idx;
-  const rnd = rndKey==='r2a'?DATA.r2a:rndKey==='r2b'?DATA.r2b:DATA[rndKey];
+  const rnd = getRnd(rndKey);
   const m = rnd[idx];
   const t1=TEAMS[m.t1], t2=TEAMS[m.t2];
   if (!t1||!t2) return;
@@ -838,7 +933,7 @@ function closeScore() {
 
 function saveResult() {
   if (_selW===null||_curKey===null) { closeScore(); return; }
-  const rnd = _curKey==='r2a'?DATA.r2a:_curKey==='r2b'?DATA.r2b:DATA[_curKey];
+  const rnd = getRnd(_curKey);
   rnd[_curIdx].w = _selW;
   rnd[_curIdx].sc = _selSc;
   saveData();
@@ -848,7 +943,7 @@ function saveResult() {
 
 function clearResult() {
   if (_curKey===null) { closeScore(); return; }
-  const rnd = _curKey==='r2a'?DATA.r2a:_curKey==='r2b'?DATA.r2b:DATA[_curKey];
+  const rnd = getRnd(_curKey);
   rnd[_curIdx].w = null;
   rnd[_curIdx].sc = null;
   saveData();
