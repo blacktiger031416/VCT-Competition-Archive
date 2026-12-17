@@ -3970,10 +3970,18 @@ function openRosterPicker(mapIdx, playerIdx) {
       } catch(e) {}
       return null;
     };
-    /* EMEA V2 로스터 모달 키 우선 (vct27_roster_v2_eu_) */
-    var _euV2 = localStorage.getItem('vct27_roster_v2_eu_' + teamCode);
+    /* TR OQ: tr 키 우선, 없으면 즉시 반환 (EU 2026 로스터 오염 방지) */
+    var _isPT = (MATCH_FROM === 'tr_oq_playoff');
+    var _primeReg = _isPT ? 'tr' : 'eu';
+    var _p1v2 = localStorage.getItem('vct27_roster_v2_' + _primeReg + '_' + teamCode);
+    if (_p1v2) { var _p1R = _pr(_p1v2); if (_p1R && _p1R.length) return _p1R; }
+    var _p1cm = localStorage.getItem('vct27_roster_' + _primeReg + '_' + teamCode);
+    if (_p1cm) { var _p1cR = _pr(_p1cm); if (_p1cR && _p1cR.length) return _p1cR; }
+    if (_isPT) return TEAM_ROSTERS[teamCode] || [];
+    /* EU 경기: eu 다음 tr도 체크 */
+    var _euV2 = localStorage.getItem('vct27_roster_v2_tr_' + teamCode);
     if (_euV2) { var _euVR = _pr(_euV2); if (_euVR && _euVR.length) return _euVR; }
-    var _euCm = localStorage.getItem('vct27_roster_eu_' + teamCode);
+    var _euCm = localStorage.getItem('vct27_roster_tr_' + teamCode);
     if (_euCm) { var _euCmR = _pr(_euCm); if (_euCmR && _euCmR.length) return _euCmR; }
     /* Americas V2 로스터 모달 키 호환 (vct27_roster_v2_na_) */
     var _amAbbr = _KR_ABBR_MAP[_teamFull] || _KR_ABBR_MAP[teamCode] || teamCode;
