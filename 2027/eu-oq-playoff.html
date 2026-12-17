@@ -469,21 +469,34 @@ function loadData() {
 /* Utils */
 function win(m) { return m.w===1 ? m.t1 : m.w===2 ? m.t2 : null; }
 
-/* Sync results entered in match detail page (eu-swiss-match.html)
+/* Sync results from match detail page (eu-swiss-match.html).
    Detail page stores: result:{date}|{teamAName}|{teamBName}
-   scoreA / scoreB are the Bo series scores (e.g. "2", "1") */
+   Scores may be in scoreA/scoreB (typed) OR marksA/marksB (O/X dots). */
+function _countWins(marks) {
+  if (!Array.isArray(marks)) return 0;
+  return marks.filter(v => v === 'O').length;
+}
 function syncFromDetailPage(m, dateKey) {
   if (m.w !== null) return false; // already have bracket-level result
-  const tA = m.t1 ? (m.t1.name||m.t1.abbr) : 'TBD';
-  const tB = m.t2 ? (m.t2.name||m.t2.abbr) : 'TBD';
+  if (!m.t1 || !m.t2) return false; // TBD teams — can't construct key yet
+  const tA = m.t1.name || m.t1.abbr;
+  const tB = m.t2.name || m.t2.abbr;
+  if (!tA || !tB) return false;
   const rKey = 'result:' + dateKey + '|' + tA + '|' + tB;
   try {
-    const r = JSON.parse(localStorage.getItem(rKey)||'null');
-    if (!r) return false;
-    const s1 = parseInt(r.scoreA), s2 = parseInt(r.scoreB);
-    if (!isNaN(s1) && !isNaN(s2) && s1 >= 0 && s2 >= 0 && s1 !== s2) {
-      m.s1 = s1; m.s2 = s2; m.w = s1 > s2 ? 1 : 2;
-      return true;
+    const raw = localStorage.getItem(rKey);
+    if (!raw) return false;
+    const r = JSON.parse(raw);
+    /* try typed score first, fall back to counting O marks */
+    let s1 = parseInt(r.scoreA), s2 = parseInt(r.scoreB);
+    if (isNaN(s1) || isNaN(s2) || s1 < 0 || s2 < 0) {
+      s1 = _countWins(r.marksA);
+      s2 = _countWins(r.marksB);
+    }
+    if (s1 > 0 || s2 > 0) {
+      m.s1 = s1; m.s2 = s2;
+      m.w = s1 > s2 ? 1 : (s2 > s1 ? 2 : null);
+      return m.w !== null;
     }
   } catch(e) {}
   return false;
@@ -492,8 +505,7 @@ function syncAllFromDetail() {
   let changed = false;
   changed |= syncFromDetailPage(GRP_A.sf1, 'ga_sf1');
   changed |= syncFromDetailPage(GRP_A.sf2, 'ga_sf2');
-  /* propagate before syncing finals so team names resolve */
-  propagate();
+  propagate(); /* resolve final team names from SF results */
   changed |= syncFromDetailPage(GRP_A.fin, 'ga_fin');
   changed |= syncFromDetailPage(GRP_B.sf1, 'gb_sf1');
   changed |= syncFromDetailPage(GRP_B.sf2, 'gb_sf2');
@@ -702,14 +714,22 @@ document.getElementById('scoreOverlay').addEventListener('click', e => {
   if(e.target===e.currentTarget) closeScoreModal();
 });
 
+function fullRefresh() {
+  loadData();
+  syncAllFromDetail();
+  render();
+  setTimeout(scaleBrackets, 50);
+}
+
 /* Init */
-loadData();
-syncAllFromDetail(); /* sync results entered in match detail page */
-render();
-setTimeout(scaleBrackets, 50);
+fullRefresh();
 addEventListener('resize', () => { render(); setTimeout(scaleBrackets, 50); });
-/* Re-sync when returning from detail page via back-button (page show event) */
-addEventListener('pageshow', () => { loadData(); syncAllFromDetail(); render(); setTimeout(scaleBrackets, 50); });
+/* Back-button / bfcache restore */
+addEventListener('pageshow', (e) => { fullRefresh(); });
+/* Tab focus restore (back via link, not browser button) */
+addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') fullRefresh(); });
+/* Ensure data saved before leaving */
+addEventListener('pagehide', () => { saveData(); });
 </script>
 </body>
 </html>
