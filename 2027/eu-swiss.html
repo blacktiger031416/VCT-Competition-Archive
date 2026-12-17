@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EU OQ Swiss Stage — VCT 2027 EMEA</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;0,900;1,700&family=Barlow:wght@300;400;500&family=Share+Tech+Mono&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g:#A7EF43;--gb:rgba(167,239,67,1);
+  --bg:#060a04;--s1:rgba(8,14,4,.88);--s2:rgba(5,9,2,.68);
+  --bdr:rgba(167,239,67,.12);--bdr2:rgba(167,239,67,.26);
+  --txt:#eaf5d8;--muted:rgba(167,239,67,.5);--muted2:rgba(167,239,67,.18);
+  color-scheme:dark;
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--txt);font-family:'Barlow',sans-serif}
+
+#stars-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+#atm{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 50% at 10% 30%, rgba(80,180,0,.08) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 45% at 90% 70%, rgba(30,80,0,.1) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 55% 100%,rgba(60,140,0,.05) 0%, transparent 55%),
+    radial-gradient(ellipse 30% 25% at 85% 10%, rgba(50,120,0,.06) 0%, transparent 50%);
+}
+
+#screen{position:relative;z-index:10;height:100vh;display:flex;flex-direction:column;
+  transform:scaleY(.02);opacity:0;transform-origin:center;
+  animation:crtOn .55s cubic-bezier(.16,1,.3,1) .08s forwards}
+#screen::after{content:'';position:absolute;left:0;right:0;top:0;height:4px;
+  background:linear-gradient(to bottom,transparent,rgba(167,239,67,.5),transparent);
+  animation:scanSweep .7s .35s linear forwards;z-index:100;opacity:0}
+
+@keyframes crtOn{
+  0%  {transform:scaleY(.02);filter:brightness(8);opacity:.9}
+  18% {transform:scaleY(.02);filter:brightness(10)}
+  34% {transform:scaleY(1);filter:brightness(2.5)}
+  70% {filter:brightness(1.1)}
+  100%{transform:scaleY(1);filter:brightness(1);opacity:1}}
+@keyframes crtOff{
+  0%  {transform:scaleY(1);filter:brightness(1);opacity:1}
+  35% {transform:scaleY(1);filter:brightness(4) saturate(2)}
+  55% {transform:scaleY(.04);filter:brightness(9) saturate(0)}
+  80% {transform:scaleY(.02);filter:brightness(.4)}
+  100%{transform:scaleY(0);filter:brightness(0);opacity:0}}
+@keyframes scanSweep{0%{top:-4px;opacity:1}100%{top:100%;opacity:.2}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes glowPulse{
+  0%,100%{box-shadow:0 0 10px rgba(167,239,67,.18),0 0 24px rgba(167,239,67,.07),inset 0 0 10px rgba(167,239,67,.04)}
+  50%    {box-shadow:0 0 18px rgba(167,239,67,.42),0 0 48px rgba(167,239,67,.14),inset 0 0 16px rgba(167,239,67,.07)}}
+@keyframes matchIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── topbar ── */
+#topbar{
+  flex-shrink:0;display:flex;align-items:center;gap:1.2rem;
+  padding:.7rem 1.8rem;
+  background:linear-gradient(to bottom,rgba(8,14,4,.98),rgba(5,9,2,.95));
+  border-bottom:1px solid rgba(167,239,67,.14);
+  position:relative;overflow:hidden;backdrop-filter:blur(16px)}
+#topbar::before{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(167,239,67,.55) 35%,rgba(167,239,67,.8) 50%,rgba(167,239,67,.55) 65%,transparent);
+  opacity:.7}
+.tb-back{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+  text-decoration:none;border:1px solid rgba(167,239,67,.2);
+  padding:5px 14px;border-radius:2px;transition:all .2s;flex-shrink:0}
+.tb-back:hover{color:var(--g);border-color:rgba(167,239,67,.55);
+  box-shadow:0 0 10px rgba(167,239,67,.12)}
+.tb-sep{width:1px;height:22px;background:rgba(167,239,67,.14);flex-shrink:0}
+.tb-logo{height:30px;width:auto;opacity:.9;
+  filter:drop-shadow(0 0 10px rgba(167,239,67,.4));flex-shrink:0}
+.tb-eyebrow{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;
+  letter-spacing:.22em;text-transform:uppercase;color:var(--g);opacity:.7}
+.tb-title{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;
+  letter-spacing:.07em;text-transform:uppercase;color:var(--txt)}
+.tb-meta{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:10px;
+  letter-spacing:.06em;color:rgba(167,239,67,.5);text-transform:uppercase;
+  border:1px solid rgba(167,239,67,.14);padding:3px 10px;border-radius:1px;white-space:nowrap}
+
+/* ── layout ── */
+#body{flex:1;display:flex;overflow:hidden}
+
+/* ── sidebar ── */
+#sidebar{width:68px;flex-shrink:0;
+  border-right:1px solid rgba(167,239,67,.12);
+  background:linear-gradient(to bottom,rgba(8,14,4,.96),rgba(5,9,2,.92));
+  display:flex;flex-direction:column;align-items:center;
+  padding:.8rem 0;gap:.4rem;position:relative;overflow-y:auto}
+#sidebar::after{content:'';position:absolute;right:0;top:0;bottom:0;width:1px;
+  background:linear-gradient(to bottom,transparent,rgba(167,239,67,.35) 50%,transparent)}
+.r-btn{width:48px;height:52px;border-radius:3px;
+  border:1px solid rgba(167,239,67,.14);
+  background:transparent;cursor:pointer;position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  transition:all .25s}
+.r-btn:hover{border-color:rgba(167,239,67,.4);background:rgba(167,239,67,.05)}
+.r-btn.active{border-color:var(--g);
+  background:linear-gradient(135deg,rgba(167,239,67,.12) 0%,rgba(167,239,67,.04) 100%);
+  animation:glowPulse 2.8s ease-in-out infinite}
+.r-btn .r-label{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:900;
+  color:var(--muted);letter-spacing:.04em;transition:color .2s;text-transform:uppercase}
+.r-btn .r-sub{font-family:'Share Tech Mono',monospace;font-size:7px;letter-spacing:.08em;
+  color:var(--muted2);transition:color .2s;text-transform:uppercase}
+.r-btn.active .r-label{color:var(--g);text-shadow:0 0 8px rgba(167,239,67,.6)}
+.r-btn.active .r-sub{color:rgba(167,239,67,.55)}
+.r-corner{position:absolute;width:6px;height:6px;border-color:var(--g);border-style:solid;opacity:0;transition:opacity .25s}
+.r-btn.active .r-corner{opacity:1}
+.r-corner.tl{top:3px;left:3px;border-width:1px 0 0 1px}
+.r-corner.tr{top:3px;right:3px;border-width:1px 1px 0 0}
+.r-corner.bl{bottom:3px;left:3px;border-width:0 0 1px 1px}
+.r-corner.br{bottom:3px;right:3px;border-width:0 1px 1px 0}
+
+/* ── region banner ── */
+#region-banner{
+  flex-shrink:0;
+  display:flex;align-items:stretch;gap:2rem;
+  min-height:300px;
+  padding:1.4rem 1.8rem 1.2rem;
+  position:relative;overflow:hidden;
+  border-bottom:1px solid rgba(167,239,67,.12)}
+#region-banner::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(105deg,rgba(80,180,0,.12) 0%,rgba(50,120,0,.06) 30%,transparent 60%,rgba(20,60,0,.08) 100%),
+    repeating-linear-gradient(to bottom,rgba(167,239,67,.008) 0,rgba(167,239,67,.008) 1px,transparent 1px,transparent 5px)}
+#region-banner::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(167,239,67,.5) 40%,rgba(200,255,80,.8) 50%,rgba(167,239,67,.5) 60%,transparent)}
+.rb-logo{
+  height:100px;width:auto;flex-shrink:0;position:relative;z-index:1;align-self:flex-start;
+  filter:drop-shadow(0 0 18px rgba(167,239,67,.5)) drop-shadow(0 0 50px rgba(167,239,67,.18));opacity:.92}
+.rb-info{position:relative;z-index:1;display:flex;flex-direction:column;gap:.35rem;align-self:flex-start}
+.rb-label{font-family:'Barlow Condensed',sans-serif;font-size:9px;letter-spacing:.22em;
+  text-transform:uppercase;color:rgba(167,239,67,.55)}
+.rb-name{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--txt);
+  text-shadow:0 0 30px rgba(167,239,67,.2);line-height:1}
+.rb-sub{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:400;
+  letter-spacing:.12em;text-transform:uppercase;color:rgba(167,239,67,.5)}
+.rb-divider{width:1px;height:60px;background:rgba(167,239,67,.18);flex-shrink:0;
+  position:relative;z-index:1;align-self:flex-start}
+.rb-map{flex:1;min-width:0;position:relative;z-index:1;overflow:hidden;
+  margin:0 .5rem;display:flex;align-items:stretch;align-self:stretch}
+.rb-eu-map{height:100%;width:100%;display:block;pointer-events:none;user-select:none;opacity:.82;object-fit:cover;object-position:center}
+.rb-stats{position:relative;z-index:1;display:flex;gap:2rem;flex-shrink:0;align-self:center}
+.rb-stat{display:flex;flex-direction:column;align-items:center;gap:.2rem}
+.rb-stat-num{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;
+  color:var(--g);text-shadow:0 0 14px rgba(167,239,67,.5);line-height:1}
+.rb-stat-lbl{font-family:'Barlow Condensed',sans-serif;font-size:8px;letter-spacing:.14em;
+  text-transform:uppercase;color:rgba(167,239,67,.4)}
+.rb-bg-text{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:clamp(55px,9vw,135px);font-weight:900;letter-spacing:.28em;
+  text-transform:uppercase;color:transparent;
+  -webkit-text-stroke:1px rgba(167,239,67,.04);
+  white-space:nowrap;pointer-events:none;z-index:0;user-select:none;line-height:1}
+.rb-wave-svg{position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:0;overflow:visible}
+#rw1{animation:waveBob1 10s ease-in-out infinite;transform-origin:center}
+#rw2{animation:waveBob2 14s ease-in-out infinite .6s;transform-origin:center}
+.rb-diamond{animation:diamondPulse 4s ease-in-out infinite}
+@keyframes waveBob1{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes waveBob2{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+@keyframes diamondPulse{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:.2;transform:scale(.82)}}
+
+/* ── main ── */
+#main{flex:1;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;min-width:0;
+  background:linear-gradient(to bottom,rgba(8,14,4,.5) 0%,transparent 200px)}
+#main::-webkit-scrollbar{width:3px}
+#main::-webkit-scrollbar-thumb{background:rgba(167,239,67,.25);border-radius:2px}
+
+/* ── content ── */
+#content{padding:1.2rem 1.4rem;position:relative;
+  background-image:radial-gradient(circle,rgba(167,239,67,.025) 1px,transparent 1px);
+  background-size:30px 30px}
+
+/* ── standings panel ── */
+.standings-panel{
+  margin-bottom:1.6rem;border:1px solid var(--bdr2);border-radius:4px;
+  background:linear-gradient(135deg,rgba(8,16,4,.88) 0%,rgba(5,10,2,.78) 100%);
+  backdrop-filter:blur(16px);overflow:hidden;
+  box-shadow:0 14px 55px rgba(0,0,0,.62),inset 0 1px 0 rgba(167,239,67,.18)}
+.standings-header{
+  display:flex;align-items:center;gap:.9rem;
+  padding:.6rem 1.1rem;
+  background:linear-gradient(to right,rgba(167,239,67,.12) 0%,rgba(167,239,67,.04) 55%,transparent 100%);
+  border-bottom:1px solid rgba(167,239,67,.14)}
+.standings-title{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--g);opacity:.9}
+.standings-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.5rem;padding:.8rem 1rem}
+.standing-row{
+  display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem;
+  border-radius:3px;border:1px solid rgba(167,239,67,.08);
+  background:rgba(167,239,67,.025);transition:all .15s}
+.standing-row.adv{background:rgba(167,239,67,.1);border-color:rgba(167,239,67,.3)}
+.standing-row.elim{opacity:.4;filter:grayscale(.5)}
+.st-logo{width:22px;height:22px;border-radius:2px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  border:1px solid rgba(167,239,67,.12)}
+.st-logo img{width:100%;height:100%;object-fit:contain}
+.st-abbr{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:800;
+  letter-spacing:.03em;flex:1;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.standing-row.adv .st-abbr{color:var(--g)}
+.st-record{font-family:'Share Tech Mono',monospace;font-size:11px;
+  color:var(--muted);letter-spacing:.04em;flex-shrink:0}
+.standing-row.adv .st-record{color:var(--g)}
+.st-badge{font-family:'Share Tech Mono',monospace;font-size:7px;letter-spacing:.08em;
+  padding:1px 5px;border-radius:2px;flex-shrink:0}
+.st-badge.adv-badge{background:rgba(167,239,67,.18);border:1px solid rgba(167,239,67,.4);color:var(--g)}
+.st-badge.elim-badge{background:rgba(180,0,0,.18);border:1px solid rgba(180,0,0,.35);color:rgba(255,80,80,.7)}
+
+/* ── bracket section ── */
+.bracket-sec{
+  position:relative;margin-bottom:1.6rem;
+  border:1px solid var(--bdr2);border-radius:4px;
+  background:linear-gradient(135deg,rgba(8,16,4,.88) 0%,rgba(5,10,2,.78) 100%);
+  backdrop-filter:blur(16px);overflow:hidden;
+  box-shadow:0 14px 55px rgba(0,0,0,.62),inset 0 1px 0 rgba(167,239,67,.14)}
+.bracket-sec::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,rgba(167,239,67,.008) 0,rgba(167,239,67,.008) 1px,transparent 1px,transparent 5px)}
+.pc{position:absolute;z-index:3}
+.pc::before,.pc::after{content:'';position:absolute;background:rgba(167,239,67,.5)}
+.pc-tl{top:5px;left:5px}.pc-tl::before{top:0;left:0;width:1px;height:10px}.pc-tl::after{top:0;left:0;width:10px;height:1px}
+.pc-tr{top:5px;right:5px}.pc-tr::before{top:0;right:0;width:1px;height:10px}.pc-tr::after{top:0;right:0;width:10px;height:1px}
+.pc-bl{bottom:5px;left:5px}.pc-bl::before{bottom:0;left:0;width:1px;height:10px}.pc-bl::after{bottom:0;left:0;width:10px;height:1px}
+.pc-br{bottom:5px;right:5px}.pc-br::before{bottom:0;right:0;width:1px;height:10px}.pc-br::after{bottom:0;right:0;width:10px;height:1px}
+
+.grp-header{display:flex;align-items:center;gap:.9rem;padding:.6rem 1.1rem;
+  background:linear-gradient(to right,rgba(167,239,67,.12) 0%,rgba(167,239,67,.04) 55%,transparent 100%);
+  border-bottom:1px solid rgba(167,239,67,.12);position:relative;z-index:1}
+.grp-title{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--g);opacity:.9}
+.grp-badge{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.08em;
+  text-transform:uppercase;padding:3px 9px;border-radius:2px}
+.grp-badge.pending{color:var(--muted);background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07)}
+.grp-badge.done{color:rgba(167,239,67,.6);background:rgba(167,239,67,.06);border:1px solid rgba(167,239,67,.18)}
+.grp-badge.live{color:var(--g);background:rgba(167,239,67,.1);border:1px solid rgba(167,239,67,.3);
+  animation:pulse 1.4s ease-in-out infinite}
+.grp-desc{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:9px;
+  color:rgba(167,239,67,.4);letter-spacing:.06em;text-transform:uppercase}
+
+.panel-body{padding:1rem 1.1rem;position:relative;z-index:1}
+.sub-label{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:rgba(167,239,67,.4);margin-bottom:.5rem}
+
+/* ── match grid ── */
+.match-grid{display:grid;gap:.8rem}
+.match-grid.g2{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.match-grid.g4{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+
+/* ── match card ── */
+.match-card{
+  border:1px solid transparent;border-radius:4px;
+  background:
+    linear-gradient(135deg,rgba(6,12,2,.82) 0%,rgba(4,8,1,.74) 100%) padding-box,
+    linear-gradient(150deg,rgba(167,239,67,.22) 0%,rgba(80,160,0,.18) 50%,rgba(50,100,0,.15) 100%) border-box;
+  overflow:hidden;position:relative;cursor:pointer;
+  transition:all .22s;animation:matchIn .2s ease both}
+.match-card:hover{
+  background:
+    linear-gradient(135deg,rgba(8,16,2,.88) 0%,rgba(6,12,1,.8) 100%) padding-box,
+    linear-gradient(150deg,rgba(167,239,67,.5) 0%,rgba(120,220,0,.38) 50%,rgba(80,160,0,.32) 100%) border-box;
+  box-shadow:0 8px 40px rgba(0,0,0,.55),0 0 22px rgba(167,239,67,.07);
+  transform:translateY(-2px)}
+.match-card.has-result{
+  background:
+    linear-gradient(135deg,rgba(6,12,2,.82) 0%,rgba(4,8,1,.74) 100%) padding-box,
+    linear-gradient(150deg,rgba(167,239,67,.14) 0%,rgba(60,120,0,.12) 50%,rgba(40,80,0,.1) 100%) border-box}
+
+.match-num-row{display:flex;align-items:center;justify-content:space-between;
+  padding:.3rem .7rem;border-bottom:1px solid rgba(167,239,67,.07);background:rgba(0,0,0,.2)}
+.match-num-txt{font-family:'Share Tech Mono',monospace;font-size:8px;
+  letter-spacing:.12em;color:rgba(167,239,67,.35)}
+.match-bo-badge{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:.08em;
+  color:rgba(167,239,67,.45);border:1px solid rgba(167,239,67,.18);padding:1px 6px;border-radius:1px}
+
+.mt-row{display:flex;align-items:center;gap:.7rem;padding:.5rem .7rem;
+  position:relative;transition:background .15s}
+.mt-row.tbd{opacity:.32}
+.mt-row.win{background:linear-gradient(90deg,rgba(167,239,67,.1) 0%,rgba(167,239,67,.025) 100%)}
+.mt-row.win::after{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:var(--g);box-shadow:0 0 6px rgba(167,239,67,.5)}
+.mt-logo{width:28px;height:28px;border-radius:3px;border:1px solid rgba(167,239,67,.12);
+  background:rgba(167,239,67,.04);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+.mt-logo img{width:100%;height:100%;object-fit:contain}
+.mt-info{flex:1;min-width:0}
+.mt-abbr{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;
+  letter-spacing:.03em;color:var(--txt);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-row.win .mt-abbr{color:var(--g);text-shadow:0 0 10px rgba(167,239,67,.5)}
+.mt-row.tbd .mt-abbr{color:var(--muted2)}
+.mt-name{font-size:9px;color:var(--muted);display:block;font-weight:300;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-score{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;
+  letter-spacing:0.02em;flex-shrink:0;color:var(--muted2);min-width:20px;text-align:right;line-height:1}
+.mt-row.win .mt-score{color:var(--g);text-shadow:0 0 12px rgba(167,239,67,.6)}
+
+.match-vs{display:flex;align-items:center;gap:.5rem;padding:.16rem .7rem;
+  border-top:1px solid rgba(167,239,67,.07);border-bottom:1px solid rgba(167,239,67,.07);
+  background:rgba(0,0,0,.14)}
+.match-vs-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(167,239,67,.12))}
+.match-vs-line:last-child{background:linear-gradient(90deg,rgba(167,239,67,.12),transparent)}
+.match-vs-txt{font-family:'Share Tech Mono',monospace;font-size:8px;
+  letter-spacing:.18em;color:rgba(167,239,67,.28)}
+
+/* ── tbd note ── */
+.tbd-note{font-family:'Share Tech Mono',monospace;font-size:10px;
+  letter-spacing:.12em;color:rgba(167,239,67,.3);text-align:center;padding:1.2rem 0;
+  text-transform:uppercase}
+
+/* ── match score btn (admin only) ── */
+.match-score-btn{
+  margin-left:auto;padding:.18rem .5rem;font-size:.68rem;font-weight:700;
+  letter-spacing:.04em;color:#A7EF43;background:rgba(167,239,67,.1);
+  border:1px solid rgba(167,239,67,.35);border-radius:3px;cursor:pointer;white-space:nowrap}
+.match-score-btn:hover{background:rgba(167,239,67,.2)}
+
+/* ── score overlay ── */
+#scoreOverlay{display:none;position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,.7);backdrop-filter:blur(8px);
+  align-items:center;justify-content:center}
+#scoreOverlay.open{display:flex}
+#scoreBox{
+  background:linear-gradient(135deg,rgba(10,20,5,.97),rgba(6,12,3,.97));
+  border:1px solid rgba(167,239,67,.3);border-radius:6px;
+  min-width:360px;max-width:420px;overflow:hidden;
+  box-shadow:0 30px 80px rgba(0,0,0,.8),0 0 40px rgba(167,239,67,.06)}
+.sb-header{display:flex;align-items:center;justify-content:space-between;
+  padding:.7rem 1.1rem;background:rgba(167,239,67,.06);
+  border-bottom:1px solid rgba(167,239,67,.14)}
+.sb-title{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--g)}
+.sb-close{background:none;border:1px solid rgba(167,239,67,.2);border-radius:2px;
+  color:var(--muted);font-size:14px;cursor:pointer;padding:2px 7px}
+.sb-close:hover{color:var(--g)}
+.sb-body{padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.6rem}
+.sb-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.12em;
+  color:rgba(167,239,67,.4);text-transform:uppercase}
+.sb-teams{display:flex;gap:.6rem}
+.sb-team{flex:1;display:flex;flex-direction:column;align-items:center;gap:.4rem;
+  padding:.7rem;border:1px solid rgba(167,239,67,.14);border-radius:4px;
+  background:rgba(167,239,67,.025);cursor:pointer;transition:all .2s}
+.sb-team:hover{border-color:rgba(167,239,67,.3)}
+.sb-team.selected{border-color:var(--g);background:rgba(167,239,67,.1)}
+.sb-team-logo{width:36px;height:36px;border-radius:3px;border:1px solid rgba(167,239,67,.14);
+  overflow:hidden;display:flex;align-items:center;justify-content:center}
+.sb-team-logo img{width:100%;height:100%;object-fit:contain}
+.sb-team-abbr{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;
+  letter-spacing:.04em;color:var(--txt)}
+.sb-team.selected .sb-team-abbr{color:var(--g)}
+.sb-score-opt{flex:1;padding:.5rem;font-family:'Barlow Condensed',sans-serif;
+  font-size:15px;font-weight:700;letter-spacing:.06em;
+  background:rgba(167,239,67,.025);border:1px solid rgba(167,239,67,.14);
+  color:var(--muted);border-radius:3px;cursor:pointer;transition:all .2s}
+.sb-score-opt:hover{border-color:rgba(167,239,67,.3);color:var(--g)}
+.sb-score-opt.selected{border-color:var(--g);background:rgba(167,239,67,.1);color:var(--g)}
+.sb-footer{display:flex;gap:.6rem;padding:.8rem 1.1rem;
+  border-top:1px solid rgba(167,239,67,.1);background:rgba(0,0,0,.2)}
+.sb-btn{flex:1;padding:.5rem;font-family:'Barlow Condensed',sans-serif;
+  font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  background:rgba(167,239,67,.04);border:1px solid rgba(167,239,67,.18);
+  color:var(--muted);border-radius:3px;cursor:pointer;transition:all .2s}
+.sb-btn:hover{background:rgba(167,239,67,.1);color:var(--g)}
+.sb-btn.primary{background:rgba(167,239,67,.12);border-color:rgba(167,239,67,.4);color:var(--g)}
+.sb-btn.primary:hover{background:rgba(167,239,67,.22)}
+
+/* ── save toast ── */
+#save-toast{position:fixed;bottom:20px;right:20px;z-index:600;
+  padding:6px 14px;border-radius:3px;font-family:'Share Tech Mono',monospace;
+  font-size:12px;letter-spacing:.06em;display:none;
+  transition:opacity .4s;opacity:0}
+</style>
+</head>
+<body>
+<canvas id="stars-canvas"></canvas>
+<div id="atm"></div>
+<div id="screen">
+
+<div id="topbar">
+  <a class="tb-back" href="index.html#kickoff-oq-eu" onclick="triggerCrtOff(event)">← BACK</a>
+  <div class="tb-sep"></div>
+  <img class="tb-logo" src="../assets/vct-emea2027.svg" alt="VCT EMEA">
+  <div style="display:flex;align-items:center;gap:.6rem">
+    <div>
+      <div class="tb-eyebrow">VCT 2027 · EMEA · EUROPE</div>
+      <div class="tb-title">EU OQ Swiss Stage</div>
+    </div>
+  </div>
+  <div class="tb-meta">16팀 · Bo3 · 상위 8팀 Playoff 진출</div>
+</div>
+
+<div id="body">
+  <div id="sidebar">
+    <button class="r-btn active" onclick="showRound('all')" id="btn-all">
+      <div class="r-corner tl"></div><div class="r-corner tr"></div>
+      <div class="r-corner bl"></div><div class="r-corner br"></div>
+      <div class="r-label">ALL</div>
+      <div class="r-sub">전체</div>
+    </button>
+    <button class="r-btn" onclick="showRound('r1')" id="btn-r1">
+      <div class="r-corner tl"></div><div class="r-corner tr"></div>
+      <div class="r-corner bl"></div><div class="r-corner br"></div>
+      <div class="r-label">R1</div>
+      <div class="r-sub">0-0</div>
+    </button>
+    <button class="r-btn" onclick="showRound('r2')" id="btn-r2">
+      <div class="r-corner tl"></div><div class="r-corner tr"></div>
+      <div class="r-corner bl"></div><div class="r-corner br"></div>
+      <div class="r-label">R2</div>
+      <div class="r-sub">1-0/0-1</div>
+    </button>
+    <button class="r-btn" onclick="showRound('r3')" id="btn-r3">
+      <div class="r-corner tl"></div><div class="r-corner tr"></div>
+      <div class="r-corner bl"></div><div class="r-corner br"></div>
+      <div class="r-label">R3</div>
+      <div class="r-sub">1-1</div>
+    </button>
+  </div>
+
+  <div id="main">
+    <div id="region-banner">
+      <div class="rb-bg-text">EUROPE</div>
+      <svg class="rb-wave-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 130" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="rwg" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#A7EF43" stop-opacity="0"/>
+            <stop offset="22%" stop-color="#A7EF43" stop-opacity="0.6"/>
+            <stop offset="65%" stop-color="#6CBF00" stop-opacity="0.4"/>
+            <stop offset="100%" stop-color="#A7EF43" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="rwg2" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#A7EF43" stop-opacity="0"/>
+            <stop offset="30%" stop-color="#D0FF8A" stop-opacity="0.25"/>
+            <stop offset="68%" stop-color="#6CBF00" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#A7EF43" stop-opacity="0"/>
+          </linearGradient>
+          <filter id="wglow" x="-10%" y="-100%" width="120%" height="300%">
+            <feGaussianBlur stdDeviation="3.5" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <path id="rw1" d="M-50,96 C220,46 480,148 760,80 S1060,118 1260,72"
+          fill="none" stroke="url(#rwg)" stroke-width="2" filter="url(#wglow)"/>
+        <path id="rw2" d="M-50,114 C220,62 480,164 760,98 S1060,136 1260,90"
+          fill="none" stroke="url(#rwg2)" stroke-width="1.2"/>
+        <polygon class="rb-diamond" points="92,30 106,44 92,58 78,44"
+          fill="none" stroke="rgba(167,239,67,0.4)" stroke-width="1"/>
+        <polygon class="rb-diamond" points="720,22 736,38 720,54 704,38"
+          fill="none" stroke="rgba(130,200,0,0.32)" stroke-width="1" style="animation-delay:1.8s"/>
+      </svg>
+      <img class="rb-logo" src="../assets/vct-emea2027.svg" alt="VCT EMEA">
+      <div class="rb-divider"></div>
+      <div class="rb-info">
+        <span class="rb-label">VCT 2027 · EMEA · Europe</span>
+        <span class="rb-name">EUROPE</span>
+        <span class="rb-sub">Open Qualifier — Swiss Stage</span>
+      </div>
+      <div class="rb-map">
+        <picture>
+          <source srcset="../assets/emea-europe-static.svg" media="(prefers-reduced-motion: reduce)">
+          <img class="rb-eu-map" src="../assets/emea-europe.svg" alt="VCT EMEA Europe Map">
+        </picture>
+      </div>
+      <div class="rb-stats">
+        <div class="rb-stat"><span class="rb-stat-num">16</span><span class="rb-stat-lbl">Teams</span></div>
+        <div class="rb-stat"><span class="rb-stat-num">8</span><span class="rb-stat-lbl">Advance</span></div>
+        <div class="rb-stat"><span class="rb-stat-num">Bo3</span><span class="rb-stat-lbl">Format</span></div>
+      </div>
+    </div>
+    <div id="content"></div>
+  </div>
+</div>
+
+</div><!-- #screen -->
+
+<!-- score overlay -->
+<div id="scoreOverlay">
+  <div id="scoreBox">
+    <div class="sb-header">
+      <span class="sb-title">경기 결과 입력</span>
+      <button class="sb-close" onclick="closeScore()">✕</button>
+    </div>
+    <div class="sb-body">
+      <div class="sb-label">승리 팀 선택</div>
+      <div class="sb-teams">
+        <div class="sb-team" id="sbT1" onclick="selectWinner(1)">
+          <div class="sb-team-logo" id="sbT1Logo"></div>
+          <div><span class="sb-team-abbr" id="sbT1Abbr">TBD</span></div>
+        </div>
+        <div class="sb-team" id="sbT2" onclick="selectWinner(2)">
+          <div class="sb-team-logo" id="sbT2Logo"></div>
+          <div><span class="sb-team-abbr" id="sbT2Abbr">TBD</span></div>
+        </div>
+      </div>
+      <div class="sb-label" style="margin-top:.6rem">스코어 (Bo3)</div>
+      <div style="display:flex;gap:.4rem">
+        <button class="sb-score-opt" id="sopt20" onclick="selectScore('2-0')">2 - 0</button>
+        <button class="sb-score-opt" id="sopt21" onclick="selectScore('2-1')">2 - 1</button>
+      </div>
+    </div>
+    <div class="sb-footer">
+      <button class="sb-btn" onclick="clearResult()">결과 취소</button>
+      <button class="sb-btn primary" onclick="saveResult()">저장</button>
+    </div>
+  </div>
+</div>
+
+<div id="save-toast"></div>
+
+<script src="../auth.js"></script>
+<script>
+
+/* ── CRT off ── */
+function triggerCrtOff(e) {
+  e.preventDefault();
+  const href = e.currentTarget.href;
+  document.getElementById('screen').style.animation = 'crtOff .45s cubic-bezier(.55,0,.85,.06) forwards';
+  setTimeout(() => { location.href = href; }, 420);
+}
+
+/* ── Stars ── */
+(function(){
+  const c = document.getElementById('stars-canvas');
+  const ctx = c.getContext('2d');
+  let stars = [];
+  function resize() {
+    c.width = innerWidth; c.height = innerHeight;
+    stars = Array.from({length:160}, () => ({
+      x: Math.random()*c.width, y: Math.random()*c.height,
+      r: Math.random()*.9+.15, o: Math.random()*.5+.1,
+      s: Math.random()*.4+.1
+    }));
+  }
+  function draw() {
+    ctx.clearRect(0,0,c.width,c.height);
+    const t = Date.now()/1000;
+    stars.forEach(s => {
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(167,239,67,${s.o*(0.5+0.5*Math.sin(t*s.s))})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  resize(); addEventListener('resize', resize); draw();
+})();
+
+/* ── Data ── */
+const EU_BASE  = '../assets/teams/VCT 2027/VCT EMEA/EMEA_OQ/Europe/';
+const TEAMS = {
+  /* Invited */
+  SGE:  {abbr:'SGE',  name:'Eintracht Frankfurt',       logo:EU_BASE+'SGE.png',  invited:true},
+  JL:   {abbr:'JL',   name:'Joblife',                   logo:EU_BASE+'JL.png',   invited:true},
+  MDR:  {abbr:'MDR',  name:'Mandatory',                 logo:EU_BASE+'MDR.png',  invited:true},
+  UCAM: {abbr:'UCAM', name:'UCAM Esports Club',         logo:EU_BASE+'UCAM.png', invited:true},
+  NVJ:  {abbr:'NVJ',  name:'Natus Vincere Junior',      logo:EU_BASE+'NAVI.png', invited:true},
+  MIR:  {abbr:'MIR',  name:'MIR',                       logo:EU_BASE+'MIR.png',  invited:true},
+  EP:   {abbr:'EP',   name:'Enterprise Esports',        logo:EU_BASE+'EP.png',   invited:true},
+  GX:   {abbr:'GX',   name:'GIANTX',                    logo:EU_BASE+'GX.png',   invited:true},
+  /* OQ */
+  AURA: {abbr:'AURA', name:'AURA Esports',              logo:EU_BASE+'AURA.png', invited:false},
+  F9:   {abbr:'F9',   name:'F9 EICAR',                  logo:EU_BASE+'F9.png',   invited:false},
+  MPMT: {abbr:'MPMT', name:'xXxMasterProMegaTeamxXx',  logo:EU_BASE+'MPMT.png', invited:false},
+  PXL:  {abbr:'PXL',  name:'Pixel Lumina',              logo:EU_BASE+'PXL.png',  invited:false},
+  BAR:  {abbr:'BAR',  name:'Barça eSports',             logo:EU_BASE+'BAR.png',  invited:false},
+  WIP:  {abbr:'WIP',  name:'WIP Esports',               logo:EU_BASE+'WIP.png',  invited:false},
+  MSA:  {abbr:'MSA',  name:'La Masia',                  logo:EU_BASE+'MSA.png',  invited:false},
+  CGN:  {abbr:'CGN',  name:'CGN Esports',               logo:EU_BASE+'CGN.png',  invited:false},
+};
+
+/* w: 1=t1 wins, 2=t2 wins, null=TBD | sc: '2-0' or '2-1' */
+const DB_KEY = 'eu_swiss_v1';
+let DATA = {
+  r1: [
+    {t1:'SGE',  t2:'MPMT', w:null, sc:null},
+    {t1:'JL',   t2:'AURA', w:null, sc:null},
+    {t1:'MDR',  t2:'F9',   w:null, sc:null},
+    {t1:'UCAM', t2:'PXL',  w:null, sc:null},
+    {t1:'NVJ',  t2:'BAR',  w:null, sc:null},
+    {t1:'MIR',  t2:'WIP',  w:null, sc:null},
+    {t1:'EP',   t2:'MSA',  w:null, sc:null},
+    {t1:'GX',   t2:'CGN',  w:null, sc:null},
+  ],
+  r2a: [ /* 1-0 pool */
+    {t1:'TBD1', t2:'TBD2', w:null, sc:null},
+    {t1:'TBD3', t2:'TBD4', w:null, sc:null},
+    {t1:'TBD5', t2:'TBD6', w:null, sc:null},
+    {t1:'TBD7', t2:'TBD8', w:null, sc:null},
+  ],
+  r2b: [ /* 0-1 pool */
+    {t1:'TBD9',  t2:'TBD10', w:null, sc:null},
+    {t1:'TBD11', t2:'TBD12', w:null, sc:null},
+    {t1:'TBD13', t2:'TBD14', w:null, sc:null},
+    {t1:'TBD15', t2:'TBD16', w:null, sc:null},
+  ],
+  r3: [ /* 1-1 pool */
+    {t1:'TBD1', t2:'TBD2', w:null, sc:null},
+    {t1:'TBD3', t2:'TBD4', w:null, sc:null},
+    {t1:'TBD5', t2:'TBD6', w:null, sc:null},
+    {t1:'TBD7', t2:'TBD8', w:null, sc:null},
+  ],
+};
+
+function saveData() {
+  try { localStorage.setItem(DB_KEY, JSON.stringify(DATA)); } catch(_){}
+  fetch('/api/data/' + encodeURIComponent(DB_KEY), {
+    method: 'POST', credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ value: JSON.stringify(DATA) }),
+  }).catch(function(){});
+  showSaveToast('ok');
+}
+function loadData() {
+  try {
+    const s = localStorage.getItem(DB_KEY);
+    if (s) DATA = JSON.parse(s);
+  } catch(_){}
+}
+function syncFromServer() {
+  fetch('/api/data/' + encodeURIComponent(DB_KEY), { credentials: 'include' })
+    .then(function(r){ return r.json(); })
+    .then(function(str){
+      if (!str || typeof str !== 'string') return;
+      const parsed = JSON.parse(str);
+      if (!parsed || !parsed.r1) return;
+      DATA = parsed;
+      try { localStorage.setItem(DB_KEY, JSON.stringify(DATA)); } catch(_){}
+      renderContent();
+    })
+    .catch(function(){});
+}
+
+/* ── Records ── */
+function getRecords() {
+  const rec = {};
+  Object.keys(TEAMS).forEach(k => { rec[k] = {w:0,l:0,status:'tbd'}; });
+  [...DATA.r1, ...DATA.r2a, ...DATA.r2b, ...DATA.r3].forEach(m => {
+    if (!m.t1 || !m.t2 || m.w === null || !TEAMS[m.t1] || !TEAMS[m.t2]) return;
+    if (m.w === 1) { rec[m.t1].w++; rec[m.t2].l++; }
+    else           { rec[m.t2].w++; rec[m.t1].l++; }
+  });
+  Object.keys(rec).forEach(k => {
+    const r = rec[k];
+    if (r.w >= 2) r.status = 'adv';
+    else if (r.l >= 2) r.status = 'elim';
+  });
+  return rec;
+}
+
+/* ── Render ── */
+let curRound = 'all';
+
+function showRound(r) {
+  curRound = r;
+  document.querySelectorAll('.r-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-'+r)?.classList.add('active');
+  renderContent();
+}
+
+function renderContent() {
+  const rec = getRecords();
+  let html = '';
+
+  /* standings */
+  const teams = Object.keys(TEAMS).sort((a,b) => {
+    const ra=rec[a], rb=rec[b];
+    if (ra.status==='adv'  && rb.status!=='adv')  return -1;
+    if (rb.status==='adv'  && ra.status!=='adv')  return 1;
+    if (ra.status==='elim' && rb.status!=='elim') return 1;
+    if (rb.status==='elim' && ra.status!=='elim') return -1;
+    return (rb.w-ra.w)||(ra.l-rb.l);
+  });
+  html += `<div class="standings-panel">
+    <div class="standings-header"><span class="standings-title">현재 순위</span></div>
+    <div class="standings-grid">`;
+  teams.forEach(k => {
+    const t=TEAMS[k], r=rec[k];
+    const cls = r.status==='adv'?'adv':r.status==='elim'?'elim':'';
+    html += `<div class="standing-row ${cls}">
+      <div class="st-logo"><img src="${t.logo}" alt="${t.abbr}" onerror="this.style.display='none'"></div>
+      <span class="st-abbr">${t.abbr}</span>
+      <span class="st-record">${r.w}-${r.l}</span>
+      ${r.status==='adv'?'<span class="st-badge adv-badge">ADV</span>':r.status==='elim'?'<span class="st-badge elim-badge">ELIM</span>':''}
+    </div>`;
+  });
+  html += `</div></div>`;
+
+  const showAll = curRound==='all';
+  if (showAll||curRound==='r1') html += renderRound('ROUND 1','0-0 풀 · 8경기',DATA.r1,'r1');
+  if (showAll||curRound==='r2') html += renderR2();
+  if (showAll||curRound==='r3') html += renderRound('ROUND 3','1-1 풀 · 4경기',DATA.r3,'r3');
+
+  document.getElementById('content').innerHTML = html;
+}
+
+function roundStatus(matches) {
+  if (matches.every(m=>m.w===null)) return 'pending';
+  if (matches.every(m=>m.w!==null)) return 'done';
+  return 'live';
+}
+
+function renderRound(title, desc, matches, key) {
+  const st = roundStatus(matches);
+  const cols = matches.length<=4?'g4':'g2';
+  let html = `<div class="bracket-sec">
+    <div class="pc pc-tl"></div><div class="pc pc-tr"></div>
+    <div class="pc pc-bl"></div><div class="pc pc-br"></div>
+    <div class="grp-header">
+      <span class="grp-title">${title}</span>
+      <span class="grp-badge ${st}">${st==='done'?'DONE':st==='live'?'LIVE':'UPCOMING'}</span>
+      <span class="grp-desc">${desc}</span>
+    </div>
+    <div class="panel-body"><div class="match-grid ${cols}">`;
+  matches.forEach((m,i) => { html += renderMatchCard(m,key,i); });
+  html += `</div></div></div>`;
+  return html;
+}
+
+function renderR2() {
+  const all = [...DATA.r2a,...DATA.r2b];
+  const st = all.every(m=>m.w!==null)?'done':all.some(m=>m.w!==null)?'live':'pending';
+  let html = `<div class="bracket-sec">
+    <div class="pc pc-tl"></div><div class="pc pc-tr"></div>
+    <div class="pc pc-bl"></div><div class="pc pc-br"></div>
+    <div class="grp-header">
+      <span class="grp-title">ROUND 2</span>
+      <span class="grp-badge ${st}">${st==='done'?'DONE':st==='live'?'LIVE':'UPCOMING'}</span>
+      <span class="grp-desc">1-0 / 0-1 풀 · 각 4경기</span>
+    </div>
+    <div class="panel-body">
+      <div class="sub-label">1-0 풀</div>
+      <div class="match-grid g4">`;
+  DATA.r2a.forEach((m,i) => { html+=renderMatchCard(m,'r2a',i); });
+  html += `</div><div class="sub-label" style="margin-top:.8rem">0-1 풀</div>
+      <div class="match-grid g4">`;
+  DATA.r2b.forEach((m,i) => { html+=renderMatchCard(m,'r2b',i); });
+  html += `</div></div></div>`;
+  return html;
+}
+
+function renderMatchCard(m, rndKey, idx) {
+  const t1=TEAMS[m.t1], t2=TEAMS[m.t2];
+  const isAdmin = window.vctIsAdmin && window.vctIsAdmin();
+  const hasCls = m.w!==null?'has-result':'';
+
+  if (!t1 || !t2) {
+    return `<div class="match-card" style="opacity:.3">
+      <div class="match-num-row"><span class="match-num-txt">M${idx+1}</span><span class="match-bo-badge">Bo3</span></div>
+      <div class="tbd-note">R1 결과 대기중</div>
+    </div>`;
+  }
+
+  const t1name = encodeURIComponent(t1?.name || m.t1 || 'TBD');
+  const t2name = encodeURIComponent(t2?.name || m.t2 || 'TBD');
+  const matchKey = `${rndKey}_${idx}`;
+  const detailUrl = `eu-swiss-match.html?teamA=${t1name}&teamB=${t2name}&from=eu_swiss&date=${matchKey}`;
+
+  const adminBtn = isAdmin
+    ? `<button class="match-score-btn" onclick="event.stopPropagation();openScore('${rndKey}',${idx})">${m.w!==null?'수정':'결과 입력'}</button>`
+    : '';
+
+  function scoreStr(winSlot, mySlot) {
+    if (m.w===null) return '';
+    if (!m.sc) return m.w===mySlot?'W':'L';
+    const [a,b] = m.sc.split('-').map(Number);
+    return m.w===mySlot ? `${a}` : `${b}`;
+  }
+
+  function teamRow(t, slot) {
+    const win = m.w===slot;
+    return `<div class="mt-row ${win?'win':''}">
+      <div class="mt-logo"><img src="${t.logo}" alt="${t.abbr}" onerror="this.style.display='none'"></div>
+      <div class="mt-info"><span class="mt-abbr">${t.abbr}</span><span class="mt-name">${t.name}</span></div>
+      <span class="mt-score">${scoreStr(m.w,slot)}</span>
+    </div>`;
+  }
+
+  return `<div class="match-card ${hasCls}" onclick="location.href='${detailUrl}'" style="cursor:pointer">
+    <div class="match-num-row">
+      <span class="match-num-txt">M${idx+1}</span>
+      <span class="match-bo-badge">Bo3</span>
+      ${adminBtn}
+    </div>
+    ${teamRow(t1,1)}
+    <div class="match-vs"><div class="match-vs-line"></div><span class="match-vs-txt">VS</span><div class="match-vs-line"></div></div>
+    ${teamRow(t2,2)}
+  </div>`;
+}
+
+/* ── Score overlay ── */
+let _curKey=null, _curIdx=null, _selW=null, _selSc=null;
+
+function openScore(rndKey, idx) {
+  _curKey=rndKey; _curIdx=idx;
+  const rnd = rndKey==='r2a'?DATA.r2a:rndKey==='r2b'?DATA.r2b:DATA[rndKey];
+  const m = rnd[idx];
+  const t1=TEAMS[m.t1], t2=TEAMS[m.t2];
+  if (!t1||!t2) return;
+
+  function setTeam(elId,logoId,abbrId,t,slot) {
+    document.getElementById(logoId).innerHTML = `<img src="${t.logo}" alt="${t.abbr}" onerror="this.style.display='none'" style="width:100%;height:100%;object-fit:contain">`;
+    document.getElementById(abbrId).textContent = t.abbr;
+    document.getElementById(elId).classList.toggle('selected', m.w===slot);
+  }
+  setTeam('sbT1','sbT1Logo','sbT1Abbr',t1,1);
+  setTeam('sbT2','sbT2Logo','sbT2Abbr',t2,2);
+  _selW = m.w; _selSc = m.sc;
+  _updateScoreBtns();
+  document.getElementById('scoreOverlay').classList.add('open');
+}
+
+function selectWinner(slot) {
+  _selW = slot;
+  document.getElementById('sbT1').classList.toggle('selected', slot===1);
+  document.getElementById('sbT2').classList.toggle('selected', slot===2);
+}
+
+function selectScore(sc) {
+  _selSc = sc;
+  _updateScoreBtns();
+}
+
+function _updateScoreBtns() {
+  document.getElementById('sopt20').classList.toggle('selected', _selSc==='2-0');
+  document.getElementById('sopt21').classList.toggle('selected', _selSc==='2-1');
+}
+
+function closeScore() {
+  document.getElementById('scoreOverlay').classList.remove('open');
+  _curKey=null; _curIdx=null; _selW=null; _selSc=null;
+}
+
+function saveResult() {
+  if (_selW===null||_curKey===null) { closeScore(); return; }
+  const rnd = _curKey==='r2a'?DATA.r2a:_curKey==='r2b'?DATA.r2b:DATA[_curKey];
+  rnd[_curIdx].w = _selW;
+  rnd[_curIdx].sc = _selSc;
+  saveData();
+  closeScore();
+  renderContent();
+}
+
+function clearResult() {
+  if (_curKey===null) { closeScore(); return; }
+  const rnd = _curKey==='r2a'?DATA.r2a:_curKey==='r2b'?DATA.r2b:DATA[_curKey];
+  rnd[_curIdx].w = null;
+  rnd[_curIdx].sc = null;
+  saveData();
+  closeScore();
+  renderContent();
+}
+
+function showSaveToast(state) {
+  const t = document.getElementById('save-toast');
+  t.style.display = 'block';
+  t.textContent = state==='ok' ? '✓ 저장됨' : '⚠ 저장 실패';
+  t.style.background = state==='ok' ? '#A7EF43' : '#c00';
+  t.style.color = state==='ok' ? '#060a04' : '#fff';
+  t.style.opacity = '1';
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => { t.style.opacity='0'; }, 2200);
+}
+
+document.getElementById('scoreOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeScore();
+});
+
+/* ── Init ── */
+loadData();
+renderContent();
+syncFromServer();
+window.addEventListener('auth-state-change', renderContent);
+</script>
+</body>
+</html>
