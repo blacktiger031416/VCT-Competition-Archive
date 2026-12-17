@@ -469,6 +469,39 @@ function loadData() {
 /* Utils */
 function win(m) { return m.w===1 ? m.t1 : m.w===2 ? m.t2 : null; }
 
+/* Sync results entered in match detail page (eu-swiss-match.html)
+   Detail page stores: result:{date}|{teamAName}|{teamBName}
+   scoreA / scoreB are the Bo series scores (e.g. "2", "1") */
+function syncFromDetailPage(m, dateKey) {
+  if (m.w !== null) return false; // already have bracket-level result
+  const tA = m.t1 ? (m.t1.name||m.t1.abbr) : 'TBD';
+  const tB = m.t2 ? (m.t2.name||m.t2.abbr) : 'TBD';
+  const rKey = 'result:' + dateKey + '|' + tA + '|' + tB;
+  try {
+    const r = JSON.parse(localStorage.getItem(rKey)||'null');
+    if (!r) return false;
+    const s1 = parseInt(r.scoreA), s2 = parseInt(r.scoreB);
+    if (!isNaN(s1) && !isNaN(s2) && s1 >= 0 && s2 >= 0 && s1 !== s2) {
+      m.s1 = s1; m.s2 = s2; m.w = s1 > s2 ? 1 : 2;
+      return true;
+    }
+  } catch(e) {}
+  return false;
+}
+function syncAllFromDetail() {
+  let changed = false;
+  changed |= syncFromDetailPage(GRP_A.sf1, 'ga_sf1');
+  changed |= syncFromDetailPage(GRP_A.sf2, 'ga_sf2');
+  /* propagate before syncing finals so team names resolve */
+  propagate();
+  changed |= syncFromDetailPage(GRP_A.fin, 'ga_fin');
+  changed |= syncFromDetailPage(GRP_B.sf1, 'gb_sf1');
+  changed |= syncFromDetailPage(GRP_B.sf2, 'gb_sf2');
+  propagate();
+  changed |= syncFromDetailPage(GRP_B.fin, 'gb_fin');
+  if (changed) saveData();
+}
+
 /* Propagate finals */
 function propagate() {
   const wa1=win(GRP_A.sf1), wa2=win(GRP_A.sf2);
@@ -670,9 +703,13 @@ document.getElementById('scoreOverlay').addEventListener('click', e => {
 });
 
 /* Init */
-loadData(); render();
+loadData();
+syncAllFromDetail(); /* sync results entered in match detail page */
+render();
 setTimeout(scaleBrackets, 50);
 addEventListener('resize', () => { render(); setTimeout(scaleBrackets, 50); });
+/* Re-sync when returning from detail page via back-button (page show event) */
+addEventListener('pageshow', () => { loadData(); syncAllFromDetail(); render(); setTimeout(scaleBrackets, 50); });
 </script>
 </body>
 </html>
