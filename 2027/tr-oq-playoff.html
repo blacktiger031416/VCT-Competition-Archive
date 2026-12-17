@@ -75,7 +75,7 @@ body{background:var(--bg);color:var(--txt);font-family:'Barlow',sans-serif}
 
 /* layout */
 #body{flex:1;display:flex;overflow:hidden;min-height:0}
-#main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;
+#main{flex:1;display:flex;flex-direction:column;overflow-y:auto;min-width:0;
   background:linear-gradient(to bottom,rgba(8,14,4,.5) 0%,transparent 200px)}
 
 /* region banner */
@@ -137,11 +137,9 @@ body{background:var(--bg);color:var(--txt);font-family:'Barlow',sans-serif}
 .tab-pill{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:9px;
   color:rgba(167,239,67,.3);letter-spacing:.06em}
 
-/* content */
+/* content — scrollable */
 #content{
-  flex:1;min-height:0;
-  padding:.9rem 1.2rem;
-  overflow:hidden;
+  padding:.9rem 1.2rem 2rem;
   background-image:radial-gradient(circle,rgba(167,239,67,.025) 1px,transparent 1px);
   background-size:30px 30px}
 
@@ -152,7 +150,8 @@ body{background:var(--bg);color:var(--txt);font-family:'Barlow',sans-serif}
   background:linear-gradient(135deg,rgba(8,16,4,.88) 0%,rgba(5,10,2,.78) 100%);
   backdrop-filter:blur(16px);overflow:hidden;
   box-shadow:0 14px 55px rgba(0,0,0,.62),inset 0 1px 0 rgba(167,239,67,.18);
-  position:relative;min-height:0;height:100%}
+  position:relative;margin-bottom:1.2rem}
+.grp-section:last-child{margin-bottom:0}
 .grp-section::before{content:'';position:absolute;inset:0;pointer-events:none;
   background:repeating-linear-gradient(to bottom,rgba(167,239,67,.005) 0,rgba(167,239,67,.005) 1px,transparent 1px,transparent 5px)}
 .pc{position:absolute;z-index:3}
@@ -173,8 +172,8 @@ body{background:var(--bg);color:var(--txt);font-family:'Barlow',sans-serif}
   color:rgba(167,239,67,.4);letter-spacing:.06em;text-transform:uppercase}
 
 /* bracket body */
-.grp-body{flex:1;min-height:0;display:flex;align-items:center;
-  padding:0 1rem;position:relative;z-index:1;overflow:hidden}
+.grp-body{display:flex;align-items:flex-start;
+  padding:1rem 1rem 1.2rem;position:relative;z-index:1;overflow:visible}
 .bracket-outer{overflow:visible;padding:.4rem 0 .2rem;width:100%}
 .bracket-rnd-labels{display:flex;padding:4px 0 8px}
 .bcol-label{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;
@@ -373,8 +372,7 @@ body{background:var(--bg);color:var(--txt);font-family:'Barlow',sans-serif}
 
       <!-- Stage tabs -->
       <div id="tabs-bar">
-        <button class="tab-btn active" data-tab="a" onclick="switchTab('a')">▲ GROUP A</button>
-        <button class="tab-btn" data-tab="b" onclick="switchTab('b')">▲ GROUP B</button>
+        <button class="tab-btn active" data-tab="gs" onclick="switchTab('gs')">▲ 그룹 스테이지</button>
         <button class="tab-btn" data-tab="po" onclick="switchTab('po')">★ PLAYOFFS</button>
         <div class="tab-pill">조별 2팀씩 → Playoffs · 최종 1팀 → KickOff</div>
       </div>
@@ -614,7 +612,7 @@ function getMatch(key) {
 }
 
 /* Tab state */
-let _tab = 'a';
+let _tab = 'gs';
 function switchTab(t) {
   _tab = t;
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
@@ -827,13 +825,11 @@ function renderPlayoffBracket(slotH) {
     </div>`;
 }
 
+const SLOT_H = 130; // fixed slotH — page scrolls, no need to fit viewport
+
 function render() {
   propagate();
-  const topH    = document.getElementById('topbar').offsetHeight;
-  const bannerH = document.getElementById('region-banner').offsetHeight;
-  const tabsH   = document.getElementById('tabs-bar').offsetHeight;
-  const avail   = window.innerHeight - topH - bannerH - tabsH - 56;
-  const slotH   = Math.max(110, Math.round((avail - CARD_H - 40) / 2));
+  const slotH = SLOT_H;
 
   const badgeA  = 'EF · FF · MISA · GS';
   const badgeB  = 'PCF · BJK · TT · APAN';
@@ -854,37 +850,37 @@ function render() {
     </div>`;
   }
 
-  if (_tab === 'a') {
+  if (_tab === 'gs') {
     document.getElementById('content').innerHTML =
-      section('GROUP A', badgeA, '조 UB+LB 각 1팀 → PLAYOFFS', renderGroupBracket(GRP_A, slotH), 'a');
-  } else if (_tab === 'b') {
-    document.getElementById('content').innerHTML =
+      section('GROUP A', badgeA, '조 UB+LB 각 1팀 → PLAYOFFS', renderGroupBracket(GRP_A, slotH), 'a') +
       section('GROUP B', badgeB, '조 UB+LB 각 1팀 → PLAYOFFS', renderGroupBracket(GRP_B, slotH), 'b');
   } else {
     document.getElementById('content').innerHTML =
       section('PLAYOFFS', badgePO, '단 1팀 → EMEA KICKOFF', renderPlayoffBracket(slotH), 'po');
   }
-  setTimeout(scaleBracket, 50);
+  setTimeout(scaleBrackets, 50);
 }
 
-function scaleBracket() {
-  const id = _tab==='a'?'a' : _tab==='b'?'b' : 'po';
-  const outer = document.getElementById('brk-outer-'+id);
-  if (!outer) return;
-  const inner = outer.querySelector('.bracket-inner');
-  if (!inner) return;
-  const body = outer.closest('.grp-body');
-  const avail = body ? body.clientWidth - 32 : outer.parentElement.clientWidth - 32;
-  const brkW = inner.offsetWidth;
-  if (brkW > avail && avail > 0) {
-    const sc = avail / brkW;
-    outer.style.transformOrigin = 'top left';
-    outer.style.transform = `scale(${sc})`;
-    outer.style.height = (inner.offsetHeight * sc) + 'px';
-  } else {
-    outer.style.transform = '';
-    outer.style.height = '';
-  }
+function scaleBrackets() {
+  const ids = _tab === 'gs' ? ['a','b'] : ['po'];
+  ids.forEach(id => {
+    const outer = document.getElementById('brk-outer-'+id);
+    if (!outer) return;
+    const inner = outer.querySelector('.bracket-inner');
+    if (!inner) return;
+    const body = outer.closest('.grp-body');
+    const avail = body ? body.clientWidth - 32 : outer.parentElement.clientWidth - 32;
+    const brkW = inner.offsetWidth;
+    if (brkW > avail && avail > 0) {
+      const sc = avail / brkW;
+      outer.style.transformOrigin = 'top left';
+      outer.style.transform = `scale(${sc})`;
+      outer.style.height = (inner.offsetHeight * sc) + 'px';
+    } else {
+      outer.style.transform = '';
+      outer.style.height = '';
+    }
+  });
 }
 
 /* Score Modal */
@@ -932,11 +928,11 @@ document.getElementById('scoreOverlay').addEventListener('click', e => {
 });
 
 /* Full refresh */
-function fullRefresh() { loadData(); syncAllFromDetail(); render(); setTimeout(scaleBracket, 50); }
+function fullRefresh() { loadData(); syncAllFromDetail(); render(); setTimeout(scaleBrackets, 50); }
 
 /* Init */
 fullRefresh();
-addEventListener('resize', () => { render(); setTimeout(scaleBracket, 50); });
+addEventListener('resize', () => { render(); setTimeout(scaleBrackets, 50); });
 addEventListener('pageshow', () => { fullRefresh(); });
 addEventListener('visibilitychange', () => { if (document.visibilityState==='visible') fullRefresh(); });
 addEventListener('pagehide', () => { saveData(); });
