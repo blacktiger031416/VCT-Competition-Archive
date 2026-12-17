@@ -2917,8 +2917,8 @@ function _loadRoster(teamFullName, code) {
     return null;
   };
   /* 출처에 따라 우선 조회 지역 결정 */
-  var _primeRegion  = (MATCH_FROM === 'tr_oq_playoff') ? 'tr'  : 'eu';
-  var _secondRegion = (MATCH_FROM === 'tr_oq_playoff') ? 'eu'  : 'tr';
+  var _isTR = (MATCH_FROM === 'tr_oq_playoff');
+  var _primeRegion = _isTR ? 'tr' : 'eu';
   var _regionAbbr = code;
   if (_regionAbbr) {
     /* 1순위 지역 (TR OQ → tr, 나머지 → eu) */
@@ -2926,11 +2926,13 @@ function _loadRoster(teamFullName, code) {
     if (_rPv2) { var _rPvR = _parseRoster(_rPv2); if (_rPvR && _rPvR.length) return _rPvR; }
     var _rPcm = localStorage.getItem("vct27_roster_" + _primeRegion + "_" + _regionAbbr);
     if (_rPcm) { var _rPcmR = _parseRoster(_rPcm); if (_rPcmR && _rPcmR.length) return _rPcmR; }
-    /* 2순위 지역 폴백 */
-    var _rSv2 = localStorage.getItem("vct27_roster_v2_" + _secondRegion + "_" + _regionAbbr);
-    if (_rSv2) { var _rSvR = _parseRoster(_rSv2); if (_rSvR && _rSvR.length) return _rSvR; }
-    var _rScm = localStorage.getItem("vct27_roster_" + _secondRegion + "_" + _regionAbbr);
-    if (_rScm) { var _rScmR = _parseRoster(_rScm); if (_rScmR && _rScmR.length) return _rScmR; }
+    /* TR OQ는 EU 폴백 없음 (다른 대회 로스터가 오염되는 것 방지) */
+    if (!_isTR) {
+      var _rSv2 = localStorage.getItem("vct27_roster_v2_tr_" + _regionAbbr);
+      if (_rSv2) { var _rSvR = _parseRoster(_rSv2); if (_rSvR && _rSvR.length) return _rSvR; }
+      var _rScm = localStorage.getItem("vct27_roster_tr_" + _regionAbbr);
+      if (_rScm) { var _rScmR = _parseRoster(_rScm); if (_rScmR && _rScmR.length) return _rScmR; }
+    }
   }
   /* Americas V2 로스터 모달 키 호환 (vct27_roster_v2_na_) */
   var _krAbbr = _KR_ABBR_MAP[teamFullName] || _KR_ABBR_MAP[code] || code;
