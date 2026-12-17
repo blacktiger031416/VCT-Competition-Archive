@@ -516,7 +516,7 @@ function mkCard(m, key, label, bo) {
 
 /* Bracket renderer — slot heights computed from available space */
 function renderGroupBracket(grp, slotH) {
-  const CARD_H = Math.round(slotH * .7);
+  const CARD_H = 92; /* actual DOM card height: num-bar(18) + 2×row(34) + sep(1) + border(2) + padding */
   const BRK_H  = 2 * slotH;
   const BRK_W  = 3 * COL - CONN_W; /* 620 */
   const c  = 'rgba(167,239,67,.2)';
@@ -574,8 +574,8 @@ function render() {
   /* Estimate slotH from viewport */
   const topH   = document.getElementById('topbar').offsetHeight;
   const bannerH= document.getElementById('region-banner').offsetHeight;
-  const avail  = window.innerHeight - topH - bannerH - 48; /* 48 for content padding & header rows */
-  const slotH  = Math.max(80, Math.round((avail / 2) * .44)); /* 2 groups, 2 slots each */
+  const avail  = window.innerHeight - topH - bannerH - 56; /* grp header + content padding */
+  const slotH  = Math.max(130, Math.round(avail / 2)); /* 2 slots per group, min 130px */
 
   document.getElementById('content').innerHTML =
     renderSection(GRP_A, slotH) + renderSection(GRP_B, slotH);
