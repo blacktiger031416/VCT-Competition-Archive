@@ -448,7 +448,7 @@ const GRP_B = {
 };
 
 /* Persist */
-const DB_KEY = 'eu_oq_playoff_v1';
+const DB_KEY = 'vct27_eu_oq_playoff_v1';
 function saveData() {
   function snap(m) { return {w:m.w, s1:m.s1, s2:m.s2}; }
   try { localStorage.setItem(DB_KEY, JSON.stringify({
@@ -456,13 +456,18 @@ function saveData() {
     gb_sf1:snap(GRP_B.sf1), gb_sf2:snap(GRP_B.sf2), gb_fin:snap(GRP_B.fin),
   })); } catch(e) {}
 }
+function _apMatch(m, snap) {
+  if (!snap) return;
+  m.w  = snap.w  !== undefined ? snap.w  : null;
+  m.s1 = snap.s1 !== undefined ? snap.s1 : null;
+  m.s2 = snap.s2 !== undefined ? snap.s2 : null;
+}
 function loadData() {
   try {
-    const s = localStorage.getItem(DB_KEY); if(!s) return;
+    const s = localStorage.getItem(DB_KEY); if (!s) return;
     const d = JSON.parse(s);
-    function ap(m,k) { if(d[k]) {m.w=d[k].w; m.s1=d[k].s1; m.s2=d[k].s2;} }
-    ap(GRP_A.sf1,'ga_sf1'); ap(GRP_A.sf2,'ga_sf2'); ap(GRP_A.fin,'ga_fin');
-    ap(GRP_B.sf1,'gb_sf1'); ap(GRP_B.sf2,'gb_sf2'); ap(GRP_B.fin,'gb_fin');
+    _apMatch(GRP_A.sf1, d.ga_sf1); _apMatch(GRP_A.sf2, d.ga_sf2); _apMatch(GRP_A.fin, d.ga_fin);
+    _apMatch(GRP_B.sf1, d.gb_sf1); _apMatch(GRP_B.sf2, d.gb_sf2); _apMatch(GRP_B.fin, d.gb_fin);
   } catch(e) {}
 }
 
