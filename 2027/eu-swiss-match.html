@@ -2247,6 +2247,7 @@ var MATCH_KEY = (function() {
 
 var _KLP = "../assets/teams/VCT 2027/VCT EMEA/EMEA_OQ/Europe/";
 var _TRLP = "../assets/teams/VCT 2027/VCT EMEA/EMEA_OQ/Turkey/";
+var _MNLP = "../assets/teams/VCT 2027/VCT EMEA/EMEA_OQ/MENA/";
 var _BLP = "../assets/teams/VCT 2027/Base_Logo.png";
 var _TC = {
   /* EU Swiss OQ 16팀 */
@@ -2258,7 +2259,9 @@ var _TC = {
   /* TR OQ Playoff 8팀 */
   "Eternal Fire":"EF","PCIFIC Esports":"PCF","Fire Flux Esports":"FF",
   "Beşiktaş Esports":"BJK","Misa Esports":"MISA","Trigon Titans":"TT",
-  "Galatasaray Esports":"GS","team apanthe":"APAN"
+  "Galatasaray Esports":"GS","team apanthe":"APAN",
+  /* MENA OQ Playoff 4팀 */
+  "Mix My Miks":"MMM","No Org No Problem":"NONP","Stallions Esports":"STS","Gamax Esports":"GMX"
 };
 var _TL = {
   "Eintracht Frankfurt":      _KLP+"SGE.png",
@@ -2285,7 +2288,12 @@ var _TL = {
   "Misa Esports":             _TRLP+"MISA.png?v=2",
   "Trigon Titans":            _TRLP+"TT.png?v=2",
   "Galatasaray Esports":      _TRLP+"GS.png",
-  "team apanthe":             _TRLP+"APAN.png"
+  "team apanthe":             _TRLP+"APAN.png",
+  /* MENA OQ Playoff 4팀 */
+  "Mix My Miks":              _MNLP+"MIX.png",
+  "No Org No Problem":        _MNLP+"NO O.png",
+  "Stallions Esports":        _MNLP+"STS.png",
+  "Gamax Esports":            _MNLP+"GMX.png"
 };
 var _TCo = {
   "Eintracht Frankfurt":      "#E1000F",
@@ -2312,7 +2320,12 @@ var _TCo = {
   "Misa Esports":             "#D4AF37",
   "Trigon Titans":            "#25F4F4",
   "Galatasaray Esports":      "#A9172E",
-  "team apanthe":             "#CCCCCC"
+  "team apanthe":             "#CCCCCC",
+  /* MENA OQ Playoff 4팀 */
+  "Mix My Miks":              "#B51F2D",
+  "No Org No Problem":        "#64748B",
+  "Stallions Esports":        "#F59B42",
+  "Gamax Esports":            "#CCFF00"
 };
 var _TW  = {};
 
@@ -2340,6 +2353,7 @@ var _fromMap = {
   kr_oq1:         { href: './kr-oq1-qualifier.html',  label: 'KR OQ1 브래킷',     leagueTag: 'VCT 2027 · EMEA · EU SWISS' },
   kr_oq_playoff:  { href: './kr-oq-playoff.html',     label: 'KR OQ Playoff 브래킷', leagueTag: 'VCT 2027 · EMEA · EU SWISS' },
   tr_oq_playoff:  { href: './tr-oq-playoff.html',     label: 'TR OQ Playoff',        leagueTag: 'VCT 2027 · EMEA · TR OQ PLAYOFF' },
+  mena_oq_playoff:{ href: './mena-oq-playoff.html',   label: 'MENA OQ Playoff',      leagueTag: 'VCT 2027 · EMEA · MENA OQ PLAYOFF' },
 };
 var _fromDefault = { href: './eu-swiss.html', label: 'EU Swiss Stage', leagueTag: 'VCT 2027 · EMEA · EU SWISS' };
 var _fromInfo = _fromMap[MATCH_FROM] || _fromDefault;
@@ -2917,8 +2931,9 @@ function _loadRoster(teamFullName, code) {
     return null;
   };
   /* 출처에 따라 우선 조회 지역 결정 */
-  var _isTR = (MATCH_FROM === 'tr_oq_playoff');
-  var _primeRegion = _isTR ? 'tr' : 'eu';
+  var _OQ_REG = {tr_oq_playoff:'tr', mena_oq_playoff:'mena'}[MATCH_FROM];
+  var _isTR = !!_OQ_REG;
+  var _primeRegion = _OQ_REG || 'eu';
   var _regionAbbr = code;
   if (_regionAbbr) {
     /* 1순위 지역 (TR OQ → tr, 나머지 → eu) */
@@ -3390,6 +3405,21 @@ function applyMatchUI() {
     if (_rbMap) {
       _rbMap.src = '../assets/emea-turkiye.svg';
       _rbMap.alt = 'VCT EMEA Türkiye';
+    }
+  }
+  if (MATCH_FROM === 'mena_oq_playoff') {
+    var _mbBg  = document.querySelector('.rb-bg-text');
+    var _mbLbl = document.querySelector('.rb-label');
+    var _mbNm  = document.querySelector('.rb-name');
+    var _mbSub = document.querySelector('.rb-sub');
+    var _mbMap = document.querySelector('.rb-kr-map');
+    if (_mbBg)  _mbBg.textContent  = 'MENA';
+    if (_mbLbl) _mbLbl.textContent = 'VCT 2027 · MENA OQ';
+    if (_mbNm)  _mbNm.textContent  = 'MENA';
+    if (_mbSub) _mbSub.textContent = 'MENA OQ Playoff';
+    if (_mbMap) {
+      _mbMap.src = '../assets/emea-mena.svg';
+      _mbMap.alt = 'VCT EMEA MENA';
     }
   }
 
@@ -3971,8 +4001,9 @@ function openRosterPicker(mapIdx, playerIdx) {
       return null;
     };
     /* TR OQ: tr 키 우선, 없으면 즉시 반환 (EU 2026 로스터 오염 방지) */
-    var _isPT = (MATCH_FROM === 'tr_oq_playoff');
-    var _primeReg = _isPT ? 'tr' : 'eu';
+    var _OQ_REG2 = {tr_oq_playoff:'tr', mena_oq_playoff:'mena'}[MATCH_FROM];
+    var _isPT = !!_OQ_REG2;
+    var _primeReg = _OQ_REG2 || 'eu';
     var _p1v2 = localStorage.getItem('vct27_roster_v2_' + _primeReg + '_' + teamCode);
     if (_p1v2) { var _p1R = _pr(_p1v2); if (_p1R && _p1R.length) return _p1R; }
     var _p1cm = localStorage.getItem('vct27_roster_' + _primeReg + '_' + teamCode);
