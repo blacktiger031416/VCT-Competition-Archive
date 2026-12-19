@@ -223,6 +223,10 @@ body::after{content:'';position:fixed;inset:0;
 .sb-btn.confirm:hover{background:rgba(0,210,190,.22)}
 .sb-btn.reset{background:rgba(255,80,80,.07);color:rgba(255,120,120,.7);border-color:rgba(255,80,80,.2)}
 .sb-btn.reset:hover{background:rgba(255,80,80,.14)}
+.sb-wf-wrap{display:flex;gap:.5rem}
+.sb-btn.wf{background:rgba(255,160,60,.08);color:rgba(255,180,90,.9);border-color:rgba(255,160,60,.3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-btn.wf:hover{background:rgba(255,160,60,.18)}
+.sb-btn.wf:disabled{opacity:.4;cursor:default}
 
 /* region banner — identical to OQ qualifier */
 #region-banner{
@@ -356,6 +360,11 @@ body::after{content:'';position:fixed;inset:0;
           <input type="number" class="sb-round-input" id="sbS2" min="0" max="9" placeholder="0" oninput="onScoreInput()">
           <div class="sb-round-tname" id="sbT2name">-</div>
         </div>
+      </div>
+      <div class="sb-label" style="margin:.9rem 0 .5rem">부전승 / 기권 (W · FF)</div>
+      <div class="sb-wf-wrap">
+        <button class="sb-btn wf" id="sbWF1" onclick="setWalkover(1)">-</button>
+        <button class="sb-btn wf" id="sbWF2" onclick="setWalkover(2)">-</button>
       </div>
     </div>
     <div class="sb-footer">
@@ -626,8 +635,12 @@ function openModal(key) {
   const maxW = Math.ceil(bo / 2);
   document.getElementById('sbT1name').textContent = m.t1?.abbr||'TBD';
   document.getElementById('sbT2name').textContent = m.t2?.abbr||'TBD';
-  document.getElementById('sbS1').value = m.s1!=null?m.s1:'';
-  document.getElementById('sbS2').value = m.s2!=null?m.s2:'';
+  document.getElementById('sbS1').value = typeof m.s1==='number'?m.s1:'';
+  document.getElementById('sbS2').value = typeof m.s2==='number'?m.s2:'';
+  document.getElementById('sbWF1').textContent = (m.t1?.abbr||'TBD')+' W · '+(m.t2?.abbr||'TBD')+' FF';
+  document.getElementById('sbWF2').textContent = (m.t2?.abbr||'TBD')+' W · '+(m.t1?.abbr||'TBD')+' FF';
+  document.getElementById('sbWF1').disabled = !m.t1 || !m.t2;
+  document.getElementById('sbWF2').disabled = !m.t1 || !m.t2;
   document.getElementById('sbS1').max = maxW;
   document.getElementById('sbS2').max = maxW;
   /* Bo 뱃지 */
@@ -659,6 +672,14 @@ function onScoreInput() {
     i1.className='sb-round-input'+(s1>s2?' win':'');
     i2.className='sb-round-input'+(s2>s1?' win':'');
   }
+}
+function setWalkover(side) {
+  const m=getMatch(_curKey);
+  if (!m || !m.t1 || !m.t2) return;
+  m.s1 = side===1 ? 'W' : 'FF';
+  m.s2 = side===2 ? 'W' : 'FF';
+  m.w = side;
+  saveState(); closeScoreModal(); render();
 }
 function confirmScore() {
   const m=getMatch(_curKey);
