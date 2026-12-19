@@ -237,6 +237,8 @@
     el.textContent = text;
 
     var basePx = parseFloat(getComputedStyle(el).fontSize);
+    /* 기본 글자가 작은 지역(EMEA식 소형 배너)에서는 최솟값이 기본 크기보다 커져 오히려 넘치므로 상대값으로 제한 */
+    var TEAM_MIN_PX = Math.min(12, basePx * 0.6);
 
     /* 공백 위치 수집 */
     var spaces = [];
