@@ -1581,16 +1581,30 @@ const OQ_STAGE_DATA = (function(){
         ]},
     ]},
     cn:{stages:[
-      {key:'threshold', name:'THRESHOLD', meta:'13팀 참가 · 상위 4팀 KickOff 진출',
-        total:13, invites:2,
-        desc:'CN 오픈 퀄리파이어 · 상위 4팀 → KickOff 본선 진출',
-        rosterRegion:'cn', rosterDispatch:'',
-        invitedTeams:[
-          {abbr:'DRG',  name:'Dragon Ranger Gaming', logo:`${CN_OQ}/DRG.png`,  color:'#2E60F9', badge:'CONFIRMED'},
-          {abbr:'NOVA', name:'NOVA Esports',          logo:`${CN_OQ}/NOVA.png`, color:'#A455BA', badge:'CONFIRMED'},
-        ],
-        oqTeams: CN_OQ_TEAMS.filter(t => t.abbr !== 'DRG' && t.abbr !== 'NOVA'),
-      },
+      {key:'thr1', name:'CHINA THRESHOLD<br>WEEK 1', meta:'12팀 참가',
+        total:12, invites:0,
+        desc:'China Threshold Week 1',
+        rosterRegion:'cn', rosterDispatch:''},
+      {key:'thr2', name:'CHINA THRESHOLD<br>WEEK 2', meta:'12팀 참가',
+        total:12, invites:0,
+        desc:'China Threshold Week 2',
+        rosterRegion:'cn', rosterDispatch:''},
+      {key:'pq_group', name:'PRO QUALIFIER<br>GROUP STAGE', meta:'16팀 참가',
+        total:16, invites:0,
+        desc:'China National Tournament Season 7<br>Pro Qualifier Group Stage',
+        rosterRegion:'cn', rosterDispatch:''},
+      {key:'pq_po', name:'PRO QUALIFIER<br>PLAYOFFS', meta:'8팀 참가',
+        total:8, invites:0,
+        desc:'China National Tournament Season 7<br>Pro Qualifier PlayOffs',
+        rosterRegion:'cn', rosterDispatch:''},
+      {key:'fin_cq', name:'FINALS<br>CLOSED QUALIFIER', meta:'16팀 참가',
+        total:16, invites:0,
+        desc:'China National Tournament Season 7<br>Finals Closed Qualifier',
+        rosterRegion:'cn', rosterDispatch:''},
+      {key:'fin_po', name:'FINALS<br>PLAYOFFS', meta:'8팀 참가',
+        total:8, invites:0,
+        desc:'China National Tournament Season 7<br>Finals PlayOffs',
+        rosterRegion:'cn', rosterDispatch:''},
     ]},
     oce:{stages:[
       {key:'oq',     name:'OPEN<br>QUALIFIER', meta:'오픈 브래킷 · 1위 LCQ 진출', invites:0,desc:'오픈 브래킷 · 상위 4팀 → OQ Playoffs 진출', hideTeams:true},
@@ -1985,6 +1999,28 @@ function buildOQStageContentHTML(stage, color) {
     ${teamsSection}`;
 }
 
+/* 단계가 4개 이상이면 한 줄에 3단계씩 나눠서 표시 */
+function wrapFlowRows(flowHTML, n) {
+  if (n <= 3) return `<div class="oq-stage-flow">${flowHTML}</div>`;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = flowHTML;
+  const kids = [...tmp.children];
+  const items = [];               /* [card, conn, card, conn, ...] */
+  const cards = kids.filter(k => k.classList.contains('oq-stage-card'));
+  const conns = kids.filter(k => k.classList.contains('oq-stage-conn'));
+  let html = '';
+  for (let r = 0; r * 3 < cards.length; r++) {
+    let row = '';
+    for (let i = r*3; i < Math.min(cards.length, r*3+3); i++) {
+      if (i > r*3) row += conns[i-1].outerHTML;
+      row += cards[i].outerHTML;
+    }
+    /* 마지막 줄이 3개보다 적으면 빈 칸으로 폭 맞춤 */
+    html += `<div class="oq-stage-flow" style="${r>0?'margin-top:10px':''}">${row}</div>`;
+  }
+  return html;
+}
+
 function buildOQPanelHTML(data, color, activeIdx) {
   let flowHTML = '';
   data.stages.forEach((s, i) => {
@@ -2018,7 +2054,7 @@ function buildOQPanelHTML(data, color, activeIdx) {
   return `<div class="oq-panel">
     <div class="oq-stage-header">
       <div class="oq-structure-label">TOURNAMENT STRUCTURE</div>
-      <div class="oq-stage-flow">${flowHTML}</div>
+      ${wrapFlowRows(flowHTML, data.stages.length)}
     </div>
     <div class="oq-content" id="oqContent" style="--mc:${color}">${buildOQStageContentHTML(data.stages[activeIdx], color)}</div>
   </div>`;
