@@ -2036,8 +2036,10 @@ function updateMapCards() {
 
 function changeMapCount(delta) {
   var maxMaps = currentBo;
+  var _prevCount = activeMapCount;
   activeMapCount = Math.min(maxMaps, Math.max(1, activeMapCount + delta));
-  if (delta > 0) initMapCard(activeMapCount);
+  /* 한 번에 여러 맵이 늘어나도(예: 1→5) 중간 맵(4 등)까지 모두 초기화 */
+  for (var _n = _prevCount + 1; _n <= activeMapCount; _n++) initMapCard(_n);
   updateMapCards();
 }
 
