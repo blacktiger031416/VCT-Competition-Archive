@@ -344,7 +344,7 @@ var CSS = `
 
 /* 메인 슬롯 바: 팀 컬러 연동 */
 .cnrm .cap-bars i.filled { background: var(--team); box-shadow: 0 0 8px color-mix(in srgb, var(--team) 55%, transparent); }
-.cnrm .capacity b { color: color-mix(in srgb, var(--team) 35%, #ffffff); }
+.cnrm .capacity b { color: #FF2244; }
 `;
 
 /* ── CSS 주입 ── */
