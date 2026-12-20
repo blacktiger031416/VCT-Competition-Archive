@@ -112,6 +112,9 @@ body::after{content:'';position:fixed;inset:0;
   display:flex;align-items:center;justify-content:space-between}
 .bcard-edit-hint{font-size:7px;letter-spacing:.08em;color:rgba(0,210,190,.4)}
 .bcard.has-result .bcard-edit-hint{color:rgba(0,210,190,.55)}
+.bcard-bo{font-family:'Barlow Condensed',sans-serif;font-size:7px;font-weight:700;
+  letter-spacing:.08em;padding:1px 4px;border-radius:1px;margin-right:4px}
+.bcard-bo.bo5{color:rgba(220,180,255,.75);border:1px solid rgba(220,180,255,.2);background:rgba(220,180,255,.06)}
 .bcard-admin-btn{font-family:'Barlow Condensed',sans-serif;font-size:7px;font-weight:700;
   letter-spacing:.06em;cursor:pointer;float:right;
   color:rgba(255,180,60,.8);background:rgba(255,160,30,.08);
@@ -393,7 +396,7 @@ const UB_SF  = [
 const UB_F   = [mkM()];
 const LB_R1  = [mkM()];
 const LB_F   = [mkM()];
-const GF     = [mkM()];
+const GF     = [{ t1:null, t2:null, s1:null, s2:null, w:null, bo:5, gf:true }];
 
 /* Propagate */
 function win(m)  { return m.w===1 ? m.t1 : m.w===2 ? m.t2 : null; }
@@ -432,17 +435,19 @@ function cardRow(tm, side, m) {
   </div>`;
 }
 
-function mkCard(m, key, label, bo) {
+function mkCard(m, key, label) {
+  const bo = m.bo || 3;
   const hasRes = m.w !== null;
   const admin = isAdmin();
   const tA = encodeURIComponent(m.t1?.name || m.t1?.abbr || 'TBD');
   const tB = encodeURIComponent(m.t2?.name || m.t2?.abbr || 'TBD');
-  const detailUrl = `oce-oq-playoff-match.html?teamA=${tA}&teamB=${tB}&from=oce_oq_playoff&date=${key}${bo===5?'&bo5=1':''}`;
+  const detailUrl = `oce-oq-playoff-match.html?teamA=${tA}&teamB=${tB}&from=oce_oq_playoff&date=${key}${bo===5?'&bo5=1'+(m.gf?'&gf=1':''):''}`;
+  const boBadge = bo===5 ? `<span class="bcard-bo bo5">Bo5</span>` : '';
   const adminBtn = admin
     ? `<button class="bcard-admin-btn" onclick="event.stopPropagation();openModal('${key}')">${hasRes?'수정':'결과 입력'}</button>`
     : '';
   return `<div class="bcard${hasRes?' has-result':''}" onclick="location.href='${detailUrl}'" style="cursor:pointer">
-    <div class="bcard-num">${label}${adminBtn}</div>
+    <div class="bcard-num">${boBadge}${label}${adminBtn}</div>
     ${cardRow(m.t1,1,m)}<div class="bcard-sep"></div>${cardRow(m.t2,2,m)}
   </div>`;
 }
