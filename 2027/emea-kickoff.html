@@ -472,8 +472,8 @@ function crow(tm,side,m){
 function mcard(m,key,label){
   const bo=m.bo||3;
   const bb=bo===5?`<span class="bcard-bo bo5">Bo5</span>`:'';
-  const ab=`<button class="bcard-admin-btn" onclick="event.stopPropagation();openModal('${key}')">${m.w!==null?'수정':'결과 입력'}</button>`;
-  const ca=` onclick="openModal('${key}')" style="cursor:pointer"`;
+  const ab=!isAdmin()?'':`<button class="bcard-admin-btn" onclick="event.stopPropagation();openModal('${key}')">${m.w!==null?'수정':'결과 입력'}</button>`;
+  const ca=isAdmin()?` onclick="openModal('${key}')" style="cursor:pointer"`:'';
   return `<div class="bcard${m.w!==null?' has-result':''}"${ca}>
     <div class="bcard-num">${bb}${label}${ab}</div>
     ${crow(m.t1,1,m)}<div class="bcard-sep"></div>${crow(m.t2,2,m)}
@@ -637,9 +637,11 @@ function getMatch(key){
   return mp[key]||null;
 }
 
+function isAdmin() { return !!(window.vctIsAdmin && window.vctIsAdmin()); }
 /* Score Modal */
 let _mk=null;
 function openModal(key){
+  if(!isAdmin())return;
   const m=getMatch(key); if(!m)return;
   _mk=key;
   document.getElementById('sbTitle').textContent=key.replace(/_/g,' ').toUpperCase();
@@ -667,6 +669,7 @@ function onScoreInput(){
   });
 }
 function confirmScore(){
+  if(!isAdmin())return;
   if(!_mk)return;
   const m=getMatch(_mk); if(!m)return;
   const s1=parseInt(document.getElementById('sbS1').value);
@@ -676,6 +679,7 @@ function confirmScore(){
   closeScoreModal();saveData();render();
 }
 function resetCurrentMatch(){
+  if(!isAdmin())return;
   if(!_mk)return;
   const m=getMatch(_mk); if(!m)return;
   m.s1=null;m.s2=null;m.w=null;
@@ -696,5 +700,7 @@ document.addEventListener('visibilitychange', function(){
   if(document.visibilityState === 'hidden') saveData();
 });
 </script>
+<script src="../auth.js"></script>
+<script>render();</script>
 </body>
 </html>
