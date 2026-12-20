@@ -394,6 +394,7 @@ function selectSeries(uid) {
   series.roundsRows  = csvData.rounds  ? csvData.rounds.filter(r  => series.matchIds.includes(r.match_id)) : [];
 
   selectedSeries = series;
+  mapOrderOverride = null;
   dryRunOk = false;
   document.getElementById('btn-import').disabled = true;
   document.getElementById('main-empty').style.display = 'none';
@@ -492,6 +493,38 @@ const ROUND_ICON = {
   attack_kill:'⚔', attack_spike:'💥', def_kill:'🛡', def_defuse:'💎', def_timeout:'⏱',
 };
 
+/* ── 맵 순서 (기본: match_id 순, 수동 변경 가능) ── */
+let mapOrderOverride = null; /* match_id 배열 or null(기본) */
+function getSortedMaps(series) {
+  const def = [...series.rows].sort((a, b) => {
+    const idA = parseInt((a.match_id||'').split('-')[2]) || 0;
+    const idB = parseInt((b.match_id||'').split('-')[2]) || 0;
+    return idA - idB;
+  });
+  if (!mapOrderOverride) return def;
+  const byId = Object.fromEntries(def.map(r => [r.match_id, r]));
+  const ordered = mapOrderOverride.filter(id => byId[id]).map(id => byId[id]);
+  def.forEach(r => { if (!ordered.includes(r)) ordered.push(r); });
+  return ordered;
+}
+function moveMap(idx, dir) {
+  if (!selectedSeries) return;
+  const ids = getSortedMaps(selectedSeries).map(r => r.match_id);
+  const j = idx + dir;
+  if (j < 0 || j >= ids.length) return;
+  [ids[idx], ids[j]] = [ids[j], ids[idx]];
+  mapOrderOverride = ids;
+  dryRunOk = false;
+  document.getElementById('btn-import').disabled = true;
+  renderMapsPreview();
+}
+function resetMapOrder() {
+  mapOrderOverride = null;
+  dryRunOk = false;
+  document.getElementById('btn-import').disabled = true;
+  renderMapsPreview();
+}
+
 /* ── 맵 미리보기 렌더링 ── */
 function renderMapsPreview() {
   if (!selectedSeries) return;
@@ -502,11 +535,7 @@ function renderMapsPreview() {
   const chiroTeamB = r0.team_b;
 
   /* 시리즈의 각 맵 행 → mapIdx 순으로 정렬 (match_id의 두 번째 숫자 기준) */
-  const sortedMaps = [...series.rows].sort((a, b) => {
-    const idA = parseInt((a.match_id||'').split('-')[2]) || 0;
-    const idB = parseInt((b.match_id||'').split('-')[2]) || 0;
-    return idA - idB;
-  });
+  const sortedMaps = getSortedMaps(series);
 
   let html = '';
   sortedMaps.forEach((mapRow, mapIdx) => {
@@ -551,7 +580,11 @@ function renderMapsPreview() {
 
     html += `<div class="map-card">
       <div class="map-card-header">
-        <span class="map-name">맵 ${mapIdx+1} — ${mapName}</span>
+        <span class="map-name">맵 ${mapIdx+1} — ${mapName}
+          <button type="button" onclick="moveMap(${mapIdx},-1)" ${mapIdx===0?'disabled':''} title="위로" style="margin-left:10px;padding:2px 8px;cursor:pointer">▲</button>
+          <button type="button" onclick="moveMap(${mapIdx},1)" ${mapIdx===sortedMaps.length-1?'disabled':''} title="아래로" style="padding:2px 8px;cursor:pointer">▼</button>
+          ${mapOrderOverride&&mapIdx===0?'<button type="button" onclick="resetMapOrder()" style="margin-left:8px;padding:2px 8px;cursor:pointer">기본 순서로</button>':''}
+        </span>
         <span class="map-score">
           <span class="score-a">${scoreA}</span>
           <span style="color:var(--text3)"> : </span>
@@ -625,11 +658,7 @@ function buildPayload() {
   const archiveTeamA = roleA === 'a' ? chiroTeamA : chiroTeamB;
   const archiveTeamB = roleA === 'a' ? chiroTeamB : chiroTeamA;
 
-  const sortedMaps = [...series.rows].sort((a, b) => {
-    const idA = parseInt((a.match_id||'').split('-')[2]) || 0;
-    const idB = parseInt((b.match_id||'').split('-')[2]) || 0;
-    return idA - idB;
-  });
+  const sortedMaps = getSortedMaps(series);
 
   const maps = sortedMaps.map((mapRow, mapIdx) => {
     const matchId = mapRow.match_id;
