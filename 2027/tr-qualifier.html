@@ -107,7 +107,7 @@ body::after{content:'';position:fixed;inset:0;
 .g-corner.br{bottom:3px;right:3px;border-width:0 1px 1px 0}
 
 /* ── main ── */
-#main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+#main{flex:1;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;min-width:0}
 
 /* ── bracket nav ── */
 #round-tabs{display:flex;align-items:center;border-bottom:1px solid var(--bdr);
@@ -160,7 +160,7 @@ body::after{content:'';position:fixed;inset:0;
 .bracket-svg{position:absolute;top:0;left:0;overflow:visible;pointer-events:none}
 
 /* ── content ── */
-#content{flex:1;overflow-y:auto;padding:1rem 1.2rem;position:relative}
+#content{flex:1;padding:1rem 1.2rem;position:relative}
 #content::-webkit-scrollbar{width:3px}
 #content::-webkit-scrollbar-thumb{background:rgba(133,230,44,.2);border-radius:2px}
 
@@ -398,6 +398,53 @@ body.view-only .cr:hover{border-color:var(--bdr)}
 .sd-score{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:900;
   color:var(--muted2);flex-shrink:0;min-width:14px;text-align:right}
 .sd-row.win .sd-score{color:var(--g)}
+/* region banner */
+#region-banner{
+  flex-shrink:0;display:flex;align-items:stretch;gap:2rem;
+  height:260px;padding:1.2rem 1.8rem 1rem;
+  position:relative;overflow:hidden;border-bottom:1px solid rgba(167,239,67,.12)}
+#region-banner::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(105deg,rgba(80,180,0,.12) 0%,rgba(50,120,0,.06) 30%,transparent 60%,rgba(20,60,0,.08) 100%),
+    repeating-linear-gradient(to bottom,rgba(167,239,67,.008) 0,rgba(167,239,67,.008) 1px,transparent 1px,transparent 5px)}
+#region-banner::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(167,239,67,.5) 40%,rgba(200,255,80,.8) 50%,rgba(167,239,67,.5) 60%,transparent)}
+.rb-logo{height:80px;width:auto;flex-shrink:0;position:relative;z-index:1;align-self:center;
+  filter:drop-shadow(0 0 18px rgba(167,239,67,.5)) drop-shadow(0 0 50px rgba(167,239,67,.18));opacity:.92}
+.rb-info{position:relative;z-index:1;display:flex;flex-direction:column;gap:.35rem;align-self:center}
+.rb-label{font-family:'Barlow Condensed',sans-serif;font-size:9px;letter-spacing:.22em;
+  text-transform:uppercase;color:rgba(167,239,67,.55)}
+.rb-name{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--txt);
+  text-shadow:0 0 30px rgba(167,239,67,.2);line-height:1}
+.rb-sub{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:400;
+  letter-spacing:.12em;text-transform:uppercase;color:rgba(167,239,67,.5)}
+.rb-divider{width:1px;background:rgba(167,239,67,.18);flex-shrink:0;align-self:stretch;margin:.5rem 0}
+.rb-bg-text{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:clamp(55px,10vw,145px);font-weight:900;letter-spacing:.28em;
+  text-transform:uppercase;color:transparent;
+  -webkit-text-stroke:1px rgba(167,239,67,.04);
+  white-space:nowrap;pointer-events:none;z-index:0;user-select:none;line-height:1}
+.rb-wave-svg{position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:0;overflow:visible}
+#rw1{animation:waveBob1 10s ease-in-out infinite;transform-origin:center}
+#rw2{animation:waveBob2 14s ease-in-out infinite .6s;transform-origin:center}
+.rb-diamond{animation:diamondPulse 4s ease-in-out infinite}
+.rb-map{flex:1.5;min-width:0;position:relative;z-index:1;overflow:hidden;
+  margin:0 .5rem;display:flex;align-items:stretch;align-self:stretch}
+.rb-tr-map{position:absolute;right:0;top:0;bottom:0;
+  height:100%;width:auto;display:block;pointer-events:none;user-select:none;opacity:.9;
+  filter:drop-shadow(0 0 24px rgba(167,239,67,.22)) drop-shadow(0 0 8px rgba(167,239,67,.15))}
+.rb-stats{position:relative;z-index:1;display:flex;gap:2rem;flex-shrink:0;align-self:center}
+.rb-stat{display:flex;flex-direction:column;align-items:center;gap:.2rem}
+.rb-stat-num{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;
+  color:var(--g);text-shadow:0 0 14px rgba(167,239,67,.5);line-height:1}
+.rb-stat-lbl{font-family:'Barlow Condensed',sans-serif;font-size:8px;letter-spacing:.14em;
+  text-transform:uppercase;color:rgba(167,239,67,.4)}
+@keyframes waveBob1{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes waveBob2{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+@keyframes diamondPulse{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:.2;transform:scale(.82)}}
 </style>
 </head>
 <body>
@@ -429,6 +476,58 @@ body.view-only .cr:hover{border-color:var(--bdr)}
     </div>
 
     <div id="main">
+      <div id="region-banner">
+        <div class="rb-bg-text">TÜRKIYE</div>
+        <svg class="rb-wave-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 130" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="rwg" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#A7EF43" stop-opacity="0"/>
+              <stop offset="22%" stop-color="#A7EF43" stop-opacity="0.65"/>
+              <stop offset="65%" stop-color="#5EBF10" stop-opacity="0.42"/>
+              <stop offset="100%" stop-color="#A7EF43" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="rwg2" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#A7EF43" stop-opacity="0"/>
+              <stop offset="30%" stop-color="#A7EF43" stop-opacity="0.28"/>
+              <stop offset="68%" stop-color="#4A9A0A" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#A7EF43" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="wglow" x="-10%" y="-100%" width="120%" height="300%">
+              <feGaussianBlur stdDeviation="3.5" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <path id="rw1" d="M-50,80 C220,32 480,122 760,66 S1060,100 1260,58"
+            fill="none" stroke="url(#rwg)" stroke-width="2" filter="url(#wglow)"/>
+          <path id="rw2" d="M-50,100 C220,52 480,142 760,88 S1060,120 1260,78"
+            fill="none" stroke="url(#rwg2)" stroke-width="1.2"/>
+          <polygon class="rb-diamond" points="92,22 108,38 92,54 76,38"
+            fill="none" stroke="rgba(167,239,67,0.4)" stroke-width="1"/>
+          <polygon class="rb-diamond" points="720,16 738,34 720,52 702,34"
+            fill="none" stroke="rgba(94,191,16,0.32)" stroke-width="1" style="animation-delay:1.8s"/>
+          <polygon class="rb-diamond" points="1050,30 1064,44 1050,58 1036,44"
+            fill="none" stroke="rgba(167,239,67,0.25)" stroke-width="1" style="animation-delay:3.2s"/>
+        </svg>
+
+        <img class="rb-logo" src="../assets/vct-emea2027.svg" alt="VCT 2027 EMEA" onerror="this.onerror=null;this.src='../assets/vct-emea.webp'">
+        <div class="rb-divider"></div>
+        <div class="rb-info">
+          <span class="rb-label">VCT 2027 · Turkey OQ</span>
+          <span class="rb-name">TÜRKIYE</span>
+          <span class="rb-sub">Qualifier 1 — Group Stage</span>
+        </div>
+        <div class="rb-map">
+          <picture>
+            <source srcset="../assets/emea-turkiye-static.svg" media="(prefers-reduced-motion: reduce)">
+            <img class="rb-tr-map" src="../assets/emea-turkiye.svg" alt="VCT EMEA Türkiye Map">
+          </picture>
+        </div>
+        <div class="rb-stats">
+          <div class="rb-stat"><span class="rb-stat-num">128</span><span class="rb-stat-lbl">Teams</span></div>
+          <div class="rb-stat"><span class="rb-stat-num">SE</span><span class="rb-stat-lbl">Format</span></div>
+          <div class="rb-stat"><span class="rb-stat-num">1</span><span class="rb-stat-lbl">Adv./Group</span></div>
+        </div>
+      </div>
       <div id="seed-decider-btn-wrap">
         <button class="seed-toggle" onclick="toggleSeedDecider(this)">
           시드 결정전 <span class="seed-toggle-arrow">▾</span>
