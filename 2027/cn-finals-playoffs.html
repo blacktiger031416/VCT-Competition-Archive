@@ -477,21 +477,30 @@ function render() {
     svg += `<line x1="${jx}" y1="${cyS(0)}" x2="${jx}" y2="${cyS(1)}" stroke="${c}" stroke-width="1"/>`;
     svg += `<line x1="${jx}" y1="${cyG}" x2="${L(2)}" y2="${cyG}" stroke="${cg}" stroke-width="1.5"/>`;
   }
-  const ch = win(GF[0]);
-  if (ch) {
-    svg += `<line x1="${L(2)+CARD_W}" y1="${cyG}" x2="${L(3)}" y2="${cyG}" stroke="rgba(255,215,0,.5)" stroke-width="1.5"/>`;
-    cards += wrap(cyG,3,`<div class="winner-wrap" style="margin:0;padding:.75rem 1rem">
-      <div class="winner-logo" style="width:56px;height:56px"><img src="${ch.logo||BASE_LOGO}" alt="${ch.abbr}" onerror="this.onerror=null;this.src='${BASE_LOGO}'"></div>
-      <div><div class="winner-label" style="margin:0 0 4px">🏆 CHAMPION</div><div class="winner-name" style="font-size:20px">${ch.abbr}</div></div>
-    </div>`,`;width:${CARD_W}px`);
+  /* 결승 진출 두 팀 모두 KickOff 2027 진출 */
+  {
+    const fin = [GF[0].t1, GF[0].t2];
+    const cyK = [cyG-58, cyG+58];
+    const jx = L(2)+CARD_W+Math.round(CONN_W*.5);
+    fin.forEach((t,k) => {
+      if (!t) return;
+      svg += `<line x1="${L(2)+CARD_W}" y1="${cyG}" x2="${jx}" y2="${cyG}" stroke="rgba(255,215,0,.5)" stroke-width="1.5"/>`;
+      svg += `<line x1="${jx}" y1="${cyG}" x2="${jx}" y2="${cyK[k]}" stroke="rgba(255,215,0,.5)" stroke-width="1.5"/>`;
+      svg += `<line x1="${jx}" y1="${cyK[k]}" x2="${L(3)}" y2="${cyK[k]}" stroke="rgba(255,215,0,.5)" stroke-width="1.5"/>`;
+      cards += `<div class="bm-wrap" style="top:${cyK[k]-Math.round(CARD_H/2)-6}px;left:${L(3)}px;width:${CARD_W}px">
+        <div class="winner-wrap" style="margin:0;padding:.45rem .8rem">
+          <div class="winner-logo" style="width:44px;height:44px"><img src="${t.logo||BASE_LOGO}" alt="${t.abbr}" onerror="this.onerror=null;this.src='${BASE_LOGO}'"></div>
+          <div><div class="winner-label" style="margin:0 0 2px">KickOff 2027</div><div class="winner-name" style="font-size:18px">${t.abbr}</div></div>
+        </div></div>`;
+    });
   }
   const labels = colLabel('Quarterfinals') + colLabel('Semifinals') +
-    colLabel('Grand Final','rgba(255,170,190,.8)') + colLabel('Champion','rgba(255,215,0,.75)',true);
+    colLabel('Grand Final','rgba(255,170,190,.8)') + colLabel('KickOff 2027','rgba(255,215,0,.75)',true);
   document.getElementById('content').innerHTML = `
     <div class="section-title first">
       <div class="section-dot ub"></div>
       <div class="section-name ub">SINGLE ELIMINATION</div>
-      <div class="section-desc">8팀 · Quarterfinals → Semifinals → Grand Final Bo5</div>
+      <div class="section-desc">8팀 · Grand Final 진출 2팀 모두 → KickOff 2027 · Grand Final Bo5</div>
     </div>
     <div class="bracket-outer" style="padding-bottom:2rem">
       <div class="bracket-rnd-labels" style="width:${W}px">${labels}</div>
