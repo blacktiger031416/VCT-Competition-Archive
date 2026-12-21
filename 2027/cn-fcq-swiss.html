@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finals Closed Qualifier — VCT 2027 China</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;0,900;1,700&family=Barlow:wght@300;400;500&family=Share+Tech+Mono&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g:#FF1A4C;--gb:rgba(255,26,76,1);
+  --bg:#080405;--s1:rgba(16,4,6,.88);--s2:rgba(10,2,3,.68);
+  --bdr:rgba(255,26,76,.12);--bdr2:rgba(255,26,76,.26);
+  --txt:#F0E4D0;--muted:rgba(240,100,121,.44);--muted2:rgba(240,100,121,.14);
+  color-scheme:dark;
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--txt);font-family:'Barlow',sans-serif}
+
+#stars-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+#atm{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 50% at 10% 30%, rgba(255,0,59,.1) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 45% at 90% 70%, rgba(80,0,23,.14) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 55% 100%,rgba(180,0,43,.06) 0%, transparent 55%),
+    radial-gradient(ellipse 30% 25% at 85% 10%, rgba(120,0,33,.08) 0%, transparent 50%);
+}
+
+#screen{position:relative;z-index:10;height:100vh;display:flex;flex-direction:column;
+  transform:scaleY(.02);opacity:0;transform-origin:center;
+  animation:crtOn .55s cubic-bezier(.16,1,.3,1) .08s forwards}
+#screen::after{content:'';position:absolute;left:0;right:0;top:0;height:4px;
+  background:linear-gradient(to bottom,transparent,rgba(255,26,76,.6),transparent);
+  animation:scanSweep .7s .35s linear forwards;z-index:100;opacity:0}
+
+@keyframes crtOn{
+  0%  {transform:scaleY(.02);filter:brightness(8);opacity:.9}
+  18% {transform:scaleY(.02);filter:brightness(10)}
+  34% {transform:scaleY(1);filter:brightness(2.5)}
+  70% {filter:brightness(1.1)}
+  100%{transform:scaleY(1);filter:brightness(1);opacity:1}}
+@keyframes crtOff{
+  0%  {transform:scaleY(1);filter:brightness(1);opacity:1}
+  35% {transform:scaleY(1);filter:brightness(4) saturate(2)}
+  55% {transform:scaleY(.04);filter:brightness(9) saturate(0)}
+  80% {transform:scaleY(.02);filter:brightness(.4)}
+  100%{transform:scaleY(0);filter:brightness(0);opacity:0}}
+@keyframes scanSweep{0%{top:-4px;opacity:1}100%{top:100%;opacity:.2}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes glowPulse{
+  0%,100%{box-shadow:0 0 10px rgba(255,26,76,.18),0 0 24px rgba(255,26,76,.07),inset 0 0 10px rgba(255,26,76,.04)}
+  50%    {box-shadow:0 0 18px rgba(255,26,76,.42),0 0 48px rgba(255,26,76,.14),inset 0 0 16px rgba(255,26,76,.07)}}
+@keyframes matchIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── topbar ── */
+#topbar{
+  flex-shrink:0;display:flex;align-items:center;gap:1.2rem;
+  padding:.7rem 1.8rem;
+  background:linear-gradient(to bottom,rgba(16,2,5,.98),rgba(10,1,3,.95));
+  border-bottom:1px solid rgba(255,26,76,.14);
+  position:relative;overflow:hidden;backdrop-filter:blur(16px)}
+#topbar::before{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,26,76,.55) 35%,rgba(255,26,76,.8) 50%,rgba(255,26,76,.55) 65%,transparent);
+  opacity:.7}
+.tb-back{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+  text-decoration:none;border:1px solid rgba(255,26,76,.2);
+  padding:5px 14px;border-radius:2px;transition:all .2s;flex-shrink:0}
+.tb-back:hover{color:var(--g);border-color:rgba(255,26,76,.55);
+  box-shadow:0 0 10px rgba(255,26,76,.12)}
+.tb-sep{width:1px;height:22px;background:rgba(255,26,76,.14);flex-shrink:0}
+.tb-logo{height:30px;width:auto;opacity:.9;
+  filter:drop-shadow(0 0 10px rgba(255,26,76,.4));flex-shrink:0}
+.tb-eyebrow{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;
+  letter-spacing:.22em;text-transform:uppercase;color:var(--g);opacity:.7}
+.tb-title{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;
+  letter-spacing:.07em;text-transform:uppercase;color:var(--txt)}
+.tb-meta{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:10px;
+  letter-spacing:.06em;color:rgba(255,26,76,.5);text-transform:uppercase;
+  border:1px solid rgba(255,26,76,.14);padding:3px 10px;border-radius:1px;white-space:nowrap}
+
+/* ── layout ── */
+#body{flex:1;display:flex;overflow:hidden}
+
+/* ── sidebar ── */
+#sidebar{width:68px;flex-shrink:0;
+  border-right:1px solid rgba(255,26,76,.12);
+  background:linear-gradient(to bottom,rgba(16,2,5,.96),rgba(10,1,3,.92));
+  display:flex;flex-direction:column;align-items:center;
+  padding:.8rem 0;gap:.4rem;position:relative;overflow-y:auto}
+#sidebar::after{content:'';position:absolute;right:0;top:0;bottom:0;width:1px;
+  background:linear-gradient(to bottom,transparent,rgba(255,26,76,.35) 50%,transparent)}
+.r-btn{width:48px;height:52px;border-radius:3px;
+  border:1px solid rgba(255,26,76,.14);
+  background:transparent;cursor:pointer;position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  transition:all .25s}
+.r-btn:hover{border-color:rgba(255,26,76,.4);background:rgba(255,26,76,.05)}
+.r-btn.active{border-color:var(--g);
+  background:linear-gradient(135deg,rgba(255,26,76,.12) 0%,rgba(255,26,76,.04) 100%);
+  animation:glowPulse 2.8s ease-in-out infinite}
+.r-btn .r-label{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:900;
+  color:var(--muted);letter-spacing:.04em;transition:color .2s;text-transform:uppercase}
+.r-btn .r-sub{font-family:'Share Tech Mono',monospace;font-size:7px;letter-spacing:.08em;
+  color:var(--muted2);transition:color .2s;text-transform:uppercase}
+.r-btn.active .r-label{color:var(--g);text-shadow:0 0 8px rgba(255,26,76,.6)}
+.r-btn.active .r-sub{color:rgba(255,26,76,.55)}
+.r-corner{position:absolute;width:6px;height:6px;border-color:var(--g);border-style:solid;opacity:0;transition:opacity .25s}
+.r-btn.active .r-corner{opacity:1}
+.r-corner.tl{top:3px;left:3px;border-width:1px 0 0 1px}
+.r-corner.tr{top:3px;right:3px;border-width:1px 1px 0 0}
+.r-corner.bl{bottom:3px;left:3px;border-width:0 0 1px 1px}
+.r-corner.br{bottom:3px;right:3px;border-width:0 1px 1px 0}
+
+/* ── region banner ── */
+#region-banner{
+  flex-shrink:0;
+  display:flex;align-items:stretch;gap:2rem;
+  min-height:320px;
+  padding:1.4rem 1.8rem 1.2rem;
+  position:relative;overflow:hidden;
+  border-bottom:1px solid rgba(255,26,76,.12)}
+#region-banner::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(105deg,rgba(255,26,76,.14) 0%,rgba(200,0,44,.07) 30%,transparent 60%,rgba(80,0,20,.1) 100%),
+    repeating-linear-gradient(to bottom,rgba(255,26,76,.01) 0,rgba(255,26,76,.01) 1px,transparent 1px,transparent 5px)}
+#region-banner::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,26,76,.5) 40%,rgba(255,50,90,.8) 50%,rgba(255,26,76,.5) 60%,transparent)}
+.rb-logo{
+  height:110px;width:auto;flex-shrink:0;position:relative;z-index:1;align-self:flex-start;
+  filter:drop-shadow(0 0 18px rgba(255,26,76,.55)) drop-shadow(0 0 50px rgba(255,26,76,.2));opacity:.92}
+.rb-info{position:relative;z-index:1;display:flex;flex-direction:column;gap:.35rem;align-self:flex-start}
+.rb-label{font-family:'Barlow Condensed',sans-serif;font-size:9px;letter-spacing:.22em;
+  text-transform:uppercase;color:rgba(255,26,76,.55)}
+.rb-name{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--txt);
+  text-shadow:0 0 30px rgba(255,26,76,.25);line-height:1}
+.rb-sub{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:400;
+  letter-spacing:.12em;text-transform:uppercase;color:rgba(255,50,90,.6)}
+.rb-divider{width:1px;height:60px;background:rgba(255,26,76,.18);flex-shrink:0;
+  position:relative;z-index:1;align-self:flex-start}
+.rb-map{flex:1;min-width:0;position:relative;z-index:1;overflow:hidden;
+  margin:0 1rem;display:flex;align-items:stretch;align-self:stretch}
+.rb-na-map{height:100%;width:100%;object-fit:contain;object-position:left center;display:block;pointer-events:none;user-select:none;opacity:.9}
+.rb-stats{position:relative;z-index:1;display:flex;gap:2rem;flex-shrink:0;align-self:center}
+.rb-stat{display:flex;flex-direction:column;align-items:center;gap:.2rem}
+.rb-stat-num{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;
+  color:var(--g);text-shadow:0 0 14px rgba(255,26,76,.5);line-height:1}
+.rb-stat-lbl{font-family:'Barlow Condensed',sans-serif;font-size:8px;letter-spacing:.14em;
+  text-transform:uppercase;color:rgba(255,26,76,.4)}
+.rb-bg-text{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:clamp(55px,9vw,135px);font-weight:900;letter-spacing:.28em;
+  text-transform:uppercase;color:transparent;
+  -webkit-text-stroke:1px rgba(255,26,76,.05);
+  white-space:nowrap;pointer-events:none;z-index:0;user-select:none;line-height:1}
+.rb-wave-svg{position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:0;overflow:visible}
+#rw1{animation:waveBob1 10s ease-in-out infinite;transform-origin:center}
+#rw2{animation:waveBob2 14s ease-in-out infinite .6s;transform-origin:center}
+.rb-diamond{animation:diamondPulse 4s ease-in-out infinite}
+@keyframes waveBob1{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes waveBob2{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+@keyframes diamondPulse{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:.2;transform:scale(.82)}}
+
+/* ── main ── */
+#main{flex:1;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;min-width:0;
+  background:linear-gradient(to bottom,rgba(16,2,5,.5) 0%,transparent 200px)}
+#main::-webkit-scrollbar{width:3px}
+#main::-webkit-scrollbar-thumb{background:rgba(255,26,76,.25);border-radius:2px}
+
+/* ── content ── */
+#content{padding:1.2rem 1.4rem;position:relative;
+  background-image:radial-gradient(circle,rgba(255,26,76,.03) 1px,transparent 1px);
+  background-size:30px 30px}
+
+/* ── standings panel ── */
+.standings-panel{
+  margin-bottom:1.6rem;border:1px solid var(--bdr2);border-radius:4px;
+  background:linear-gradient(135deg,rgba(20,2,5,.88) 0%,rgba(14,1,3,.78) 100%);
+  backdrop-filter:blur(16px);overflow:hidden;
+  box-shadow:0 14px 55px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,26,76,.22)}
+.standings-header{
+  display:flex;align-items:center;gap:.9rem;
+  padding:.6rem 1.1rem;
+  background:linear-gradient(to right,rgba(255,26,76,.14) 0%,rgba(255,26,76,.04) 55%,transparent 100%);
+  border-bottom:1px solid rgba(255,26,76,.14)}
+.standings-title{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--g);opacity:.9}
+.standings-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.5rem;padding:.8rem 1rem}
+.standing-row{
+  display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem;
+  border-radius:3px;border:1px solid rgba(255,26,76,.08);
+  background:rgba(255,26,76,.03);transition:all .15s}
+.standing-row.adv{background:rgba(255,26,76,.1);border-color:rgba(255,26,76,.3)}
+.standing-row.elim{opacity:.4;filter:grayscale(.5)}
+.st-logo{width:22px;height:22px;border-radius:2px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  border:1px solid rgba(255,26,76,.12)}
+.st-logo img{width:100%;height:100%;object-fit:contain}
+.st-abbr{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:800;
+  letter-spacing:.03em;flex:1;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.standing-row.adv .st-abbr{color:var(--g)}
+.st-record{font-family:'Share Tech Mono',monospace;font-size:11px;
+  color:var(--muted);letter-spacing:.04em;flex-shrink:0}
+.standing-row.adv .st-record{color:var(--g)}
+.st-badge{font-family:'Share Tech Mono',monospace;font-size:7px;letter-spacing:.08em;
+  padding:1px 5px;border-radius:2px;flex-shrink:0}
+.st-badge.adv-badge{background:rgba(255,26,76,.18);border:1px solid rgba(255,26,76,.4);color:var(--g)}
+.st-badge.elim-badge{background:rgba(180,0,0,.18);border:1px solid rgba(180,0,0,.35);color:rgba(255,80,80,.7)}
+
+/* ── bracket section ── */
+.bracket-sec{
+  position:relative;margin-bottom:1.6rem;
+  border:1px solid var(--bdr2);border-radius:4px;
+  background:linear-gradient(135deg,rgba(20,2,5,.88) 0%,rgba(14,1,3,.78) 100%);
+  backdrop-filter:blur(16px);overflow:hidden;
+  box-shadow:0 14px 55px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,26,76,.18)}
+.bracket-sec::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,rgba(255,26,76,.01) 0,rgba(255,26,76,.01) 1px,transparent 1px,transparent 5px)}
+.pc{position:absolute;z-index:3}
+.pc::before,.pc::after{content:'';position:absolute;background:rgba(255,26,76,.5)}
+.pc-tl{top:5px;left:5px}.pc-tl::before{top:0;left:0;width:1px;height:10px}.pc-tl::after{top:0;left:0;width:10px;height:1px}
+.pc-tr{top:5px;right:5px}.pc-tr::before{top:0;right:0;width:1px;height:10px}.pc-tr::after{top:0;right:0;width:10px;height:1px}
+.pc-bl{bottom:5px;left:5px}.pc-bl::before{bottom:0;left:0;width:1px;height:10px}.pc-bl::after{bottom:0;left:0;width:10px;height:1px}
+.pc-br{bottom:5px;right:5px}.pc-br::before{bottom:0;right:0;width:1px;height:10px}.pc-br::after{bottom:0;right:0;width:10px;height:1px}
+
+.grp-header{display:flex;align-items:center;gap:.9rem;padding:.6rem 1.1rem;
+  background:linear-gradient(to right,rgba(255,26,76,.14) 0%,rgba(255,26,76,.04) 55%,transparent 100%);
+  border-bottom:1px solid rgba(255,26,76,.14);position:relative;z-index:1}
+.grp-title{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--g);opacity:.9}
+.grp-badge{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.08em;
+  text-transform:uppercase;padding:3px 9px;border-radius:2px}
+.grp-badge.pending{color:var(--muted);background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07)}
+.grp-badge.done{color:rgba(255,26,76,.6);background:rgba(255,26,76,.06);border:1px solid rgba(255,26,76,.18)}
+.grp-badge.live{color:var(--g);background:rgba(255,26,76,.1);border:1px solid rgba(255,26,76,.3);
+  animation:pulse 1.4s ease-in-out infinite}
+.grp-desc{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:9px;
+  color:rgba(255,26,76,.4);letter-spacing:.06em;text-transform:uppercase}
+
+.panel-body{padding:1rem 1.1rem;position:relative;z-index:1}
+
+/* ── match grid ── */
+.match-grid{display:grid;gap:.8rem}
+.match-grid.g2{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.match-grid.g4{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+
+/* ── match card ── */
+.match-card{
+  border:1px solid transparent;border-radius:4px;
+  background:
+    linear-gradient(135deg,rgba(18,1,4,.82) 0%,rgba(14,1,3,.74) 100%) padding-box,
+    linear-gradient(150deg,rgba(255,26,76,.28) 0%,rgba(140,0,37,.2) 50%,rgba(100,0,26,.18) 100%) border-box;
+  overflow:hidden;position:relative;cursor:pointer;
+  transition:all .22s;animation:matchIn .2s ease both}
+.match-card:hover{
+  background:
+    linear-gradient(135deg,rgba(24,1,6,.88) 0%,rgba(18,1,4,.8) 100%) padding-box,
+    linear-gradient(150deg,rgba(255,26,76,.55) 0%,rgba(200,0,50,.4) 50%,rgba(150,0,40,.35) 100%) border-box;
+  box-shadow:0 8px 40px rgba(0,0,0,.55),0 0 22px rgba(255,26,76,.08);
+  transform:translateY(-2px)}
+.match-card.has-result{
+  background:
+    linear-gradient(135deg,rgba(18,1,4,.82) 0%,rgba(14,1,3,.74) 100%) padding-box,
+    linear-gradient(150deg,rgba(255,26,76,.18) 0%,rgba(100,0,25,.14) 50%,rgba(80,0,21,.12) 100%) border-box}
+
+.match-num-row{display:flex;align-items:center;justify-content:space-between;
+  padding:.3rem .7rem;border-bottom:1px solid rgba(255,26,76,.07);background:rgba(0,0,0,.2)}
+.match-num-txt{font-family:'Share Tech Mono',monospace;font-size:8px;
+  letter-spacing:.12em;color:rgba(255,26,76,.35)}
+.match-bo-badge{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:.08em;
+  color:rgba(255,26,76,.45);border:1px solid rgba(255,26,76,.18);padding:1px 6px;border-radius:1px}
+
+.mt-row{display:flex;align-items:center;gap:.7rem;padding:.5rem .7rem;
+  position:relative;transition:background .15s}
+.mt-row.tbd{opacity:.32}
+.mt-row.win{background:linear-gradient(90deg,rgba(255,26,76,.12) 0%,rgba(255,26,76,.03) 100%)}
+.mt-row.win::after{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:var(--g);box-shadow:0 0 6px rgba(255,26,76,.5)}
+.mt-logo{width:28px;height:28px;border-radius:3px;border:1px solid rgba(255,26,76,.12);
+  background:rgba(255,26,76,.04);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+.mt-logo img{width:100%;height:100%;object-fit:contain}
+.mt-info{flex:1;min-width:0}
+.mt-abbr{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;
+  letter-spacing:.03em;color:var(--txt);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-row.win .mt-abbr{color:var(--g);text-shadow:0 0 10px rgba(255,26,76,.5)}
+.mt-row.tbd .mt-abbr{color:var(--muted2)}
+.mt-name{font-size:9px;color:var(--muted);display:block;font-weight:300;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-score{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;
+  letter-spacing:0.02em;flex-shrink:0;color:var(--muted2);min-width:20px;text-align:right;line-height:1}
+.mt-row.win .mt-score{color:var(--g);text-shadow:0 0 12px rgba(255,26,76,.6)}
+
+.match-vs{display:flex;align-items:center;gap:.5rem;padding:.16rem .7rem;
+  border-top:1px solid rgba(255,26,76,.07);border-bottom:1px solid rgba(255,26,76,.07);
+  background:rgba(0,0,0,.14)}
+.match-vs-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(255,26,76,.12))}
+.match-vs-line:last-child{background:linear-gradient(90deg,rgba(255,26,76,.12),transparent)}
+.match-vs-txt{font-family:'Share Tech Mono',monospace;font-size:8px;
+  letter-spacing:.18em;color:rgba(255,26,76,.28)}
+
+/* ── tbd note ── */
+.tbd-note{font-family:'Share Tech Mono',monospace;font-size:10px;
+  letter-spacing:.12em;color:rgba(255,26,76,.3);text-align:center;padding:1.2rem 0;
+  text-transform:uppercase}
+
+/* ── match score btn (admin only) ── */
+.match-score-btn{
+  margin-left:auto;padding:.18rem .5rem;font-size:.68rem;font-weight:700;
+  letter-spacing:.04em;color:#FF1A4C;background:rgba(255,26,76,.12);
+  border:1px solid rgba(255,26,76,.4);border-radius:3px;cursor:pointer;white-space:nowrap}
+.match-score-btn:hover{background:rgba(255,26,76,.22)}
+
+/* ── score overlay ── */
+#scoreOverlay{display:none;position:fixed;inset:0;z-index:500;
+  background:rgba(4,0,1,.8);backdrop-filter:blur(6px);
+  align-items:center;justify-content:center}
+#scoreOverlay.open{display:flex}
+#scoreBox{background:linear-gradient(160deg,rgba(20,2,5,.97) 0%,rgba(14,1,4,.97) 100%);
+  border:1px solid rgba(255,26,76,.3);border-radius:4px;
+  width:min(380px,92vw);overflow:hidden;position:relative;
+  box-shadow:0 0 60px rgba(255,26,76,.08)}
+#scoreBox::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--g),transparent);opacity:.8}
+.sb-header{padding:.7rem 1.1rem;border-bottom:1px solid rgba(255,26,76,.12);
+  display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.12)}
+.sb-title{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:900;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--txt)}
+.sb-close{background:none;border:1px solid rgba(255,26,76,.2);border-radius:2px;
+  cursor:pointer;color:var(--muted);font-size:14px;line-height:1;padding:3px 7px;transition:all .15s}
+.sb-close:hover{color:var(--g);border-color:rgba(255,26,76,.55)}
+.sb-body{padding:.9rem 1.1rem}
+.sb-label{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:.18em;
+  text-transform:uppercase;color:rgba(255,26,76,.45);margin-bottom:.5rem}
+.sb-teams{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.9rem}
+.sb-team{display:flex;align-items:center;gap:.5rem;padding:.55rem .7rem;
+  border:1px solid rgba(255,26,76,.14);border-radius:3px;
+  background:rgba(20,2,5,.5);cursor:pointer;transition:all .18s}
+.sb-team:hover{border-color:rgba(255,26,76,.4);background:rgba(255,26,76,.07)}
+.sb-team.selected{border-color:var(--g);background:rgba(255,26,76,.14);
+  box-shadow:0 0 14px rgba(255,26,76,.12)}
+.sb-team-logo{width:26px;height:26px;border-radius:2px;border:1px solid rgba(255,26,76,.14);
+  background:rgba(255,26,76,.04);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sb-team-logo img{width:100%;height:100%;object-fit:contain}
+.sb-team-abbr{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;
+  letter-spacing:.03em;color:var(--txt)}
+.sb-team.selected .sb-team-abbr{color:var(--g)}
+.sb-footer{display:flex;gap:.5rem;padding:.7rem 1.1rem;
+  border-top:1px solid rgba(255,26,76,.08);background:rgba(0,0,0,.1)}
+.sb-btn{flex:1;padding:.5rem;border-radius:2px;border:1px solid rgba(255,26,76,.18);
+  background:rgba(255,26,76,.06);cursor:pointer;
+  font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--muted);transition:all .18s}
+.sb-btn:hover{background:rgba(255,26,76,.14);border-color:rgba(255,26,76,.45);color:var(--txt)}
+.sb-btn.primary{background:rgba(255,26,76,.18);border-color:rgba(255,26,76,.5);color:var(--g)}
+.sb-btn.primary:hover{background:rgba(255,26,76,.3);border-color:var(--g)}
+.sb-score-opt{flex:1;padding:.45rem;border-radius:2px;border:1px solid rgba(255,26,76,.18);
+  background:rgba(255,26,76,.05);cursor:pointer;
+  font-family:'Share Tech Mono',monospace;font-size:14px;
+  color:var(--muted);transition:all .18s;text-align:center}
+.sb-score-opt:hover{border-color:rgba(255,26,76,.4);color:var(--txt)}
+.sb-score-opt.selected{border-color:var(--g);color:var(--g);background:rgba(255,26,76,.14);
+  box-shadow:0 0 10px rgba(255,26,76,.1)}
+
+/* ── round 2 sub-group label ── */
+.sub-label{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:rgba(255,26,76,.55);
+  padding:.4rem 0 .3rem;margin-bottom:.4rem;border-bottom:1px solid rgba(255,26,76,.08)}
+
+/* ── save toast ── */
+#save-toast{position:fixed;bottom:20px;right:20px;padding:6px 14px;border-radius:6px;
+  font-size:12px;font-weight:700;z-index:9999;transition:opacity .4s;pointer-events:none;display:none}
+.sb-team-col{flex-direction:column;cursor:default;gap:.4rem}
+.sb-team-col:hover{border-color:inherit;background:inherit}
+.sb-sc-input{width:100%;max-width:90px;padding:.4rem .2rem;text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,34,68,.25);border-radius:3px;color:#fff;outline:none;-moz-appearance:textfield}
+.sb-sc-input::-webkit-outer-spin-button,.sb-sc-input::-webkit-inner-spin-button{-webkit-appearance:none}
+.sb-sc-input:focus{border-color:var(--g)}
+.sb-hint{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.1em;color:rgba(255,150,165,.6);text-align:center;min-height:14px}
+.pool-wrap{margin-top:.8rem}
+.match-card .match-bo-badge.bo1{opacity:.85}
+</style>
+</head>
+<body>
+<canvas id="stars-canvas"></canvas>
+<div id="atm"></div>
+<div id="screen">
+
+<div id="topbar">
+  <a class="tb-back" href="index.html#kickoff-oq-cn" onclick="triggerCrtOff(event)">← BACK</a>
+  <div class="tb-sep"></div>
+  <img class="tb-logo" src="../assets/vct-cn.webp" alt="VCT CN">
+  <div style="display:flex;align-items:center;gap:.6rem">
+    <div>
+      <div class="tb-eyebrow">VCT 2027 · CHINA KICKOFF OQ · FINALS</div>
+      <div class="tb-title">FINALS CLOSED QUALIFIER — SWISS</div>
+    </div>
+  </div>
+  <div class="tb-meta">16팀 · Swiss · 3승 진출 · 상위 8팀 → Finals PlayOffs</div>
+</div>
+
+<div id="body">
+  <div id="sidebar">
+    <button class="r-btn active" onclick="showRound('all')" id="btn-all">
+      <div class="r-corner tl"></div><div class="r-corner tr"></div>
+      <div class="r-corner bl"></div><div class="r-corner br"></div>
+      <div class="r-label">ALL</div>
+      <div class="r-sub">전체</div>
+    </button>
+    <button class="r-btn" onclick="showRound('r1')" id="btn-r1">
+      <div class="r-corner tl"></div><div class="r-corner tr"></div>
+      <div class="r-corner bl"></div><div class="r-corner br"></div>
+      <div class="r-label">R1</div>
+      <div class="r-sub">0-0</div>
+    </button>
+    <button class="r-btn" onclick="showRound('r2')" id="btn-r2">
+      <div class="r-corner tl"></div><div class="r-corner tr"></div>
+      <div class="r-corner bl"></div><div class="r-corner br"></div>
+      <div class="r-label">R2</div>
+      <div class="r-sub">1-0/0-1</div>
+    </button>
+    <button class="r-btn" onclick="showRound('r3')" id="btn-r3">
+      <div class="r-corner tl"></div><div class="r-corner tr"></div>
+      <div class="r-corner bl"></div><div class="r-corner br"></div>
+      <div class="r-label">R3</div>
+      <div class="r-sub">1-1/0-2/2-0</div>
+    </button>
+    <button class="r-btn" onclick="showRound('r4')" id="btn-r4">
+      <div class="r-corner tl"></div><div class="r-corner tr"></div>
+      <div class="r-corner bl"></div><div class="r-corner br"></div>
+      <div class="r-label">R4</div>
+      <div class="r-sub">2-1/1-2</div>
+    </button>
+    <button class="r-btn" onclick="showRound('r5')" id="btn-r5">
+      <div class="r-corner tl"></div><div class="r-corner tr"></div>
+      <div class="r-corner bl"></div><div class="r-corner br"></div>
+      <div class="r-label">R5</div>
+      <div class="r-sub">2-2</div>
+    </button>
+  </div>
+
+  <div id="main">
+      <div id="region-banner">
+        <div class="rb-bg-text">SWISS</div>
+        <svg class="rb-wave-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 130" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="rwg" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#FF1A4C" stop-opacity="0"/>
+              <stop offset="22%" stop-color="#FF1A4C" stop-opacity="0.7"/>
+              <stop offset="65%" stop-color="#CC0033" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#FF4067" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="rwg2" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#FF1A4C" stop-opacity="0"/>
+              <stop offset="30%" stop-color="#FF4067" stop-opacity="0.3"/>
+              <stop offset="68%" stop-color="#CC0033" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#FF1A4C" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="wglow" x="-10%" y="-100%" width="120%" height="300%">
+              <feGaussianBlur stdDeviation="3.5" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <path id="rw1" d="M-50,96 C220,46 480,148 760,80 S1060,118 1260,72"
+            fill="none" stroke="url(#rwg)" stroke-width="2" filter="url(#wglow)"/>
+          <path id="rw2" d="M-50,114 C220,62 480,164 760,98 S1060,136 1260,90"
+            fill="none" stroke="url(#rwg2)" stroke-width="1.2"/>
+          <polygon class="rb-diamond" points="92,30 106,44 92,58 78,44"
+            fill="none" stroke="rgba(255,26,76,0.45)" stroke-width="1"/>
+          <polygon class="rb-diamond" points="720,22 736,38 720,54 704,38"
+            fill="none" stroke="rgba(200,0,41,0.38)" stroke-width="1" style="animation-delay:1.8s"/>
+        </svg>
+        <img class="rb-logo" src="../assets/vct-cn.webp" alt="VCT CN">
+        <div class="rb-divider"></div>
+        <div class="rb-info">
+          <span class="rb-label">VCT 2027 · China</span>
+          <span class="rb-name">FINALS CLOSED QUALIFIER</span>
+          <span class="rb-sub">Swiss Stage · 3승 진출 / 3패 탈락</span>
+        </div>
+        <div class="rb-map">
+          <img class="rb-na-map" src="../assets/china-shanghai.svg" alt="VCT China">
+        </div>
+        <div class="rb-stats">
+          <div class="rb-stat"><span class="rb-stat-num">16</span><span class="rb-stat-lbl">Teams</span></div>
+          <div class="rb-stat"><span class="rb-stat-num">8</span><span class="rb-stat-lbl">Advance</span></div>
+          <div class="rb-stat"><span class="rb-stat-num">Bo1/3</span><span class="rb-stat-lbl">Format</span></div>
+        </div>
+      </div>
+    <div id="content"></div>
+  </div>
+</div>
+
+</div><!-- #screen -->
+
+<!-- score overlay -->
+<div id="scoreOverlay">
+  <div id="scoreBox">
+    <div id="scoreBox::before"></div>
+    <div class="sb-header">
+      <span class="sb-title" id="sbTitle">경기 결과 입력</span>
+      <button class="sb-close" onclick="closeScore()">✕</button>
+    </div>
+    <div class="sb-body">
+      <div class="sb-label" id="sbLabel">스코어</div>
+      <div class="sb-teams">
+        <div class="sb-team sb-team-col" id="sbT1">
+          <div class="sb-team-logo" id="sbT1Logo"></div>
+          <span class="sb-team-abbr" id="sbT1Abbr">TBD</span>
+          <input class="sb-sc-input" id="sbS1" type="number" min="0" placeholder="0" oninput="onScoreInput()">
+        </div>
+        <div class="sb-team sb-team-col" id="sbT2">
+          <div class="sb-team-logo" id="sbT2Logo"></div>
+          <span class="sb-team-abbr" id="sbT2Abbr">TBD</span>
+          <input class="sb-sc-input" id="sbS2" type="number" min="0" placeholder="0" oninput="onScoreInput()">
+        </div>
+      </div>
+      <div class="sb-hint" id="sbHint"></div>
+    </div>
+    <div class="sb-footer">
+      <button class="sb-btn" onclick="clearResult()">결과 취소</button>
+      <button class="sb-btn primary" id="sbSave" onclick="saveResult()">저장</button>
+    </div>
+  </div>
+</div>
+
+<div id="save-toast"></div>
+
+<script src="../auth.js"></script>
+<script>
+
+/* ── CRT off ── */
+function triggerCrtOff(e) {
+  e.preventDefault();
+  const href = e.currentTarget.href;
+  document.getElementById('screen').style.animation = 'crtOff .45s cubic-bezier(.55,0,.85,.06) forwards';
+  setTimeout(() => { location.href = href; }, 420);
+}
+
+/* ── Stars ── */
+(function(){
+  const c = document.getElementById('stars-canvas');
+  const ctx = c.getContext('2d');
+  let stars = [];
+  function resize() {
+    c.width = innerWidth; c.height = innerHeight;
+    stars = Array.from({length:160}, () => ({
+      x: Math.random()*c.width, y: Math.random()*c.height,
+      r: Math.random()*.9+.15, o: Math.random()*.5+.1,
+      s: Math.random()*.4+.1
+    }));
+  }
+  function draw() {
+    ctx.clearRect(0,0,c.width,c.height);
+    const t = Date.now()/1000;
+    stars.forEach(s => {
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(255,80,107,${s.o*(0.6+0.4*Math.sin(t*s.s))})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  resize(); addEventListener('resize', resize); draw();
+})();
+
+/* ── Data ── */
+const CO = '../assets/teams/VCT 2027/VCT CN/CN_OQ/';
+const DEF_LOGO = '../assets/vct-cn.webp';
+const TEAMS = {
+  AQ: {abbr:'AQ', name:'Any Question Gaming', logo:CO+'AQ.png', color:'#FAFAF9'},
+  AT: {abbr:'AT', name:'A Team', logo:CO+'AT.png', color:'#8CF513'},
+  FPX: {abbr:'FPX', name:'FunPlus Phoenix', logo:CO+'FPX.png', color:'#FF0400'},
+  UR: {abbr:'UR', name:'Unsettled Resentment', logo:CO+'UR.png', color:'#2CC7E6'},
+  VLG: {abbr:'VLG', name:'Victory No Limits Gaming', logo:CO+'VLG.png', color:'#FF0021'},
+  MXG: {abbr:'MXG', name:'MXG', logo:CO+'MXG.png', color:'#808080'},
+  DMY: {abbr:'DMY', name:'DMY', logo:CO+'DMY.png', color:'#808080'},
+  WLH: {abbr:'WLH', name:'WLH', logo:CO+'WLH.png', color:'#808080'},
+  YG: {abbr:'YG', name:'Young Gaming', logo:CO+'YG.png', color:'#FFFFFF'},
+  SAN: {abbr:'SAN', name:'SAN', logo:CO+'SAN.png', color:'#808080'},
+  NJB: {abbr:'NJB', name:'NJB', logo:CO+'NJB.png', color:'#808080'},
+  XXX: {abbr:'XXX', name:'XXX', logo:CO+'XXX.png', color:'#808080'},
+  ZOP: {abbr:'ZOP', name:'ZOP', logo:CO+'ZOP.png', color:'#808080'},
+  HVG: {abbr:'HVG', name:'Happy Vegetable Gaming', logo:CO+'HVG.png', color:'#808080'},
+  ZGT: {abbr:'ZGT', name:'ZGT', logo:CO+'ZGT.png', color:'#808080'},
+  JXG: {abbr:'JXG', name:'JXG', logo:CO+'JXG.png', color:'#808080'}
+};
+
+/* 경기 구성: [t1, t2] — 풀(pool)별 Bo 설정 */
+const POOLS = {
+  r1:  { bo:1, label:'0-0',  m:[['FPX','MXG'],['SAN','ZOP'],['YG','NJB'],['WLH','UR'],['VLG','ZGT'],['HVG','DMY'],['AT','XXX'],['JXG','AQ']] },
+  r2a: { bo:1, label:'1-0',  m:[['DMY','AQ'],['UR','MXG'],['YG','AT'],['VLG','SAN']] },
+  r2b: { bo:1, label:'0-1',  m:[['HVG','WLH'],['FPX','JXG'],['NJB','ZOP'],['XXX','ZGT']] },
+  r3a: { bo:1, label:'1-1',  m:[['ZOP','WLH'],['SAN','YG'],['XXX','FPX'],['MXG','DMY']] },
+  r3b: { bo:1, label:'0-2',  m:[['ZGT','NJB'],['JXG','HVG']] },
+  r3c: { bo:3, label:'2-0',  m:[['VLG','AQ'],['UR','AT']] },
+  r4a: { bo:3, label:'2-1',  m:[['WLH','FPX'],['VLG','DMY'],['UR','YG']] },
+  r4b: { bo:1, label:'1-2',  m:[['NJB','XXX'],['SAN','HVG'],['MXG','ZOP']] },
+  r5:  { bo:3, label:'2-2',  m:[['NJB','DMY'],['MXG','YG'],['WLH','SAN']] },
+};
+const ROUNDS = [
+  { id:'r1', title:'ROUND 1', pools:['r1'] },
+  { id:'r2', title:'ROUND 2', pools:['r2a','r2b'] },
+  { id:'r3', title:'ROUND 3', pools:['r3a','r3b','r3c'] },
+  { id:'r4', title:'ROUND 4', pools:['r4a','r4b'] },
+  { id:'r5', title:'ROUND 5', pools:['r5'] },
+];
+const DATA = {};
+Object.keys(POOLS).forEach(k => { DATA[k] = POOLS[k].m.map(p => ({ t1:p[0], t2:p[1], w:null, s1:null, s2:null })); });
+
+const DB_KEY = 'cn_fcq_swiss_v1';
+function resultsOnly() {
+  const o = {};
+  Object.keys(DATA).forEach(k => { o[k] = DATA[k].map(m => ({ w:m.w, s1:m.s1, s2:m.s2 })); });
+  return o;
+}
+function applyResults(o) {
+  if (!o || typeof o !== 'object') return;
+  Object.keys(DATA).forEach(k => { (o[k]||[]).forEach((r,i) => { if (DATA[k][i] && r) { DATA[k][i].w = r.w ?? null; DATA[k][i].s1 = r.s1 ?? null; DATA[k][i].s2 = r.s2 ?? null; } }); });
+}
+function saveData() {
+  const val = JSON.stringify(resultsOnly());
+  try { localStorage.setItem(DB_KEY, val); } catch(_){}
+  fetch('/api/data/' + encodeURIComponent(DB_KEY), {
+    method: 'POST', credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ value: val }),
+  }).catch(function(){});
+  showSaveToast('ok');
+}
+function loadData() {
+  try { const s = localStorage.getItem(DB_KEY); if (s) applyResults(JSON.parse(s)); } catch(_){}
+}
+function syncFromServer() {
+  fetch('/api/data/' + encodeURIComponent(DB_KEY), { credentials: 'include' })
+    .then(function(r){ return r.json(); })
+    .then(function(str){
+      if (!str || typeof str !== 'string') return;
+      const parsed = JSON.parse(str);
+      if (!parsed || !parsed.r1) return;
+      applyResults(parsed);
+      try { localStorage.setItem(DB_KEY, JSON.stringify(resultsOnly())); } catch(_){}
+      renderContent();
+    })
+    .catch(function(){});
+}
+
+function imgTag(t) { return `<img src="${t.logo}" alt="${t.abbr}" onerror="this.onerror=null;this.src='${DEF_LOGO}'">`; }
+
+/* ── Records (3승 진출 / 3패 탈락) ── */
+function getRecords() {
+  const rec = {};
+  Object.keys(TEAMS).forEach(k => { rec[k] = {w:0,l:0,status:'tbd'}; });
+  Object.keys(DATA).forEach(k => DATA[k].forEach(m => {
+    if (m.w === null) return;
+    if (m.w === 1) { rec[m.t1].w++; rec[m.t2].l++; } else { rec[m.t2].w++; rec[m.t1].l++; }
+  }));
+  Object.keys(rec).forEach(k => {
+    const r = rec[k];
+    if (r.w >= 3) r.status = 'adv'; else if (r.l >= 3) r.status = 'elim';
+  });
+  return rec;
+}
+
+/* ── Render ── */
+let curRound = 'all';
+function showRound(r) {
+  curRound = r;
+  document.querySelectorAll('.r-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-'+r)?.classList.add('active');
+  renderContent();
+}
+
+function renderContent() {
+  const rec = getRecords();
+  let html = '';
+  const keys = Object.keys(TEAMS).sort((a,b) => {
+    const ra=rec[a], rb=rec[b];
+    if (ra.status==='adv'  && rb.status!=='adv')  return -1;
+    if (rb.status==='adv'  && ra.status!=='adv')  return 1;
+    if (ra.status==='elim' && rb.status!=='elim') return 1;
+    if (rb.status==='elim' && ra.status!=='elim') return -1;
+    return (rb.w-ra.w)||(ra.l-rb.l);
+  });
+  html += `<div class="standings-panel">
+    <div class="standings-header"><span class="standings-title">현재 순위</span></div>
+    <div class="standings-grid">`;
+  keys.forEach(k => {
+    const t=TEAMS[k], r=rec[k];
+    const cls = r.status==='adv'?'adv':r.status==='elim'?'elim':'';
+    html += `<div class="standing-row ${cls}">
+      <div class="st-logo">${imgTag(t)}</div>
+      <span class="st-abbr">${t.abbr}</span>
+      <span class="st-record">${r.w}-${r.l}</span>
+      ${r.status==='adv'?'<span class="st-badge adv-badge">ADV</span>':r.status==='elim'?'<span class="st-badge elim-badge">ELIM</span>':''}
+    </div>`;
+  });
+  html += `</div></div>`;
+  ROUNDS.forEach(rd => { if (curRound==='all' || curRound===rd.id) html += renderRoundSec(rd); });
+  document.getElementById('content').innerHTML = html;
+}
+
+function renderRoundSec(rd) {
+  const all = rd.pools.flatMap(k => DATA[k]);
+  const st = all.every(m=>m.w!==null)?'done':all.some(m=>m.w!==null)?'live':'pending';
+  const desc = rd.pools.map(k => POOLS[k].label + ' (' + DATA[k].length + '경기 · Bo' + POOLS[k].bo + ')').join(' / ');
+  let html = `<div class="bracket-sec">
+    <div class="pc pc-tl"></div><div class="pc pc-tr"></div>
+    <div class="pc pc-bl"></div><div class="pc pc-br"></div>
+    <div class="grp-header">
+      <span class="grp-title">${rd.title}</span>
+      <span class="grp-badge ${st}">${st==='done'?'DONE':st==='live'?'LIVE':'UPCOMING'}</span>
+      <span class="grp-desc">${desc}</span>
+    </div>
+    <div class="panel-body">`;
+  rd.pools.forEach((k,pi) => {
+    html += `<div class="sub-label"${pi?' style="margin-top:.8rem"':''}>${POOLS[k].label} 조 · Bo${POOLS[k].bo}</div><div class="match-grid g4">`;
+    DATA[k].forEach((m,i) => { html += renderMatchCard(m,k,i); });
+    html += `</div>`;
+  });
+  return html + `</div></div>`;
+}
+
+function renderMatchCard(m, key, idx) {
+  const t1=TEAMS[m.t1], t2=TEAMS[m.t2], bo=POOLS[key].bo;
+  const isAdmin = window.vctIsAdmin && window.vctIsAdmin();
+  const adminBtn = isAdmin
+    ? `<button class="match-score-btn" onclick="openScore('${key}',${idx})">${m.w!==null?'수정':'결과 입력'}</button>` : '';
+  function teamRow(t, slot) {
+    const win = m.w===slot;
+    const sc = m.w===null ? '' : (slot===1 ? m.s1 : m.s2);
+    return `<div class="mt-row ${win?'win':''}">
+      <div class="mt-logo">${imgTag(t)}</div>
+      <div class="mt-info"><span class="mt-abbr">${t.abbr}</span>${t.name!==t.abbr?`<span class="mt-name">${t.name}</span>`:''}</div>
+      <span class="mt-score">${sc}</span>
+    </div>`;
+  }
+  return `<div class="match-card ${m.w!==null?'has-result':''}">
+    <div class="match-num-row">
+      <span class="match-num-txt">M${idx+1}</span>
+      <span class="match-bo-badge${bo===1?' bo1':''}">Bo${bo}</span>
+      ${adminBtn}
+    </div>
+    ${teamRow(t1,1)}
+    <div class="match-vs"><div class="match-vs-line"></div><span class="match-vs-txt">VS</span><div class="match-vs-line"></div></div>
+    ${teamRow(t2,2)}
+  </div>`;
+}
+
+/* ── Score overlay ── */
+let _curKey=null, _curIdx=null;
+function openScore(key, idx) {
+  if (!(window.vctIsAdmin && window.vctIsAdmin())) return;
+  _curKey=key; _curIdx=idx;
+  const m = DATA[key][idx], bo = POOLS[key].bo;
+  [['sbT1Logo','sbT1Abbr',TEAMS[m.t1]],['sbT2Logo','sbT2Abbr',TEAMS[m.t2]]].forEach(a => {
+    document.getElementById(a[0]).innerHTML = imgTag(a[2]).replace('<img ','<img style="width:100%;height:100%;object-fit:contain" ');
+    document.getElementById(a[1]).textContent = a[2].abbr;
+  });
+  document.getElementById('sbLabel').textContent = bo===1 ? 'Bo1 · 라운드 스코어 (예: 13 - 7)' : 'Bo3 · 맵 스코어 (2 - 0 / 2 - 1)';
+  document.getElementById('sbS1').value = m.s1 ?? '';
+  document.getElementById('sbS2').value = m.s2 ?? '';
+  onScoreInput();
+  document.getElementById('scoreOverlay').classList.add('open');
+  document.getElementById('sbS1').focus();
+}
+function readScores() {
+  const a = parseInt(document.getElementById('sbS1').value), b = parseInt(document.getElementById('sbS2').value);
+  return [a,b];
+}
+function scoresValid(a,b,bo) {
+  if (isNaN(a)||isNaN(b)||a<0||b<0||a===b) return false;
+  if (bo===3) return Math.max(a,b)===2 && Math.min(a,b)<2;
+  return true;
+}
+function onScoreInput() {
+  const [a,b] = readScores(), bo = POOLS[_curKey]?.bo || 1;
+  const ok = scoresValid(a,b,bo);
+  document.getElementById('sbSave').disabled = !ok;
+  document.getElementById('sbT1').classList.toggle('selected', ok && a>b);
+  document.getElementById('sbT2').classList.toggle('selected', ok && b>a);
+  document.getElementById('sbHint').textContent = (!isNaN(a)&&!isNaN(b)&&!ok) ? (bo===3 ? 'Bo3는 2-0 또는 2-1만 가능' : '동점은 입력할 수 없습니다') : '';
+}
+function closeScore() {
+  document.getElementById('scoreOverlay').classList.remove('open');
+  _curKey=null; _curIdx=null;
+}
+function saveResult() {
+  if (_curKey===null) return;
+  const [a,b] = readScores();
+  if (!scoresValid(a,b,POOLS[_curKey].bo)) return;
+  const m = DATA[_curKey][_curIdx];
+  m.s1=a; m.s2=b; m.w = a>b?1:2;
+  saveData(); closeScore(); renderContent();
+}
+function clearResult() {
+  if (_curKey===null) { closeScore(); return; }
+  const m = DATA[_curKey][_curIdx];
+  m.w=null; m.s1=null; m.s2=null;
+  saveData(); closeScore(); renderContent();
+}
+
+function showSaveToast(state) {
+  const t = document.getElementById('save-toast');
+  t.style.display = 'block';
+  t.textContent = state==='ok' ? '✓ 저장됨' : '⚠ 저장 실패';
+  t.style.background = state==='ok' ? '#FF2244' : '#c00';
+  t.style.color = '#fff';
+  t.style.opacity = '1';
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => { t.style.opacity='0'; }, 2200);
+}
+
+document.getElementById('scoreOverlay').addEventListener('click', function(e) { if (e.target === this) closeScore(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeScore(); });
+
+/* ── Init ── */
+loadData();
+renderContent();
+syncFromServer();
+window.addEventListener('auth-state-change', renderContent);
+document.addEventListener('vct-admin-ready', renderContent);
+</script>
+</body>
+</html>
