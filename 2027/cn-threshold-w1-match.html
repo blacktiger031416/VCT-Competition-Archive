@@ -1872,8 +1872,8 @@
     <div class="rb-divider"></div>
     <div class="rb-info">
       <span class="rb-label">VCT 2027 · China</span>
-      <span class="rb-name">CHINA THRESHOLD</span>
-      <span class="rb-sub">Week 1 · Shanghai</span>
+      <span class="rb-name" id="rbName">CHINA THRESHOLD</span>
+      <span class="rb-sub" id="rbSub">Week 1 · Shanghai</span>
     </div>
     <div class="rb-map">
       <img class="rb-kr-map" src="../assets/china-shanghai.svg" alt="VCT China Shanghai" style="height:100%;width:auto;display:block;pointer-events:none;user-select:none;opacity:.9;object-fit:contain;">
@@ -2434,11 +2434,23 @@ var _sA = parseInt((_sp[0]||'').trim()) || 0;
 var _sB = parseInt((_sp[1]||'').trim()) || 0;
 
 var _fromMap = {
+  cn_pq_po: { href: './cn-pq-playoffs.html', label: 'Pro Qualifier PlayOffs', leagueTag: 'VCT 2027 · CHINA · PRO QUALIFIER PLAYOFFS' },
   cn_thr2: { href: './cn-threshold-w2.html', label: 'Threshold Week 2', leagueTag: 'VCT 2027 · CHINA · THRESHOLD W2' },
   cn_thr1: { href: './cn-threshold-w1.html', label: 'Threshold Week 1', leagueTag: 'VCT 2027 · CHINA · THRESHOLD W1' },
 };
 var _fromDefault = { href: './cn-threshold-w1.html', label: 'Threshold Week 1', leagueTag: 'VCT 2027 · CHINA · THRESHOLD W1' };
 var _fromInfo = _fromMap[MATCH_FROM] || _fromDefault;
+(function(){
+  var _b = {
+    cn_thr1:{n:'CHINA THRESHOLD',s:'Week 1 · Shanghai'},
+    cn_thr2:{n:'CHINA THRESHOLD',s:'Week 2 · Shanghai'},
+    cn_pq_po:{n:'PRO QUALIFIER',s:'PlayOffs · Double Elimination'}
+  }[MATCH_FROM];
+  if (_b) {
+    var _n = document.getElementById('rbName'), _s = document.getElementById('rbSub');
+    if (_n) _n.textContent = _b.n; if (_s) _s.textContent = _b.s;
+  }
+})();
 
 // ── 맵 카드 +/- 컨트롤 ──────────────────────────────────────────
 var currentBo = MATCH_BO5 ? 5 : 3; /* Bo5 URL param이면 즉시 Bo5 */
