@@ -173,7 +173,11 @@ body::after{content:'';position:fixed;inset:0;
   letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);
   padding:.2rem .5rem;border-bottom:1px solid var(--bdr);background:rgba(255,255,255,.018);
   display:flex;align-items:center;justify-content:space-between}
-.bcard-edit-hint{font-size:7px;letter-spacing:.08em;color:rgba(0,210,190,.4)}
+.bcard-actions{display:flex;align-items:center;gap:.4rem}
+.bcard-admin-btn{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;letter-spacing:.08em;
+  padding:2px 7px;border-radius:2px;cursor:pointer;color:var(--g);
+  background:rgba(0,210,190,.1);border:1px solid rgba(0,210,190,.35)}
+.bcard-admin-btn:hover{background:rgba(0,210,190,.24)}
 .match-reset{background:none;border:none;cursor:pointer;padding:0;line-height:1;
   color:rgba(0,210,190,.35);font-size:10px;transition:color .15s}
 .match-reset:hover{color:rgba(0,210,190,.8)}
@@ -258,9 +262,7 @@ div.sb-team{cursor:default}
 .sb-btn.confirm:hover{background:rgba(0,210,190,.22)}
 .sb-btn.confirm:disabled{opacity:.3;cursor:not-allowed}
 
-body.view-only .bcard{cursor:default}
-body.view-only .bcard:hover{border-color:var(--bdr)}
-body.view-only .bcard-edit-hint,.view-only .match-reset{display:none}
+body.view-only .bcard-admin-btn,.view-only .match-reset{display:none}
 
 /* ── Region Banner ── */
 #region-banner{
@@ -598,9 +600,16 @@ function matchCard(grp, rnd, idx, extraClass='') {
   const ctx = `'${grp}','${rnd}',${idx}`;
   const reset = hasResult && isAdmin ? `<button class="match-reset" onclick="event.stopPropagation();resetMatch(${ctx})">↺</button>` : '';
   const rndLabel = WB_LABELS[rnd] || LB_LABELS[rnd] || 'GF';
-  return `<div class="bcard${extraClass}${hasResult?' has-result':''}" onclick="openScoreModal(${ctx})">
+  const tA = encodeURIComponent(m.t1?.name || m.t1?.abbr || 'TBD').replace(/'/g,'%27');
+  const tB = encodeURIComponent(m.t2?.name || m.t2?.abbr || 'TBD').replace(/'/g,'%27');
+  const score = hasResult ? `&score=${m.s1}:${m.s2}` : '';
+  const detailUrl = `jp-oq-playoff-match.html?teamA=${tA}&teamB=${tB}&from=jp_oq1&date=jp1_${grp}_${rnd}_${idx}${score}`;
+  const adminBtn = isAdmin
+    ? `<button class="bcard-admin-btn" onclick="event.stopPropagation();openScoreModal(${ctx})">${hasResult?'수정':'결과 입력'}</button>`
+    : '';
+  return `<div class="bcard${extraClass}${hasResult?' has-result':''}" onclick="location.href='${detailUrl}'">
     <div class="bcard-num">${rndLabel} · ${String(idx+1).padStart(2,'0')}
-      <span class="bcard-edit-hint">${isAdmin?'클릭 입력':''}</span>${reset}
+      <span class="bcard-actions">${adminBtn}${reset}</span>
     </div>
     ${bCardRow(m.t1,1,m)}<div class="bcard-sep"></div>${bCardRow(m.t2,2,m)}
   </div>`;
