@@ -3309,6 +3309,16 @@ function splitCSVLine(line) {
   result.push(cur);
   return result;
 }
+/* CSV 표기 → 아카이브 팀명 (같은 팀이 대회·월마다 다른 이름으로 들어오는 경우) */
+const CHIRO_TEAM_ALIAS = { "雨のち晴れ": "amenochihare" };
+function applyChiroAlias(rows) {
+  for (const r of rows) {
+    for (const col of ["team_a", "team_b", "winner", "team"]) {
+      if (CHIRO_TEAM_ALIAS[r[col]]) r[col] = CHIRO_TEAM_ALIAS[r[col]];
+    }
+  }
+  return rows;
+}
 function normalizeTeamForMatch(name) {
   return (name || "").toLowerCase().replace(/[\s:_\-]+/g, "").replace(/esports?|gaming|club|team/g, "");
 }
@@ -3406,7 +3416,7 @@ app.post("/api/admin/chiro/find-match", requireAdmin, async (req, res) => {
     for (const src of allSources) {
       let mapsText;
       try { mapsText = await src.getMaps(); } catch { continue; }
-      const mapsRows = parseCSVText(mapsText);
+      const mapsRows = applyChiroAlias(parseCSVText(mapsText));
 
       /* series_id 단위로 그룹 */
       const seriesMap = {};
@@ -3440,10 +3450,10 @@ app.post("/api/admin/chiro/find-match", requireAdmin, async (req, res) => {
       const allMatchIds = allMatched.flatMap(m => m.series.matchIds);
       let playersRows = [], roundsRows = [];
       if (src.getPlayers) {
-        try { playersRows = parseCSVText(await src.getPlayers()).filter(r => allMatchIds.includes(r.match_id)); } catch {}
+        try { playersRows = applyChiroAlias(parseCSVText(await src.getPlayers())).filter(r => allMatchIds.includes(r.match_id)); } catch {}
       }
       if (src.getRounds) {
-        try { roundsRows = parseCSVText(await src.getRounds()).filter(r => allMatchIds.includes(r.match_id)); } catch {}
+        try { roundsRows = applyChiroAlias(parseCSVText(await src.getRounds())).filter(r => allMatchIds.includes(r.match_id)); } catch {}
       }
 
       /* 전체 맵 행 합치기 (목록에 모든 시리즈 표시용) */
