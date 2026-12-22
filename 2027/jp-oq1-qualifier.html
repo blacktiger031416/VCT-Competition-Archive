@@ -836,6 +836,7 @@ function renderContent() {
 function selectGroup(g, el) {
   if (g === curGroup) return;
   curGroup = g;
+  history.replaceState(null, '', '#' + g);
   document.querySelectorAll('.g-btn').forEach(b => b.classList.remove('active'));
   el.classList.add('active');
   const ct = document.getElementById('content');
@@ -992,6 +993,12 @@ function triggerCrtOff(e) {
 }
 
 /* ── Init ── */
+/* 주소의 #B 등으로 조 지정 (상세 페이지에서 돌아올 때) */
+const hashGrp = location.hash.slice(1);
+if (GROUPS_LIST.includes(hashGrp)) {
+  curGroup = hashGrp;
+  document.querySelectorAll('.g-btn').forEach(b => b.classList.toggle('active', b.dataset.grp === hashGrp));
+}
 applyByes();
 loadScores();
 renderContent();
