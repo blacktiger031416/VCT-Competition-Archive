@@ -477,6 +477,44 @@ function mkGroup() {
 const MATCHES = {};
 GROUPS_LIST.forEach(g => { MATCHES[g] = mkGroup(); });
 
+/* ── Teams ── */
+const LP = '../assets/teams/VCT 2027/VCT Pacific/Pacific_OQ/Japan/';
+const TEAMS = {};
+[['RC','REJECT'],['ICEP','IcePlantFuture'],['RESC','Rescue Center'],['ACRI','Acris'],['QWQH','QwQhegdgdew'],
+ ['BIG','BIG J'],['TLFT','TEAM LFT'],['IGZA','IGZIST Academy'],['ちゃった','ちゃったーず'],['FISH','Fishing Gang'],
+ ['SOLE','Soleil Gaming'],['CR創造','CR創造性開発'],['記念受験','記念受験'],['NATH','Nathan'],['OSW','OSW']
+].forEach(([abbr,name]) => { TEAMS[abbr] = {abbr, name, logo: LP + abbr + '.png'}; });
+TEAMS.BYE = {abbr:'BYE', name:'BYE'};
+const team = a => a ? {...TEAMS[a]} : null;
+
+/* Group WB Round 1 대진 */
+const DRAW = {
+  A: [['RC','BYE'],['ICEP','RESC'],['ACRI','QWQH'],['BIG','TLFT'],['IGZA','ちゃった'],['FISH','SOLE'],['CR創造','記念受験'],['NATH','OSW']],
+};
+Object.entries(DRAW).forEach(([g, list]) => list.forEach(([a,b], i) => {
+  MATCHES[g].wr1[i].t1 = team(a); MATCHES[g].wr1[i].t2 = team(b);
+}));
+
+const isBye = m => m.t1?.abbr === 'BYE' || m.t2?.abbr === 'BYE';
+/* BYE 상대는 자동 진출 */
+function applyByes() {
+  GROUPS_LIST.forEach(g => ['wr1','lr1'].forEach(rnd => MATCHES[g][rnd].forEach((m, i) => {
+    if (!isBye(m) || !m.t1 || !m.t2) return;
+    m.w  = m.t1.abbr === 'BYE' ? 2 : 1;
+    m.s1 = m.w === 1 ? 'W' : '-';
+    m.s2 = m.w === 2 ? 'W' : '-';
+    propagateWinner(g, rnd, i);
+  })));
+}
+/* 저장 데이터에는 로고가 없으므로 팀 정보를 다시 채움 */
+function restoreTeams() {
+  const fill = t => t && TEAMS[t.abbr] ? {...TEAMS[t.abbr]} : t;
+  GROUPS_LIST.forEach(g => {
+    [...WB_RNDS, ...LB_RNDS, 'gf'].forEach(rnd => MATCHES[g][rnd].forEach(m => { m.t1 = fill(m.t1); m.t2 = fill(m.t2); }));
+    MATCHES[g].winner = fill(MATCHES[g].winner);
+  });
+}
+
 const WB_RNDS = ['wr1','wr2','wrsf','wrf'];
 const WB_LABELS = {wr1:'WB Round 1', wr2:'WB Round 2', wrsf:'WB Semifinals', wrf:'WB Final'};
 const LB_RNDS  = ['lr1','lr2','lr3','lr4','lrsf','lrf'];
@@ -598,16 +636,17 @@ function matchCard(grp, rnd, idx, extraClass='') {
   const hasResult = m.w !== null;
   const isAdmin = window.vctIsAdmin && window.vctIsAdmin();
   const ctx = `'${grp}','${rnd}',${idx}`;
-  const reset = hasResult && isAdmin ? `<button class="match-reset" onclick="event.stopPropagation();resetMatch(${ctx})">↺</button>` : '';
+  const reset = hasResult && isAdmin && !isBye(m) ? `<button class="match-reset" onclick="event.stopPropagation();resetMatch(${ctx})">↺</button>` : '';
   const rndLabel = WB_LABELS[rnd] || LB_LABELS[rnd] || 'GF';
   const tA = encodeURIComponent(m.t1?.name || m.t1?.abbr || 'TBD').replace(/'/g,'%27');
   const tB = encodeURIComponent(m.t2?.name || m.t2?.abbr || 'TBD').replace(/'/g,'%27');
   const score = hasResult ? `&score=${m.s1}:${m.s2}` : '';
   const detailUrl = `jp-oq-playoff-match.html?teamA=${tA}&teamB=${tB}&from=jp_oq1&date=jp1_${grp}_${rnd}_${idx}${score}`;
-  const adminBtn = isAdmin
+  const bye = isBye(m);
+  const adminBtn = isAdmin && !bye
     ? `<button class="bcard-admin-btn" onclick="event.stopPropagation();openScoreModal(${ctx})">${hasResult?'수정':'결과 입력'}</button>`
     : '';
-  return `<div class="bcard${extraClass}${hasResult?' has-result':''}" onclick="location.href='${detailUrl}'">
+  return `<div class="bcard${extraClass}${hasResult?' has-result':''}" ${bye ? 'style="cursor:default"' : `onclick="location.href='${detailUrl}'"`}>
     <div class="bcard-num">${rndLabel} · ${String(idx+1).padStart(2,'0')}
       <span class="bcard-actions">${adminBtn}${reset}</span>
     </div>
@@ -847,6 +886,7 @@ function confirmScore() {
   const [a, b] = _selScore.split('-').map(v => isNaN(+v) ? v : +v);
   m.s1 = a; m.s2 = b; m.w = w;
   propagateWinner(grp, rnd, idx);
+  applyByes();
   if (rnd === 'gf') {
     const winner = w === 1 ? m.t1 : m.t2;
     MATCHES[grp].winner = winner ? {...winner} : null;
@@ -861,6 +901,7 @@ function resetMatch(grp, rnd, idx) {
   m.s1 = null; m.s2 = null; m.w = null;
   clearAllDownstream(grp, rnd, idx);
   if (rnd === 'gf') MATCHES[grp].winner = null;
+  applyByes();
   saveScores();
   renderContent();
 }
@@ -932,6 +973,8 @@ function loadScores() {
           if (data[g].winner) MATCHES[g].winner = data[g].winner;
         });
       } catch(e) {}
+      restoreTeams();
+      applyByes();
       renderContent();
     }).catch(() => {});
 }
@@ -944,6 +987,7 @@ function triggerCrtOff(e) {
 }
 
 /* ── Init ── */
+applyByes();
 loadScores();
 renderContent();
 window.addEventListener('auth-state-change', renderContent);
