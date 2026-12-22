@@ -522,6 +522,9 @@ const LB_LABELS = {lr1:'LB Round 1', lr2:'LB Round 2', lr3:'LB Quarter', lr4:'LB
 const LB_COUNTS = {lr1:4, lr2:4, lr3:2, lr4:2, lrsf:1, lrf:1};
 
 /* ── Propagation maps ── */
+/* LB Final 위아래: Group A만 (LB 진출팀 / WB Final 패자), B~F는 반대 */
+const lbfPos = (grp, fromLB) => (grp === 'A') === fromLB ? 't1' : 't2';
+
 /* Where the WINNER goes next */
 const WIN_DEST = {
   wr1:  (i) => ({rnd:'wr2',  slot:Math.floor(i/2), pos:i%2===0?'t1':'t2'}),
@@ -532,7 +535,7 @@ const WIN_DEST = {
   lr2:  (i) => ({rnd:'lr3',  slot:Math.floor(i/2), pos:i%2===0?'t1':'t2'}),
   lr3:  (i) => ({rnd:'lr4',  slot:i,                pos:'t2'}),
   lr4:  (i) => ({rnd:'lrsf', slot:Math.floor(i/2), pos:i%2===0?'t1':'t2'}),
-  lrsf: (i) => ({rnd:'lrf',  slot:0,                pos:'t1'}),
+  lrsf: (i,g) => ({rnd:'lrf', slot:0,               pos:lbfPos(g, true)}),
   lrf:  (i) => ({rnd:'gf',   slot:0,                pos:'t2'}),
 };
 /* Where the LOSER drops (WB→LB only) */
@@ -540,7 +543,7 @@ const LOSS_DEST = {
   wr1:  (i) => ({rnd:'lr1',  slot:Math.floor(i/2), pos:i%2===0?'t1':'t2'}),
   wr2:  (i) => ({rnd:'lr2',  slot:3-i,              pos:'t1'}),
   wrsf: (i) => ({rnd:'lr4',  slot:i,                pos:'t1'}),
-  wrf:  (i) => ({rnd:'lrf',  slot:0,                pos:'t2'}),
+  wrf:  (i,g) => ({rnd:'lrf', slot:0,               pos:lbfPos(g, false)}),
 };
 
 function propagateWinner(grp, rnd, idx) {
@@ -550,13 +553,13 @@ function propagateWinner(grp, rnd, idx) {
 
   const winDest = WIN_DEST[rnd];
   if (winDest) {
-    const d = winDest(idx);
+    const d = winDest(idx, grp);
     if (MATCHES[grp][d.rnd] && MATCHES[grp][d.rnd][d.slot] !== undefined)
       MATCHES[grp][d.rnd][d.slot][d.pos] = winner ? {...winner} : null;
   }
   const lossDest = LOSS_DEST[rnd];
   if (lossDest) {
-    const d = lossDest(idx);
+    const d = lossDest(idx, grp);
     if (MATCHES[grp][d.rnd] && MATCHES[grp][d.rnd][d.slot] !== undefined)
       MATCHES[grp][d.rnd][d.slot][d.pos] = loser ? {...loser} : null;
   }
@@ -565,7 +568,7 @@ function propagateWinner(grp, rnd, idx) {
 function clearAllDownstream(grp, rnd, idx) {
   const winDest = WIN_DEST[rnd];
   if (winDest) {
-    const d = winDest(idx);
+    const d = winDest(idx, grp);
     const arr = MATCHES[grp][d.rnd];
     if (arr && arr[d.slot]) {
       const nm = arr[d.slot];
@@ -577,7 +580,7 @@ function clearAllDownstream(grp, rnd, idx) {
   }
   const lossDest = LOSS_DEST[rnd];
   if (lossDest) {
-    const d = lossDest(idx);
+    const d = lossDest(idx, grp);
     const arr = MATCHES[grp][d.rnd];
     if (arr && arr[d.slot]) {
       const nm = arr[d.slot];
