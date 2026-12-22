@@ -230,7 +230,6 @@ body::after{content:'';position:fixed;inset:0;
 .sb-team{display:flex;align-items:center;gap:.5rem;padding:.55rem .7rem;
   border:1px solid var(--bdr);border-radius:4px;background:rgba(255,255,255,.025);
   cursor:pointer;transition:all .15s;text-align:left}
-.sb-team:hover{border-color:rgba(0,210,190,.4);background:rgba(0,210,190,.05)}
 .sb-team.selected{border-color:var(--g);background:rgba(0,210,190,.1)}
 .sb-team-logo{width:26px;height:26px;border-radius:2px;border:1px solid rgba(255,255,255,.07);
   background:rgba(255,255,255,.04);flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -239,7 +238,10 @@ body::after{content:'';position:fixed;inset:0;
   letter-spacing:.03em;color:var(--txt);display:block;line-height:1}
 .sb-team-name{font-size:9px;color:var(--muted);display:block;line-height:1.2;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sb-scores{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;margin-bottom:.9rem}
+.sb-scores{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin-bottom:.9rem}
+.sb-wf{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.sb-wf .sb-score-btn{font-size:12px}
+div.sb-team{cursor:default}
 .sb-score-btn{padding:.4rem .2rem;border:1px solid var(--bdr);border-radius:4px;
   background:rgba(255,255,255,.025);cursor:pointer;transition:all .15s;
   font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:900;
@@ -433,15 +435,18 @@ body.view-only .bcard-edit-hint,.view-only .match-reset{display:none}
       <button class="sb-close" onclick="closeScoreModal()">✕</button>
     </div>
     <div class="sb-body">
-      <div class="sb-label">승자 선택</div>
       <div class="sb-teams" id="sbTeams"></div>
-      <div class="sb-label">스코어 (Bo3)</div>
+      <div class="sb-label">세트 스코어 (Bo3) — 왼쪽 : 오른쪽</div>
       <div class="sb-scores" id="sbScores">
-        <button class="sb-score-btn" data-s="2-0" onclick="pickScore(this)">2:0</button>
-        <button class="sb-score-btn" data-s="2-1" onclick="pickScore(this)">2:1</button>
-        <button class="sb-score-btn" data-s="1-2" onclick="pickScore(this)">1:2</button>
-        <button class="sb-score-btn" data-s="0-2" onclick="pickScore(this)">0:2</button>
-        <button class="sb-score-btn" data-s="FF"  onclick="pickScore(this)" style="font-size:11px;letter-spacing:.06em">FF</button>
+        <button class="sb-score-btn" data-s="2-0" onclick="pickScore(this)">2 : 0</button>
+        <button class="sb-score-btn" data-s="2-1" onclick="pickScore(this)">2 : 1</button>
+        <button class="sb-score-btn" data-s="1-2" onclick="pickScore(this)">1 : 2</button>
+        <button class="sb-score-btn" data-s="0-2" onclick="pickScore(this)">0 : 2</button>
+      </div>
+      <div class="sb-label">부전승 / 기권 (W · FF)</div>
+      <div class="sb-wf">
+        <button class="sb-score-btn" id="sbWF1" data-s="W-FF" onclick="pickScore(this)"></button>
+        <button class="sb-score-btn" id="sbWF2" data-s="FF-W" onclick="pickScore(this)"></button>
       </div>
     </div>
     <div class="sb-footer">
@@ -789,63 +794,53 @@ function selectGroup(g, el) {
 
 /* ── Score Modal ── */
 let _modalCtx = null;
-let _selWinner = null;
-let _selScore  = null;
+let _selScore = null;   /* '2-0' | '2-1' | '1-2' | '0-2' | 'W-FF' | 'FF-W' (왼쪽-오른쪽) */
+
+const winnerOf = sc => !sc ? null : sc === 'W-FF' ? 1 : sc === 'FF-W' ? 2 : (+sc.split('-')[0] > +sc.split('-')[1] ? 1 : 2);
 
 function openScoreModal(grp, rnd, idx) {
   if (!(window.vctIsAdmin && window.vctIsAdmin())) return;
   const m = MATCHES[grp][rnd][idx];
   _modalCtx = {grp, rnd, idx};
-  _selWinner = m.w;
-  _selScore  = m.s1 !== null ? (m.s1 === 'W' || m.s1 === 'FF' ? 'FF' : `${m.s1}-${m.s2}`) : null;
+  _selScore = m.w !== null ? `${m.s1}-${m.s2}` : null;
   const rndLabel = WB_LABELS[rnd] || LB_LABELS[rnd] || 'Grand Final';
-  document.getElementById('sbTitle').textContent = `${rndLabel} · MATCH ${String(idx+1).padStart(2,'0')} · Bo3`;
-  const t1 = m.t1, t2 = m.t2;
-  document.getElementById('sbTeams').innerHTML = `
-    <button class="sb-team${_selWinner===1?' selected':''}" onclick="pickWinner(1)">
-      <div class="sb-team-logo">${t1?.logo ? `<img src="${t1.logo}" onerror="this.onerror=null">` : '?'}</div>
-      <div><span class="sb-team-abbr">${t1?.abbr ?? 'TBD'}</span><span class="sb-team-name">${t1?.name ?? '미정'}</span></div>
-    </button>
-    <button class="sb-team${_selWinner===2?' selected':''}" onclick="pickWinner(2)">
-      <div class="sb-team-logo">${t2?.logo ? `<img src="${t2.logo}" onerror="this.onerror=null">` : '?'}</div>
-      <div><span class="sb-team-abbr">${t2?.abbr ?? 'TBD'}</span><span class="sb-team-name">${t2?.name ?? '미정'}</span></div>
-    </button>`;
-  document.querySelectorAll('.sb-score-btn').forEach(b => b.classList.toggle('selected', b.dataset.s === _selScore));
-  updateConfirmBtn();
+  document.getElementById('sbTitle').textContent = `${rndLabel} · MATCH ${String(idx+1).padStart(2,'0')}`;
+  document.getElementById('sbTeams').innerHTML = [m.t1, m.t2].map(t => `
+    <div class="sb-team">
+      <div class="sb-team-logo">${t?.logo ? `<img src="${t.logo}" onerror="this.onerror=null">` : '?'}</div>
+      <div><span class="sb-team-abbr">${t?.abbr ?? 'TBD'}</span><span class="sb-team-name">${t?.name ?? '미정'}</span></div>
+    </div>`).join('');
+  const a = m.t1?.abbr ?? '왼쪽 팀', b = m.t2?.abbr ?? '오른쪽 팀';
+  document.getElementById('sbWF1').textContent = `${a} W · ${b} FF`;
+  document.getElementById('sbWF2').textContent = `${b} W · ${a} FF`;
+  refreshModal();
   document.getElementById('scoreOverlay').classList.add('open');
 }
 
-function pickWinner(side) {
-  _selWinner = side;
-  document.querySelectorAll('.sb-team').forEach((el,i) => el.classList.toggle('selected', i+1 === side));
-  updateConfirmBtn();
-}
 function pickScore(btn) {
   _selScore = btn.dataset.s;
-  document.querySelectorAll('.sb-score-btn').forEach(b => b.classList.toggle('selected', b === btn));
-  updateConfirmBtn();
+  refreshModal();
 }
-function updateConfirmBtn() {
-  document.getElementById('sbConfirm').disabled = !(_selWinner && _selScore);
+function refreshModal() {
+  const w = winnerOf(_selScore);
+  document.querySelectorAll('.sb-score-btn').forEach(b => b.classList.toggle('selected', b.dataset.s === _selScore));
+  document.querySelectorAll('.sb-team').forEach((el,i) => el.classList.toggle('selected', i+1 === w));
+  document.getElementById('sbConfirm').disabled = !_selScore;
 }
 
 function confirmScore() {
-  if (!_selWinner || !_selScore) return;
+  if (!_selScore || !_modalCtx) return;
   const {grp, rnd, idx} = _modalCtx;
   const m = MATCHES[grp][rnd][idx];
-  m.w = _selWinner;
-  if (_selScore === 'FF') {
-    m.s1 = _selWinner === 1 ? 'W' : 'FF';
-    m.s2 = _selWinner === 2 ? 'W' : 'FF';
-  } else {
-    const [a, b] = _selScore.split('-').map(Number);
-    m.s1 = _selWinner === 1 ? a : b;
-    m.s2 = _selWinner === 2 ? a : b;
-  }
+  const w = winnerOf(_selScore);
+  /* 승자가 바뀌면 이후 라운드 결과를 먼저 비움 */
+  if (m.w !== null && m.w !== w) clearAllDownstream(grp, rnd, idx);
+  const [a, b] = _selScore.split('-').map(v => isNaN(+v) ? v : +v);
+  m.s1 = a; m.s2 = b; m.w = w;
   propagateWinner(grp, rnd, idx);
   if (rnd === 'gf') {
-    const winner = _selWinner === 1 ? m.t1 : m.t2;
-    if (winner) MATCHES[grp].winner = {...winner};
+    const winner = w === 1 ? m.t1 : m.t2;
+    MATCHES[grp].winner = winner ? {...winner} : null;
   }
   saveScores();
   closeScoreModal();
@@ -863,7 +858,7 @@ function resetMatch(grp, rnd, idx) {
 
 function closeScoreModal() {
   document.getElementById('scoreOverlay').classList.remove('open');
-  _modalCtx = null; _selWinner = null; _selScore = null;
+  _modalCtx = null; _selScore = null;
 }
 document.getElementById('scoreOverlay').addEventListener('click', e => {
   if (e.target === document.getElementById('scoreOverlay')) closeScoreModal();
@@ -942,6 +937,8 @@ function triggerCrtOff(e) {
 /* ── Init ── */
 loadScores();
 renderContent();
+window.addEventListener('auth-state-change', renderContent);
 </script>
+<script src="../auth.js"></script>
 </body>
 </html>
