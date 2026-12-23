@@ -332,6 +332,12 @@ body.view-only .bcard-admin-btn,.view-only .match-reset{display:none}
 @keyframes diamondPulse{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:.2;transform:scale(.82)}}
 .rb-oce-map{height:100%;width:auto;display:block;pointer-events:none;user-select:none;opacity:.95}
 .rb-map .rb-oce-map{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+/* 승리한 팀 행을 팀컬러로 (Pacific Swiss 페이지와 같은 방식) */
+.bcard,.bcard:hover{cursor:default}
+.bcard-row{--tc:#00D2BE;position:relative}
+.bcard-row.win{background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 30%,transparent) 0%,transparent 100%)}
+.bcard-row.win::after{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--tc);box-shadow:0 0 6px var(--tc)}
+.bcard-row.win .bcard-abbr,.bcard-row.win .bcard-score{color:var(--txt);text-shadow:0 0 10px color-mix(in srgb,var(--tc) 70%,transparent)}
 </style>
 </head>
 <body>
@@ -467,6 +473,8 @@ const LP = '../assets/teams/VCT 2027/VCT Pacific/Pacific_OQ/Oceania/';
 const LOGO_V = '?v=1';
 const TEAMS = {};
 [["TXG", "TXG"], ["SANC", "Sanctuary"], ["BANA", "The Banana Council"], ["VELT", "Veltryn Esports"], ["CLUT", "Clutch Theory"], ["UNPA", "Unpaid Interns"], ["7CRE", "7crestfallen"], ["CAT", "Cat Eyes"], ["AUST", "Australian Buns Gamer"], ["OVER", "Overheat"], ["UNGU", "Unguardable"], ["SL9", "swaglord9000"], ["OPER", "OPERATORS"], ["MZN", "MeatZn"], ["LISO", "Lisos"], ["E404", "Error 404"], ["REFO", "Reformed"], ["THAN", "THANOS"], ["TOUR", "TOURISTS"], ["EXIL", "The Exiles"], ["TRP", "TROOPERS"], ["VEYR", "Veyra"], ["MIYA", "Miyagi-Do"], ["ATLA", "ATLAS"], ["SIGM", "SIGMA SANTAS"], ["SOL", "Solarex"], ["5GUY", "5GUYS"], ["TWIG", "Twig Frame"], ["HUMA", "HUMAN RESOURCES"], ["JIMM", "Jimmy Beasts"], ["KEYS", "Keystone"], ["AIM", "Aim Dictators"], ["WAAA", "WAAAAAAAAAY better"], ["ARC", "Arcade Esports"], ["GANG", "GANGA"], ["FIN", "Finishers"], ["VENG", "Vengeance"], ["RAV2", "RANKERS V2"], ["ASII", "asiimov"], ["XROG", "XROGUE"], ["SUBH", "Sub Humans"], ["CXS", "Celestial"], ["FRIG", "Friggin Tuff"], ["DPWW", "deps puppies woof woof"], ["OMNI", "Omniscience"], ["KRAD", "Krad Game"], ["LARP", "LARPERS"], ["HH", "HUNGRY HIPPOS"], ["ISO", "it's so over"], ["WATER", "water"], ["DW", "dragon warriors"], ["CHUD", "Chuds"], ["ASD", "asd"], ["CECIL", "CECIL"], ["BORB", "Borbage"], ["MIDA", "MID AF"], ["PBG", "Plastic Bag Gamers"], ["UNCH", "UNTAMABLE CHUDS"], ["GOHO", "Gold Hoarders"], ["JDM", "JDM Esports"], ["BAAA", "baaalright"], ["MIZU", "Mizu"], ["BONK", "Bonkers"], ["SF", "Super Fun"]].forEach(([abbr,name]) => { TEAMS[abbr] = {abbr, name, logo: LP + abbr + '.png' + LOGO_V}; });
+const COLORS = {BONK:'#F39505', FIN:'#4E8597', MZN:'#974831', TRP:'#808080', ARC:'#C7FF02', ATLA:'#E9B155', E404:'#FEFEFE', CXS:'#FFFFFF', GANG:'#5C5E6B',
+  KEYS:'#BD2727', MIYA:'#F61817', MIZU:'#2D94BC', SL9:'#1170FF', TXG:'#DC0C04', VELT:'#FFFFFF', XROG:'#FFFFFF'};
 const team = a => a ? {...TEAMS[a]} : null;
 
 /* 조별 16강 대진 */
@@ -530,7 +538,8 @@ function bCardRow(t, side, m) {
   const logoHTML = t?.logo
     ? `<img src="${t.logo}" alt="" onerror="this.onerror=null;this.src='../assets/teams/VCT 2027/Base_Logo.png'">`
     : '<div class="bcard-logo-ph"></div>';
-  return `<div class="bcard-row${win?' win':''}">
+  const c = COLORS[t?.abbr];
+  return `<div class="bcard-row${win?' win':''}"${c ? ` style="--tc:${c}"` : ''}>
     <div class="bcard-logo">${logoHTML}</div>
     <div class="bcard-info">
       <div class="bcard-abbr">${t?.abbr ?? 'TBD'}</div>
@@ -547,14 +556,10 @@ function matchCard(grp, rnd, idx, extraClass='') {
   const ctx = `'${grp}','${rnd}',${idx}`;
   const reset = hasResult && isAdmin ? `<button class="match-reset" onclick="event.stopPropagation();resetMatch(${ctx})">↺</button>` : '';
   const rndLabel = LABELS[rnd];
-  const tA = encodeURIComponent(m.t1?.name || m.t1?.abbr || 'TBD').replace(/'/g,'%27');
-  const tB = encodeURIComponent(m.t2?.name || m.t2?.abbr || 'TBD').replace(/'/g,'%27');
-  const score = hasResult ? `&score=${m.s1}:${m.s2}` : '';
-  const detailUrl = `oce-oq-playoff-match.html?teamA=${tA}&teamB=${tB}&from=oce_oq&date=oce_${grp}_${rnd}_${idx}${score}`;
   const adminBtn = isAdmin && m.t1 && m.t2
     ? `<button class="bcard-admin-btn" onclick="event.stopPropagation();openScoreModal(${ctx})">${hasResult?'수정':'결과 입력'}</button>`
     : '';
-  return `<div class="bcard${extraClass}${hasResult?' has-result':''}"  onclick="location.href='${detailUrl}'">
+  return `<div class="bcard${extraClass}${hasResult?' has-result':''}" >
     <div class="bcard-num">${rndLabel} · ${String(idx+1).padStart(2,'0')}
       <span class="bcard-actions">${adminBtn}${reset}</span>
     </div>
