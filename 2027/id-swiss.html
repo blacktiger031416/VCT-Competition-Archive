@@ -692,7 +692,7 @@ function getRecords() {
     if (rec[lose]) rec[lose].l++;
   }));
   Object.entries(rec).forEach(([a, r]) => {
-    if (!LAST[a]) return;   /* 대진에 없는 팀 */
+    if (!LAST[a]) { r.status = 'elim'; return; }   /* 대진에 없는 팀은 기권 */
     const {key, m} = LAST[a];
     if (m.w === null) return;
     const won = m.w !== 0 && (m.w === 1 ? m.t1 : m.t2) === a;
