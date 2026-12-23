@@ -706,7 +706,7 @@ function getRecords() {
   const rec = {};
   TEAM_LIST.forEach(([,a]) => { rec[a] = {w:0, l:0, status:''}; });
   Object.values(DATA).forEach(list => list.forEach(m => {
-    if (m.w === null) return;
+    if (m.w === null || isBye(m)) return;   /* 부전승은 전적에 넣지 않음 */
     if (m.w === 0) { [m.t1, m.t2].forEach(a => { if (rec[a]) rec[a].l++; }); return; }
     const win = m.w === 1 ? m.t1 : m.t2, lose = m.w === 1 ? m.t2 : m.t1;
     if (rec[win]) rec[win].w++;
@@ -718,7 +718,7 @@ function getRecords() {
     const won = m.w !== 0 && (m.w === 1 ? m.t1 : m.t2) === a;
     /* 마지막 경기가 진출전(R6 5-0, R8)이 아니면 이후 대진에 없으므로 탈락 */
     if (!won || !['r6a','r8'].includes(key)) r.status = 'elim';
-    else if (!isBye(m) || r.w >= 6) r.status = 'adv';   /* 부전승은 앞 결과까지 입력된 뒤 표시 */
+    else if (!isBye(m) || r.w >= 6) r.status = 'adv';
     /* FP는 R8 결과와 관계없이 6승 2패 진출팀으로 고정 (실제 라운드 득실 계산은 생략) */
     if (key === 'r8' && a === 'FP') r.status = 'adv';
   });
