@@ -514,6 +514,14 @@ const duoName = d => d.join(' & ');
 const wins = (id, side) => SCORES[id] ? SCORES[id].filter(w => w === side).length : 0;
 const logos = d => d.map(a => `<img src="${T[a].logo}" alt="${a}">`).join('');
 
+/* 두 조가 맞붙은 경기에서 x 가 y 보다 더 딴 맵 수 (음수면 y 가 앞섬) */
+function headToHead(x, y) {
+  const id = IDS.find(id => [M[id].a, M[id].b].map(duoName).sort().join() === [x, y].map(duoName).sort().join());
+  if (!id) return 0;
+  const side = duoName(M[id].a) === duoName(x) ? 1 : 2;
+  return wins(id, side) - wins(id, 3 - side);
+}
+
 function standings() {
   const rows = RII_DUOS.map(d => {
     let w = 0, l = 0;
@@ -522,13 +530,16 @@ function standings() {
       w += wins(id, i+1); l += wins(id, 2-i);
     }));
     return { d, w, l };
-  }).sort((x, y) => x.l - y.l || y.w - x.w);
-  /* 모든 경기가 끝나면 맵 패배가 가장 많은 조 탈락 (동률이면 표시하지 않음) */
+  });
+  /* 맵 패배가 같은 조가 둘이면 맞대결에서 맵을 더 많이 딴 조가 위 (셋 다 같으면 순위를 가리지 않음) */
+  const tied = r => rows.filter(o => o.l === r.l);
+  rows.sort((x, y) => x.l - y.l || (tied(x).length === 2 ? headToHead(y.d, x.d) : 0));
+  /* 모든 경기가 끝나면 최하위 조 탈락. 세 조가 전부 동률이면 표시하지 않음 */
   const done = IDS.every(id => SCORES[id]);
-  const worst = Math.max(...rows.map(r => r.l)), tie = rows.filter(r => r.l === worst).length > 1;
+  const tie = rows.every(r => r.l === rows[0].l);
   return `<table class="rk-table"><thead><tr><th>#</th><th>조</th><th>맵 승</th><th>맵 패</th><th>결과</th></tr></thead><tbody>${rows.map((r, i) => {
-    const out = done && !tie && r.l === worst;
-    const tag = !done ? '' : out ? '탈락' : (tie && r.l === worst ? '동률' : 'PlayOffs 진출');
+    const out = done && !tie && i === rows.length - 1;
+    const tag = !done ? '' : tie ? '동률' : out ? '탈락' : 'PlayOffs 진출';
     return `<tr class="${out?'out':''}"><td>${i+1}</td><td><div class="rk-duo">${logos(r.d)}${duoName(r.d)}</div></td>
       <td>${r.w}</td><td>${r.l}</td><td>${tag ? `<span class="rk-tag">${tag}</span>` : '-'}</td></tr>`;
   }).join('')}</tbody></table>`;
@@ -556,7 +567,7 @@ function renderContent() {
     <div class="grp-header">
       <div class="grp-title">RANKING STAGE</div>
       <div class="grp-badge ${done?'done':'upcoming'}">${done?'완료':'예정'}</div>
-      <div class="grp-desc">6팀 · 2팀 1조 · Bo5 전 맵 진행 · 맵 패배가 가장 많은 조 탈락</div>
+      <div class="grp-desc">6팀 · 2팀 1조 · Bo5 전 맵 진행 · 맵 패배가 가장 많은 조 탈락 (동률이면 맞대결 맵 승수)</div>
     </div>
     <div class="rk-wrap">${standings()}<div class="rk-matches">${IDS.map((id,i) => matchCard(id, i+1)).join('')}</div></div>`;
 }
