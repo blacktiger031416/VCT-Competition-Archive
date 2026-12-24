@@ -21,12 +21,9 @@ body{background:#090D13;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 .back-link:hover{color:#fff}
 
 .map-section{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#1B2531,#10161E 60%,#090D13)}
-/* KickOff OQ 전용 지도 (Graphite Silver) */
-#oqMap{position:absolute;left:0;right:0;top:70px;bottom:52px;display:none}
-#oqMap>img,#oqMap>svg{position:absolute;inset:0;width:100%;height:100%}
-#oqMap>img{object-fit:contain;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent)}
-.map-section.oq #oqMap{display:block}
-.map-section.oq #worldMap{visibility:hidden}
+/* 세계 지도 (Graphite Silver) — 모든 탭 공용 */
+#geoMap{position:absolute;left:0;right:0;top:70px;bottom:52px}
+#geoMap>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent)}
 #pinLayer{position:absolute;inset:0;pointer-events:none;z-index:20}
 /* 핀을 놓을 자리가 없을 때만 나오는 목록 */
 #pinFallback{position:absolute;right:1rem;bottom:4.5rem;z-index:60;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.3rem;max-width:60vw}
@@ -524,10 +521,9 @@ body{background:#090D13;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 </header>
 
 <div class="map-section">
-  <svg id="worldMap"></svg>
   <div id="pinLayer"></div>
   <div id="pinFallback"></div>
-  <div id="oqMap"><img src="../assets/map/oq-world-geo.svg?v=1" alt=""></div>
+  <div id="geoMap"><img src="../assets/map/world-geo.svg?v=1" alt=""></div>
   <div class="map-loading" id="mapLoading">Loading map…</div>
 
   <div class="section-title">
@@ -589,8 +585,6 @@ body{background:#090D13;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 <script src="rii-teams.js?v=1"></script>
 <script src="ges-teams.js?v=1"></script>
 <script src="pinpoint.js?v=1"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
 <script>
 const COLORS = {americas:'#FF8C00',emea:'#85E62C',pacific:'#00C8FF',cn:'#FF2244',masters:'#A855F7',champions:'#C5B174',event:'#FFFFFF'};
 const REGION_LABELS = {americas:'Americas',emea:'EMEA',pacific:'Pacific',cn:'China',masters:'Masters',champions:'Champions',event:'Event'};
@@ -806,84 +800,9 @@ const phases = {
              {id:'ges2026',flag:'<img src="../assets/Gwangju%20Esports%20Series%20Asia%202026.png" alt="" style="width:1.2em;height:1.2em;object-fit:contain;display:block">',name:'Gwangju Esports Series Asia 2026',city:'Gwangju',code:'GES',short:'GES',region:'event',sub:'Gwangju Esports Series Asia 2026',lat:35.16,lng:126.85}],
 };
 
-let projection;
 let currentPhase = 'kickoff-oq';
 
 function buildMap() {
-  const W = window.innerWidth;
-  const H = window.innerHeight;
-
-  const svg = d3.select('#worldMap').attr('width', W).attr('height', H);
-  svg.selectAll('*').remove();
-
-  const defs = svg.append('defs');
-
-  /* 배경: 붉은 방사형 그라데이션 */
-  const bgGrad = defs.append('radialGradient')
-    .attr('id','bgGrad').attr('cx','38%').attr('cy','50%').attr('r','70%');
-  bgGrad.append('stop').attr('offset','0%').attr('stop-color','#1B2531');
-  bgGrad.append('stop').attr('offset','55%').attr('stop-color','#10161E');
-  bgGrad.append('stop').attr('offset','100%').attr('stop-color','#090D13');
-
-  /* 빛 레이 (원본 이미지 느낌 재현) */
-  const rayGrad = defs.append('radialGradient')
-    .attr('id','rayGrad').attr('cx','38%').attr('cy','50%').attr('r','50%');
-  rayGrad.append('stop').attr('offset','0%').attr('stop-color','#B0C5DC').attr('stop-opacity','.08');
-  rayGrad.append('stop').attr('offset','100%').attr('stop-color','#B0C5DC').attr('stop-opacity','0');
-
-  /* 비네트 */
-  const vig = defs.append('radialGradient')
-    .attr('id','vig').attr('cx','50%').attr('cy','50%').attr('r','50%');
-  vig.append('stop').attr('offset','40%').attr('stop-color','transparent');
-  vig.append('stop').attr('offset','100%').attr('stop-color','#000').attr('stop-opacity','.65');
-
-  svg.append('rect').attr('width',W).attr('height',H).attr('fill','url(#bgGrad)');
-  svg.append('rect').attr('width',W).attr('height',H).attr('fill','url(#rayGrad)');
-
-  /* Natural Earth 투영 — 세계 지도 타원형
-     D3 기본: scale=153 → 960×500 픽셀
-     → 현재 뷰포트에 맞게: scale = min(W/960, H/500) × 153 × 0.92 (여백) */
-  const s = Math.min(W / 960, H / 500) * 153 * 0.92;
-  projection = d3.geoNaturalEarth1()
-    .scale(s)
-    .translate([W / 2, H / 2 + H * 0.04]);
-
-  const pathGen = d3.geoPath().projection(projection);
-
-  /* 세계 지도 데이터 fetch */
-  d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
-    .then(world => {
-      const countries = topojson.feature(world, world.objects.countries);
-      const borders   = topojson.mesh(world, world.objects.countries, (a,b) => a !== b);
-      const land      = topojson.merge(world, world.objects.countries.geometries);
-
-      /* 대륙 그림자 (약간 두꺼운 어두운 외곽) */
-      svg.append('path').datum(land)
-        .attr('d', pathGen)
-        .attr('fill','none')
-        .attr('stroke','#000')
-        .attr('stroke-width', 4)
-        .attr('stroke-linejoin','round')
-        .attr('opacity', .4);
-
-      /* 나라 채우기 */
-      svg.append('g').selectAll('path')
-        .data(countries.features)
-        .join('path')
-        .attr('d', pathGen)
-        .attr('fill','#34414F')
-        .attr('stroke','none');
-
-      /* 국경선 */
-      svg.append('path').datum(borders)
-        .attr('d', pathGen)
-        .attr('fill','none')
-        .attr('stroke','#8694A4').attr('stroke-opacity', .45)
-        .attr('stroke-width', .5);
-
-      /* 비네트 오버레이 */
-      svg.append('rect').attr('width',W).attr('height',H).attr('fill','url(#vig)');
-
       document.getElementById('mapLoading').classList.add('done');
       renderPins(currentPhase);
 
@@ -938,15 +857,11 @@ function buildMap() {
           }, 80);
         }
       }
-    })
-    .catch(() => {
-      document.getElementById('mapLoading').textContent = '지도 로드 실패 (인터넷 연결 확인)';
-    });
 }
 
 /* 핀은 pinpoint.js 하나로 모든 탭을 그린다. 추가 방법: PINPOINT_GUIDE.md */
 const PIN_REGION = {americas:'Americas',emea:'EMEA',pacific:'Pacific',cn:'China',masters:'Masters',champions:'Champions',event:'Events'};
-let _pinCtl = null, _pinPhase = null;
+let _pinCtl = null;
 
 function pinData(p, phaseKey) {
   const img = /src="([^"]+)"/.exec(p.flag || '');   /* 대회 로고를 flag 에 <img> 로 넣은 경우 */
@@ -960,18 +875,14 @@ function pinData(p, phaseKey) {
   };
 }
 
-/* 지도 위 픽셀 위치: OQ 는 전용 지도 이미지, 나머지는 D3 투영 */
-function projectPin(p, size) {
-  if (_pinPhase === 'kickoff-oq') {
-    const box = document.getElementById('oqMap');
-    const k = Math.min(box.clientWidth / 1600, box.clientHeight / 770);
-    return {
-      x: (box.clientWidth - 1600 * k) / 2 + (62 + (p.lng + 180) * 4.1) * k,
-      y: box.offsetTop + (box.clientHeight - 770 * k) / 2 + (130 + (84 - p.lat) * 4.15 - 95) * k
-    };
-  }
-  const pt = projection([p.lng, p.lat]);
-  return { x: pt[0], y: pt[1] };
+/* 지도 위 픽셀 위치: 지도 이미지(1600×770 영역)의 등장방형 좌표 */
+function projectPin(p) {
+  const box = document.getElementById('geoMap');
+  const k = Math.min(box.clientWidth / 1600, box.clientHeight / 770);
+  return {
+    x: (box.clientWidth - 1600 * k) / 2 + (62 + (p.lng + 180) * 4.1) * k,
+    y: box.offsetTop + (box.clientHeight - 770 * k) / 2 + (130 + (84 - p.lat) * 4.15 - 95) * k
+  };
 }
 
 /* 제목·범례·상하단 바는 핀이 피해 간다 */
@@ -984,10 +895,6 @@ function pinExcludes() {
 }
 
 function renderPins(phaseKey) {
-  const oq = phaseKey === 'kickoff-oq';
-  document.getElementById('oqMap').parentElement.classList.toggle('oq', oq);
-  if (!projection) return;
-  _pinPhase = phaseKey;
   const list = phases[phaseKey] || [];
   const pins = list.map(p => pinData(p, phaseKey));
   const open = id => { const p = list.find(q => q.id === id); if (p) openModal(p, phaseKey); };
