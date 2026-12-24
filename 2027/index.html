@@ -26,45 +26,15 @@ body{background:#090D13;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 #oqMap>img,#oqMap>svg{position:absolute;inset:0;width:100%;height:100%}
 #oqMap>img{object-fit:contain;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent)}
 .map-section.oq #oqMap{display:block}
-.map-section.oq #worldMap,.map-section.oq #pinLayer{visibility:hidden}
-/* 좁은 화면: 긴 이름은 숨기고 약칭을 키운다 */
-#oqMap.compact .oq-node text:last-of-type{display:none}
-#oqMap.compact .oq-node text:first-of-type{font-size:24px;translate:0 8px}
-#oqMap svg .oq-world{display:block;width:100%;height:100%;font-family:Arial,Helvetica,sans-serif}
-#oqMap .oq-world .oq-node{cursor:pointer;outline:none;transition:opacity .25s}
-#oqMap .oq-world .oq-node.dim{opacity:.12;pointer-events:none}
-#oqMap .oq-world .oq-body{fill:#0C1118;fill-opacity:.82;stroke:transparent;transition:fill-opacity .2s,stroke .2s}
-#oqMap .oq-world .oq-node:hover .oq-body,#oqMap .oq-world .oq-node:focus-visible .oq-body,#oqMap .oq-world .oq-node.is-active .oq-body{fill:#19212B;fill-opacity:1;stroke:var(--accent);stroke-width:1}
-#oqMap .oq-world .oq-node:hover .oq-leader,#oqMap .oq-world .oq-node:focus-visible .oq-leader,#oqMap .oq-world .oq-node.is-active .oq-leader{opacity:1;stroke-width:1.6}
-#oqMap .oq-world .oq-node:hover .oq-anchor,#oqMap .oq-world .oq-node.is-active .oq-anchor{stroke:white;stroke-width:2}
-#oqMap .oq-world .oq-pulse{transform-box:fill-box;transform-origin:center;animation:oq-pulse 4s ease-out infinite;animation-delay:var(--delay)}
-#oqMap .oq-world .oq-flow{animation:oq-flow 5s linear infinite;animation-delay:var(--delay)}
-#oqMap .oq-world .oq-current{animation:oq-current 22s linear infinite}
-#oqMap .oq-world.paused *{animation-play-state:paused!important}
-@keyframes oq-pulse{0%,18%{opacity:.48;transform:scale(.8)}70%,100%{opacity:0;transform:scale(2.1)}}
-@keyframes oq-flow{0%{stroke-dashoffset:100;opacity:0}18%,70%{opacity:.9}100%{stroke-dashoffset:0;opacity:0}}
-@keyframes oq-current{to{stroke-dashoffset:-160}}
-@media(prefers-reduced-motion:reduce){#oqMap .oq-world *{animation:none!important;transition:none!important}}
-#worldMap{position:absolute;inset:0;width:100%;height:100%}
-#pinLayer{position:absolute;inset:0;pointer-events:none}
+.map-section.oq #worldMap{visibility:hidden}
+#pinLayer{position:absolute;inset:0;pointer-events:none;z-index:20}
+/* 핀을 놓을 자리가 없을 때만 나오는 목록 */
+#pinFallback{position:absolute;right:1rem;bottom:4.5rem;z-index:60;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.3rem;max-width:60vw}
+#pinFallback button{font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.07em;color:#fff;background:#07101b;border:1px solid #66758a;border-radius:3px;padding:.3rem .6rem;cursor:pointer}
 
 .section-title{position:absolute;top:5.5rem;left:1.5rem;z-index:50;pointer-events:none}
 .section-phase{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:.3rem}
 .section-name{font-family:'Barlow Condensed',sans-serif;font-size:2.8rem;font-weight:900;text-transform:uppercase;letter-spacing:.05em;line-height:1;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.5)}
-
-.pin{position:absolute;transform:translate(-50%,-100%);cursor:pointer;z-index:10;display:flex;flex-direction:column;align-items:center;pointer-events:auto}
-.pin-bubble{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.15);background:rgba(8,8,8,.75);font-size:20px;transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s}
-.pin-stem{width:2px;height:14px;opacity:.7}
-.pin-dot{width:5px;height:5px;border-radius:50%;opacity:.8;margin-top:-1px}
-.pin-label{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(8,8,8,.92);border-radius:3px;padding:3px 8px;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;opacity:0;pointer-events:none;transition:opacity .15s}
-.pin:hover .pin-bubble{transform:scale(1.25) translateY(-3px)}
-.pin:hover .pin-label{opacity:1}
-/* 가까운 핀 벌리기: 점은 실제 위치에 두고 로고 원만 옆으로 옮겨 선으로 잇는다 */
-.pin.spread{pointer-events:none}
-.pin.spread .pin-bubble{pointer-events:auto;translate:var(--dx) var(--dy)}
-.pin.spread .pin-label{translate:var(--dx) var(--dy)}
-.pin.spread .pin-stem{visibility:hidden}
-.pin-leader{position:absolute;left:50%;bottom:2px;width:2px;height:var(--len);margin-left:-1px;transform-origin:50% 100%;rotate:var(--rot);opacity:.6;z-index:-1}
 
 .legend{position:absolute;bottom:5.5rem;left:1.5rem;z-index:50;display:flex;flex-direction:column;gap:.35rem}
 .legend-row{display:flex;align-items:center;gap:.4rem;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.55)}
@@ -544,6 +514,7 @@ body{background:#090D13;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 }
 .cn-slot-oq{animation:oqSlotIn .28s ease both}
 </style>
+<link rel="stylesheet" href="pinpoint.css?v=1">
 </head>
 <body>
 
@@ -555,6 +526,7 @@ body{background:#090D13;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 <div class="map-section">
   <svg id="worldMap"></svg>
   <div id="pinLayer"></div>
+  <div id="pinFallback"></div>
   <div id="oqMap"><img src="../assets/map/oq-world-geo.svg?v=1" alt=""></div>
   <div class="map-loading" id="mapLoading">Loading map…</div>
 
@@ -616,6 +588,7 @@ body{background:#090D13;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 <script src="sem-teams.js?v=1"></script>
 <script src="rii-teams.js?v=1"></script>
 <script src="ges-teams.js?v=1"></script>
+<script src="pinpoint.js?v=1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
 <script>
@@ -809,7 +782,7 @@ const phases = {
         {abbr:'AT',   name:'A Team',                logo:`${BASE}/VCT CN/CN_OQ/AT.png`,   sub:'CN', color:'#8CF513', oqLabel:'VCNT S7: Finals'},
       ]},
   ],
-  'masters-seoul':[{id:'seoul',flag:'🇰🇷',name:'Masters Seoul',region:'masters',sub:'International',lat:37.6,lng:127.0}],
+  'masters-seoul':[{id:'seoul',flag:'🇰🇷',name:'Masters Seoul',city:'Seoul',code:'KR',region:'masters',sub:'International',lat:37.6,lng:127.0}],
   'cups-oq-1': CUPS_OQ_PINS,
   'cups-1':[
     {id:'americas',flag:'🇲🇽',name:'Mexico City',   region:'americas',sub:'Americas',lat:19.4, lng:-99.1},
@@ -823,14 +796,14 @@ const phases = {
     {id:'pacific', flag:'🇯🇵',name:'Tokyo',           region:'pacific', sub:'Pacific', lat:35.7, lng:139.7},
     {id:'cn',      flag:'🇨🇳',name:'Shanghai',        region:'cn',      sub:'CN',      lat:31.2, lng:121.5},
   ],
-  'masters-valencia':[{id:'valencia',flag:'🇪🇸',name:'Masters Valencia',region:'masters',sub:'International',lat:39.5,lng:-0.4}],
+  'masters-valencia':[{id:'valencia',flag:'🇪🇸',name:'Masters Valencia',city:'Valencia',code:'ES',region:'masters',sub:'International',lat:39.5,lng:-0.4}],
   'cups-oq-2': CUPS_OQ_PINS,
-  'champions':[{id:'austin',flag:'🇺🇸',name:'Champions Austin',region:'champions',sub:'International',lat:30.3,lng:-97.7}],
+  'champions':[{id:'austin',flag:'🇺🇸',name:'Champions Austin',city:'Austin',code:'US',region:'champions',sub:'International',lat:30.3,lng:-97.7}],
   /* 이벤트 경기: region 'event'(흰색), flag 자리에 대회 로고 */
-  'events':[{id:'blender2026',flag:'<img src="../assets/Project%20Blender%202026.png" alt="" style="width:1.2em;height:1.2em;object-fit:contain;display:block">',name:'Project Blender 2026',region:'event',sub:'Project Blender 2026',lat:48.86,lng:2.35},
-             {id:'sem2026',flag:'<img src="../assets/Shanghai%20Esports%20Masters%202026.png" alt="" style="width:1.2em;height:1.2em;object-fit:contain;display:block">',name:'Shanghai Esports Masters 2026',region:'event',sub:'Shanghai Esports Masters 2026',lat:31.23,lng:121.47},
-             {id:'rii2026',flag:'<img src="../assets/Radiant%20International%20Invitational%202026.png" alt="" style="width:1.2em;height:1.2em;object-fit:contain;display:block">',name:'Radiant International Invitational 2026',region:'event',sub:'Radiant International Invitational 2026',lat:24.48,lng:118.09},
-             {id:'ges2026',flag:'<img src="../assets/Gwangju%20Esports%20Series%20Asia%202026.png" alt="" style="width:1.2em;height:1.2em;object-fit:contain;display:block">',name:'Gwangju Esports Series Asia 2026',region:'event',sub:'Gwangju Esports Series Asia 2026',lat:35.16,lng:126.85}],
+  'events':[{id:'blender2026',flag:'<img src="../assets/Project%20Blender%202026.png" alt="" style="width:1.2em;height:1.2em;object-fit:contain;display:block">',name:'Project Blender 2026',city:'Paris',code:'PB',short:'Blender',region:'event',sub:'Project Blender 2026',lat:48.86,lng:2.35},
+             {id:'sem2026',flag:'<img src="../assets/Shanghai%20Esports%20Masters%202026.png" alt="" style="width:1.2em;height:1.2em;object-fit:contain;display:block">',name:'Shanghai Esports Masters 2026',city:'Shanghai',code:'SEM',short:'Masters',region:'event',sub:'Shanghai Esports Masters 2026',lat:31.23,lng:121.47},
+             {id:'rii2026',flag:'<img src="../assets/Radiant%20International%20Invitational%202026.png" alt="" style="width:1.2em;height:1.2em;object-fit:contain;display:block">',name:'Radiant International Invitational 2026',city:'Xiamen',code:'RII',short:'Radiant',region:'event',sub:'Radiant International Invitational 2026',lat:24.48,lng:118.09},
+             {id:'ges2026',flag:'<img src="../assets/Gwangju%20Esports%20Series%20Asia%202026.png" alt="" style="width:1.2em;height:1.2em;object-fit:contain;display:block">',name:'Gwangju Esports Series Asia 2026',city:'Gwangju',code:'GES',short:'GES',region:'event',sub:'Gwangju Esports Series Asia 2026',lat:35.16,lng:126.85}],
 };
 
 let projection;
@@ -971,81 +944,71 @@ function buildMap() {
     });
 }
 
-/* KickOff OQ 는 핀 대신 전용 지도(SVG 노드)를 쓴다 */
-let _oqSvg = null;
-function showOqMap(on) {
-  const box = document.getElementById('oqMap');
-  box.parentElement.classList.toggle('oq', on);
-  if (!on) return;
-  box.classList.toggle('compact', Math.min(window.innerWidth / 1600, (window.innerHeight - 122) / 770) < .7);
-  if (_oqSvg) return;
-  _oqSvg = fetch('../assets/map/oq-world-nodes.svg?v=1').then(r => r.text()).then(text => {
-    box.insertAdjacentHTML('beforeend', text);
-    box.querySelectorAll('.oq-node').forEach(n => {
-      const open = () => {
-        const p = phases['kickoff-oq'].find(q => q.id === (n.dataset.node === 'BR' ? 'brazil' : n.dataset.node.toLowerCase()));
-        if (p) openModal(p, 'kickoff-oq');
-      };
-      n.addEventListener('click', open);
-      n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-    });
-  }).catch(() => { _oqSvg = null; });
+/* 핀은 pinpoint.js 하나로 모든 탭을 그린다. 추가 방법: PINPOINT_GUIDE.md */
+const PIN_REGION = {americas:'Americas',emea:'EMEA',pacific:'Pacific',cn:'China',masters:'Masters',champions:'Champions',event:'Events'};
+let _pinCtl = null, _pinPhase = null;
+
+function pinData(p, phaseKey) {
+  const img = /src="([^"]+)"/.exec(p.flag || '');   /* 대회 로고를 flag 에 <img> 로 넣은 경우 */
+  return {
+    id: p.id, title: p.name, region: PIN_REGION[p.region],
+    city: p.city || (phaseKey.indexOf('oq') > -1 ? p.sub : p.name),
+    code: p.code || (p.sub && p.sub.length <= 4 ? p.sub : (p.city || p.name).slice(0, 3)),
+    subtitle: p.short || PIN_REGION[p.region],
+    icon: p.icon || (img ? img[1] : ''),
+    lat: p.lat, lng: p.lng, offset: p.offset, color: p.color
+  };
+}
+
+/* 지도 위 픽셀 위치: OQ 는 전용 지도 이미지, 나머지는 D3 투영 */
+function projectPin(p, size) {
+  if (_pinPhase === 'kickoff-oq') {
+    const box = document.getElementById('oqMap');
+    const k = Math.min(box.clientWidth / 1600, box.clientHeight / 770);
+    return {
+      x: (box.clientWidth - 1600 * k) / 2 + (62 + (p.lng + 180) * 4.1) * k,
+      y: box.offsetTop + (box.clientHeight - 770 * k) / 2 + (130 + (84 - p.lat) * 4.15 - 95) * k
+    };
+  }
+  const pt = projection([p.lng, p.lat]);
+  return { x: pt[0], y: pt[1] };
+}
+
+/* 제목·범례·상하단 바는 핀이 피해 간다 */
+function pinExcludes() {
+  const base = document.getElementById('pinLayer').getBoundingClientRect();
+  return ['.hdr', '.section-title', '.legend', '.phase-nav'].map(sel => {
+    const r = document.querySelector(sel).getBoundingClientRect();
+    return { x: r.left - base.left, y: r.top - base.top, width: r.width, height: r.height };
+  });
 }
 
 function renderPins(phaseKey) {
-  showOqMap(phaseKey === 'kickoff-oq');
+  const oq = phaseKey === 'kickoff-oq';
+  document.getElementById('oqMap').parentElement.classList.toggle('oq', oq);
   if (!projection) return;
-  const layer = document.getElementById('pinLayer');
-  layer.innerHTML = '';
-  (phases[phaseKey] || []).forEach(p => {
-    const pt = projection([p.lng, p.lat]);
-    if (!pt) return;
-    const [px, py] = pt;
-    const color = COLORS[p.region];
-    const el = document.createElement('div');
-    el.className = 'pin';
-    el.style.left = px + 'px';
-    el.style.top  = py + 'px';
-    el.innerHTML = `
-      <div class="pin-label" style="border-left:2px solid ${color}">${p.sub}</div>
-      <div class="pin-bubble" style="border-color:${color}55;box-shadow:0 0 14px ${color}44">${p.flag}</div>
-      <div class="pin-stem"  style="background:${color}"></div>
-      <div class="pin-dot"   style="background:${color}"></div>`;
-    el.addEventListener('click', () => openModal(p, phaseKey));
-    layer.appendChild(el);
-  });
-  if (phaseKey === 'events') spreadPins(layer);
-}
-
-/* 로고 원이 겹치는 핀끼리 묶어, 실제 위치 위쪽에 가로로 나란히 펼친다 */
-function spreadPins(layer) {
-  const pins = [...layer.children].map(el => ({ el, x: parseFloat(el.style.left), y: parseFloat(el.style.top) }));
-  const GAP = 48, groups = [];
-  pins.forEach(p => {
-    const near = groups.filter(g => g.some(q => Math.hypot(p.x - q.x, p.y - q.y) < GAP));
-    const merged = [p].concat(...near);
-    near.forEach(g => groups.splice(groups.indexOf(g), 1));
-    groups.push(merged);
-  });
-  groups.filter(g => g.length > 1).forEach(g => {
-    g.sort((a, b) => a.x - b.x);
-    const cx = g.reduce((sum, p) => sum + p.x, 0) / g.length;
-    const cy = Math.min(...g.map(p => p.y)) - 66;   /* 로고 원 중심 높이 */
-    g.forEach((p, i) => {
-      const dx = cx + (i - (g.length - 1) / 2) * GAP - p.x;
-      const dy = cy - (p.y - 36);                    /* 36 = 기본 핀의 원 중심 높이 */
-      const up = p.y - cy - 2;
-      p.el.classList.add('spread');
-      p.el.style.setProperty('--dx', dx + 'px');
-      p.el.style.setProperty('--dy', dy + 'px');
-      p.el.style.setProperty('--len', Math.hypot(dx, up) - 17 + 'px');
-      p.el.style.setProperty('--rot', Math.atan2(dx, up) + 'rad');
-      const line = document.createElement('div');
-      line.className = 'pin-leader';
-      line.style.background = p.el.querySelector('.pin-dot').style.background;
-      p.el.appendChild(line);
-    });
-  });
+  _pinPhase = phaseKey;
+  const list = phases[phaseKey] || [];
+  const pins = list.map(p => pinData(p, phaseKey));
+  const open = id => { const p = list.find(q => q.id === id); if (p) openModal(p, phaseKey); };
+  const options = {
+    project: projectPin,
+    excludes: pinExcludes,
+    radius: w => pins.length > 10 ? (w < 560 ? 18 : w < 1000 ? 23 : 32) : (w < 560 ? 31 : w < 1000 ? 46 : 60),
+    onSelect: item => open(item.id),
+    onLayout: ({ warnings }) => {
+      const box = document.getElementById('pinFallback');
+      box.innerHTML = '';
+      warnings.forEach(w => {
+        const b = document.createElement('button');
+        b.textContent = (pins.find(p => p.id === w.id) || {}).title || w.id;
+        b.onclick = () => open(w.id);
+        box.appendChild(b);
+      });
+    }
+  };
+  if (!_pinCtl) _pinCtl = VCTPinpoint.mount(document.getElementById('pinLayer'), pins, options);
+  else _pinCtl.update(pins, options);
 }
 
 var _modalRegionColor = '#ff2244';

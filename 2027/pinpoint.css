@@ -1,0 +1,20 @@
+.vctp-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.vctp-overlay .vctp-pin{pointer-events:all;cursor:pointer;outline:none}
+.vctp-overlay .vp-open{transform-box:fill-box;animation:vp-open .52s cubic-bezier(.22,.8,.23,1) calc(var(--t) + .32s) backwards}
+.vctp-overlay .vp-draw{animation:vp-draw .52s ease-out var(--t) backwards}
+.vctp-overlay .vp-wave{animation:vp-wave 3s ease-out var(--f) infinite}
+.vctp-overlay .vp-spin{animation:vp-spin 14s linear infinite;opacity:.68}
+.vctp-overlay .vp-run,.vctp-overlay .vp-data{stroke-dasharray:16 84;animation:vp-flow 3s linear var(--f) infinite}
+.vctp-overlay .vp-run{animation-delay:calc(var(--f) + 1.3s)}
+.vctp-overlay .vp-led{animation:vp-led 3s ease-in-out calc(var(--f) + var(--j)*.11s) infinite}
+.vctp-overlay .vctp-pin:is(:hover,:focus-visible,.is-active) .vp-base{stroke:var(--s);stroke-width:1.6;fill:#182939}
+.vctp-overlay .vp-wire.is-active .vp-spin{stroke:white;opacity:1}
+@keyframes vp-open{from{clip-path:inset(0 100% 0 0);opacity:.1}to{clip-path:inset(-5%);opacity:1}}
+@keyframes vp-draw{from{stroke-dasharray:0 100}to{stroke-dasharray:100 0}}
+@keyframes vp-wave{0%{transform:scale(.6);opacity:0}15%{opacity:.9}90%,100%{transform:scale(2.6);opacity:0}}
+@keyframes vp-spin{to{transform:rotate(360deg)}}
+@keyframes vp-flow{0%{stroke-dashoffset:16;opacity:0}10%,43%{opacity:1}55%,100%{stroke-dashoffset:-100;opacity:0}}
+@keyframes vp-led{0%,55%,100%{opacity:.23}65%,77%{opacity:1}}
+.vctp-overlay.vctp-paused *{animation-play-state:paused!important}
+.vctp-overlay.vctp-paused :is(.vp-open,.vp-draw){animation:none}
+@media(prefers-reduced-motion:reduce){.vctp-overlay *{animation:none!important}.vctp-overlay :is(.vp-wave,.vp-data,.vp-run){opacity:0}}
