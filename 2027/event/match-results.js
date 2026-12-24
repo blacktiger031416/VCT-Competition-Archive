@@ -12,6 +12,11 @@
     var bo = currentBo || 3, need = Math.floor(bo / 2) + 1;
     var sa = parseInt(document.getElementById('score-a').value) || 0;
     var sb = parseInt(document.getElementById('score-b').value) || 0;
+    /* Bo1: 시리즈 스코어를 안 적었으면 맵 라운드 스코어로 판단 */
+    if (bo === 1 && sa + sb === 0) {
+      var one = scoreState.m1 || {}, l = num(one.l), r = num(one.r);
+      if (isFinite(l) && isFinite(r) && l !== r) { sa = l > r ? 1 : 0; sb = 1 - sa; }
+    }
     if (Math.max(sa, sb) !== need || sa === sb) return null;
     var list = [], players = [];
     for (var i = 0; i < Math.min(sa + sb, maps.length); i++) {

@@ -1664,6 +1664,7 @@
     .evmvp .evmvp-team{width:100%;align-self:stretch}
     .evss .evss-teamname{flex:1;min-width:0}
     .evss .evss-teamname-text{width:100%}
+    .mo-veto-grid{max-width:180px;margin:0 auto}
   </style>
 </head>
 <body>
@@ -1782,7 +1783,7 @@
   <!-- MAP COUNT CONTROLS -->
   <div class="map-count-bar" id="map-count-bar">
     <button class="map-count-btn" id="btn-map-minus" onclick="changeMapCount(-1)">−</button>
-    <span class="map-count-label" id="map-count-label">1 / 3</span>
+    <span class="map-count-label" id="map-count-label">1 / 1</span>
     <button class="map-count-btn" id="btn-map-plus"  onclick="changeMapCount(+1)">+</button>
     <button class="batch-input-btn" id="btn-batch-input" onclick="openBatchModal && openBatchModal(0)">일괄 입력</button>
   </div>
@@ -1991,7 +1992,7 @@
 
   </div><!-- end #map-cards-container -->
 
-<script src="./blender-teams.js"></script>
+<script src="./blender-teams.js?v=2"></script>
 <script>
 // ── URL 파라미터로 매치 설정 ──────────────────────────────────────
 var _params   = new URLSearchParams(window.location.search);
@@ -2088,7 +2089,7 @@ var _mid = _MATCH_MID.split('-');
 if (_ROUND[_mid[0]]) document.getElementById('ev-round').textContent = _ROUND[_mid[0]] + ' · Match ' + (Number(_mid[1]) + 1);
 
 // ── 맵 카드 +/- 컨트롤 ──────────────────────────────────────────
-var currentBo = MATCH_BO5 ? 5 : 3; /* Bo5 URL param이면 즉시 Bo5 */
+var currentBo = 1; /* Phase 1 은 전 경기 Bo1 */
 var activeMapCount = Math.max(1, Math.min(_sA + _sB, currentBo));
 var initializedMaps = (function() {
   var m = {};
@@ -3104,7 +3105,7 @@ function applyMatchUI() {
   if (moNameA) { moNameA.textContent = MATCH_TEAM_A; var _la = MATCH_TEAM_A.length; moNameA.style.fontSize = _la > 25 ? '13px' : _la > 18 ? '17px' : ''; }
   if (moLogoB) { moLogoB.src = TEAM_B_LOGO; moLogoB.alt = TEAM_B_CODE; if (TEAM_B_LOGO_WHITE) moLogoB.classList.add('mo-logo-white'); }
   if (moNameB) { moNameB.textContent = MATCH_TEAM_B; var _lb = MATCH_TEAM_B.length; moNameB.style.fontSize = _lb > 25 ? '13px' : _lb > 18 ? '17px' : ''; }
-  if (moSub)   moSub.textContent   = MATCH_SCORE + (MATCH_BO5 ? '  ·  BO5' : '  ·  BO3');
+  if (moSub)   moSub.textContent   = MATCH_SCORE + '  ·  BO1';
 
   // 스코어보드 로고·이름·테이블 헤더 (정적 map 1~3 + 동적으로 추가된 카드 포함)
   document.querySelectorAll('.sb-logo-a').forEach(function(el) {
@@ -3973,7 +3974,7 @@ const VETO_STEPS_GF = [
   { type: "pick",    label: "PICK",    team: "B", mapIndex: 3 },
   { type: "decider", label: "DECIDER", mapIndex: 4 },
 ];
-var VETO_STEPS = VETO_STEPS_BO3;
+var VETO_STEPS = VETO_STEPS_BO1;
 
 /* 각 스텝에서 행동하는 팀 (A=상위조/선팀, B=상대팀) */
 function vetoStepTeam(idx, firstBan) {
@@ -4377,7 +4378,7 @@ function openVetoPicker(idx) {
 
 /* 밴픽 → 스코어보드 맵 이미지 자동 연동 */
 /* Bo3: PICK index 2, 3 / DECIDER index 6 */
-var VETO_MAP_SLOT = [2, 3, 6]; /* Bo3: step 2=Map1, 3=Map2, 6=Map3(decider) */
+var VETO_MAP_SLOT = [0]; /* Bo1: 맵 하나 */
 
 function syncVetoMaps() {
   VETO_MAP_SLOT.forEach(function(stepIdx, i) {
@@ -4515,5 +4516,5 @@ window.addEventListener('storage', function(e) {
 <script src="./event/event-data.js?v=2"></script>
 <script src="./event/mvp.js"></script>
 <script src="./event/summary.js"></script>
-<script src="./event/match-results.js"></script>
+<script src="./event/match-results.js?v=2"></script>
 </html>
