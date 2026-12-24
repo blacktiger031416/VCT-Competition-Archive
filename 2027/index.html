@@ -8,7 +8,7 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--red:#FF4655;--americas:#FF8C00;--emea:#85E62C;--pacific:#00C8FF;--cn:#FF2244}
-body{background:#080808;color:#fff;font-family:'Barlow',sans-serif;overflow:hidden;height:100vh}
+body{background:#090D13;color:#fff;font-family:'Barlow',sans-serif;overflow:hidden;height:100vh}
 
 .hdr{
   position:fixed;top:0;left:0;right:0;z-index:200;
@@ -20,7 +20,31 @@ body{background:#080808;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 .back-link{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.45);text-decoration:none;transition:color .15s}
 .back-link:hover{color:#fff}
 
-.map-section{position:fixed;inset:0;overflow:hidden}
+.map-section{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#1B2531,#10161E 60%,#090D13)}
+/* KickOff OQ 전용 지도 (Graphite Silver) */
+#oqMap{position:absolute;left:0;right:0;top:70px;bottom:52px;display:none}
+#oqMap>img,#oqMap>svg{position:absolute;inset:0;width:100%;height:100%}
+#oqMap>img{object-fit:contain;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent)}
+.map-section.oq #oqMap{display:block}
+.map-section.oq #worldMap,.map-section.oq #pinLayer{visibility:hidden}
+/* 좁은 화면: 긴 이름은 숨기고 약칭을 키운다 */
+#oqMap.compact .oq-node text:last-of-type{display:none}
+#oqMap.compact .oq-node text:first-of-type{font-size:24px;translate:0 8px}
+#oqMap svg .oq-world{display:block;width:100%;height:100%;font-family:Arial,Helvetica,sans-serif}
+#oqMap .oq-world .oq-node{cursor:pointer;outline:none;transition:opacity .25s}
+#oqMap .oq-world .oq-node.dim{opacity:.12;pointer-events:none}
+#oqMap .oq-world .oq-body{fill:#0C1118;fill-opacity:.82;stroke:transparent;transition:fill-opacity .2s,stroke .2s}
+#oqMap .oq-world .oq-node:hover .oq-body,#oqMap .oq-world .oq-node:focus-visible .oq-body,#oqMap .oq-world .oq-node.is-active .oq-body{fill:#19212B;fill-opacity:1;stroke:var(--accent);stroke-width:1}
+#oqMap .oq-world .oq-node:hover .oq-leader,#oqMap .oq-world .oq-node:focus-visible .oq-leader,#oqMap .oq-world .oq-node.is-active .oq-leader{opacity:1;stroke-width:1.6}
+#oqMap .oq-world .oq-node:hover .oq-anchor,#oqMap .oq-world .oq-node.is-active .oq-anchor{stroke:white;stroke-width:2}
+#oqMap .oq-world .oq-pulse{transform-box:fill-box;transform-origin:center;animation:oq-pulse 4s ease-out infinite;animation-delay:var(--delay)}
+#oqMap .oq-world .oq-flow{animation:oq-flow 5s linear infinite;animation-delay:var(--delay)}
+#oqMap .oq-world .oq-current{animation:oq-current 22s linear infinite}
+#oqMap .oq-world.paused *{animation-play-state:paused!important}
+@keyframes oq-pulse{0%,18%{opacity:.48;transform:scale(.8)}70%,100%{opacity:0;transform:scale(2.1)}}
+@keyframes oq-flow{0%{stroke-dashoffset:100;opacity:0}18%,70%{opacity:.9}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes oq-current{to{stroke-dashoffset:-160}}
+@media(prefers-reduced-motion:reduce){#oqMap .oq-world *{animation:none!important;transition:none!important}}
 #worldMap{position:absolute;inset:0;width:100%;height:100%}
 #pinLayer{position:absolute;inset:0;pointer-events:none}
 
@@ -531,6 +555,7 @@ body{background:#080808;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 <div class="map-section">
   <svg id="worldMap"></svg>
   <div id="pinLayer"></div>
+  <div id="oqMap"><img src="../assets/map/oq-world-geo.svg?v=1" alt=""></div>
   <div class="map-loading" id="mapLoading">Loading map…</div>
 
   <div class="section-title">
@@ -823,15 +848,15 @@ function buildMap() {
   /* 배경: 붉은 방사형 그라데이션 */
   const bgGrad = defs.append('radialGradient')
     .attr('id','bgGrad').attr('cx','38%').attr('cy','50%').attr('r','70%');
-  bgGrad.append('stop').attr('offset','0%').attr('stop-color','#B81020');
-  bgGrad.append('stop').attr('offset','55%').attr('stop-color','#6A0510');
-  bgGrad.append('stop').attr('offset','100%').attr('stop-color','#1A0208');
+  bgGrad.append('stop').attr('offset','0%').attr('stop-color','#1B2531');
+  bgGrad.append('stop').attr('offset','55%').attr('stop-color','#10161E');
+  bgGrad.append('stop').attr('offset','100%').attr('stop-color','#090D13');
 
   /* 빛 레이 (원본 이미지 느낌 재현) */
   const rayGrad = defs.append('radialGradient')
     .attr('id','rayGrad').attr('cx','38%').attr('cy','50%').attr('r','50%');
-  rayGrad.append('stop').attr('offset','0%').attr('stop-color','#FF3030').attr('stop-opacity','.18');
-  rayGrad.append('stop').attr('offset','100%').attr('stop-color','#FF3030').attr('stop-opacity','0');
+  rayGrad.append('stop').attr('offset','0%').attr('stop-color','#B0C5DC').attr('stop-opacity','.08');
+  rayGrad.append('stop').attr('offset','100%').attr('stop-color','#B0C5DC').attr('stop-opacity','0');
 
   /* 비네트 */
   const vig = defs.append('radialGradient')
@@ -873,14 +898,14 @@ function buildMap() {
         .data(countries.features)
         .join('path')
         .attr('d', pathGen)
-        .attr('fill','#0e0808')
+        .attr('fill','#34414F')
         .attr('stroke','none');
 
       /* 국경선 */
       svg.append('path').datum(borders)
         .attr('d', pathGen)
         .attr('fill','none')
-        .attr('stroke','#301010')
+        .attr('stroke','#8694A4').attr('stroke-opacity', .45)
         .attr('stroke-width', .5);
 
       /* 비네트 오버레이 */
@@ -946,7 +971,29 @@ function buildMap() {
     });
 }
 
+/* KickOff OQ 는 핀 대신 전용 지도(SVG 노드)를 쓴다 */
+let _oqSvg = null;
+function showOqMap(on) {
+  const box = document.getElementById('oqMap');
+  box.parentElement.classList.toggle('oq', on);
+  if (!on) return;
+  box.classList.toggle('compact', Math.min(window.innerWidth / 1600, (window.innerHeight - 122) / 770) < .7);
+  if (_oqSvg) return;
+  _oqSvg = fetch('../assets/map/oq-world-nodes.svg?v=1').then(r => r.text()).then(text => {
+    box.insertAdjacentHTML('beforeend', text);
+    box.querySelectorAll('.oq-node').forEach(n => {
+      const open = () => {
+        const p = phases['kickoff-oq'].find(q => q.id === (n.dataset.node === 'BR' ? 'brazil' : n.dataset.node.toLowerCase()));
+        if (p) openModal(p, 'kickoff-oq');
+      };
+      n.addEventListener('click', open);
+      n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    });
+  }).catch(() => { _oqSvg = null; });
+}
+
 function renderPins(phaseKey) {
+  showOqMap(phaseKey === 'kickoff-oq');
   if (!projection) return;
   const layer = document.getElementById('pinLayer');
   layer.innerHTML = '';
