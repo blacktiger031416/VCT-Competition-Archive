@@ -72,7 +72,7 @@
     ["SGE", "Eintracht Frankfurt", "SGE"],
     ["JL", "Joblife", "JL"],
     ["HABO", "Habos Babos", "HABO"],
-    ["EF", "Efternal Fire", "EF"],
+    ["EF", "Eternal Fire", "EF"],
     ["NVJ", "Natus Vincere Junior", "NVJ"]
   ].forEach(function (t) { g.BLENDER_TEAMS[t[0]] = { abbr: t[0], name: t[1], logo: LP + t[2] + '.png?v=1' }; });
   /* Phase 2 참가 8팀 */
