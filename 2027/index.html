@@ -583,6 +583,7 @@ body{background:#080808;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 <script src="../storage.js"></script>
 <script src="blender-teams.js?v=13"></script>
 <script src="sem-teams.js?v=1"></script>
+<script src="rii-teams.js?v=1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
 <script>
@@ -795,7 +796,8 @@ const phases = {
   'champions':[{id:'austin',flag:'🇺🇸',name:'Champions Austin',region:'champions',sub:'International',lat:30.3,lng:-97.7}],
   /* 이벤트 경기: region 'event'(흰색), flag 자리에 대회 로고 */
   'events':[{id:'blender2026',flag:'<img src="../assets/Project%20Blender%202026.png" alt="" style="width:1.2em;height:1.2em;object-fit:contain;display:block">',name:'Project Blender 2026',region:'event',sub:'Project Blender 2026',lat:48.86,lng:2.35},
-             {id:'sem2026',flag:'<img src="../assets/Shanghai%20Esports%20Masters%202026.png" alt="" style="width:1.2em;height:1.2em;object-fit:contain;display:block">',name:'Shanghai Esports Masters 2026',region:'event',sub:'Shanghai Esports Masters 2026',lat:31.23,lng:121.47}],
+             {id:'sem2026',flag:'<img src="../assets/Shanghai%20Esports%20Masters%202026.png" alt="" style="width:1.2em;height:1.2em;object-fit:contain;display:block">',name:'Shanghai Esports Masters 2026',region:'event',sub:'Shanghai Esports Masters 2026',lat:31.23,lng:121.47},
+             {id:'rii2026',flag:'<img src="../assets/Radiant%20International%20Invitational%202026.png" alt="" style="width:1.2em;height:1.2em;object-fit:contain;display:block">',name:'Radiant International Invitational 2026',region:'event',sub:'Radiant International Invitational 2026',lat:24.48,lng:118.09}],
 };
 
 let projection;
@@ -904,7 +906,7 @@ function buildMap() {
             if (target) { openModal(target, 'kickoff-oq'); history.replaceState(null,'',location.pathname); }
           }, 80);
         }
-      } else if (hash === '#events-blender2026' || hash === '#events-sem2026') {
+      } else if (hash === '#events-blender2026' || hash === '#events-sem2026' || hash === '#events-rii2026') {
         /* Phase 1 페이지의 BACK → Events 탭에서 모달 다시 열기 */
         document.querySelector('.phase-btn[data-phase="events"]').click();
         setTimeout(() => {
@@ -1747,6 +1749,11 @@ const EVENT_DATA = {
     stages:[
       {key:'po', name:'PLAYOFFS', meta:'4팀', desc:'', bracketUrl:'sem-playoffs.html', bracketLabel:'PLAYOFFS BRACKET', slots:Object.values(SEM_TEAMS).map(t => ({team:t, color:t.color, ev:'sem'}))},
     ]},
+  rii2026:{
+    stages:[
+      {key:'rank', name:'RANKING<br>STAGE', meta:'6팀', desc:'', bracketUrl:'rii-ranking.html', bracketLabel:'RANKING STAGE', slots:RII_RANK_TEAMS.map(a => ({team:RII_TEAMS[a], color:RII_TEAMS[a].color, ev:'rii'}))},
+      {key:'po', name:'PLAYOFFS', meta:'4팀', desc:'', slots:RII_PO_TEAMS.map(a => ({team:RII_TEAMS[a], color:RII_TEAMS[a].color, ev:'rii'}))},
+    ]},
 };
 const _ms2 = (rank) => [
   {rc:RC.ams,rank},{rc:RC.emea,rank},{rc:RC.pac,rank},{rc:RC.cn,rank}
@@ -2278,6 +2285,6 @@ buildMap();
 <script src="americas-roster-am-modal.js?v=2"></script>
 <script src="china-roster-modal.js?v=2"></script>
 <script src="emea-roster-modal.js"></script>
-<script src="blender-roster-modal.js?v=6"></script>
+<script src="blender-roster-modal.js?v=7"></script>
 </body>
 </html>

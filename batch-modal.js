@@ -290,8 +290,8 @@
     }
 
     // TeamA 이름
-    var teamAName = (window.MATCH_TEAM_A || 'Team A').toUpperCase();
-    var teamBName = (window.MATCH_TEAM_B || 'Team B').toUpperCase();
+    var teamAName = ((window.MATCH_RII && m.teamA) || window.MATCH_TEAM_A || 'Team A').toUpperCase();
+    var teamBName = ((window.MATCH_RII && m.teamB) || window.MATCH_TEAM_B || 'Team B').toUpperCase();
 
     addDivider(teamAName);
     sideA.forEach(function(p, i) {

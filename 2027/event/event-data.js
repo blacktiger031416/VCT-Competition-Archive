@@ -2,6 +2,7 @@
 const EventMatchData = (() => {
  const rank=(a,b)=>b.avg-a.avg||b.peak-a.peak||b.k-a.k||a.d-b.d||a.name.localeCompare(b.name)||String(a.id).localeCompare(String(b.id));
  function aggregate(data){
+  if(data&&data.result)return data.result;   /* 호출 쪽에서 이미 집계한 결과 (2팀 1조 경기) */
   if(!data || data.completed!==true || !Array.isArray(data.maps)||!Array.isArray(data.players)||!Array.isArray(data.teams)||data.teams.length!==2||!Number.isInteger(data.bestOf)||data.bestOf<1||data.bestOf%2!==1)return null;
   if(data.teams.some(t=>t.id==null||!t.name)||data.teams[0].id===data.teams[1].id)return null;
   const teams=data.teams.map(t=>({...t,tag:t.tag||t.name,wins:0,players:[]}));

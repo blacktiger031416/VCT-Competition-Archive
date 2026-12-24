@@ -354,6 +354,8 @@ var CSS = `
 .pbr-overlay.pbr-sem .event-logo-slot{width:56px;height:56px;flex:0 0 56px}
 .pbr-overlay.pbr-sem .event-wordmark strong{line-height:1.08;overflow-wrap:anywhere;letter-spacing:.065em}
 .pbr-overlay .event-title-line{display:block;margin-top:2px}
+/* Radiant: 원본 붉은 로고를 밝은 실버 칸에 */
+.pbr-overlay.pbr-rii .event-logo-slot{background:linear-gradient(145deg,#f2f4f6,#c3c8cf);border-color:#e5e9ed}
 @media(max-width:600px){.pbr-overlay.pbr-sem .event-wordmark strong{font-size:clamp(12px,3.6vw,17px);letter-spacing:.035em}.pbr-overlay.pbr-sem .event-logo-slot{width:46px;height:46px;flex-basis:46px}}
 `;
 
@@ -361,7 +363,9 @@ var EVENTS = {
   blender: { key:'blender', label:'Project Blender', title:'PROJECT BLENDER', short:'PROJECT BLENDER',
     logo:'../assets/Project%20Blender%202026.png', colors:['#ff302a','#ff7923','#ffe82a','#19e6bd'] },
   sem: { key:'shanghai', label:'Shanghai Esports Masters 2026', title:'SHANGHAI ESPORTS<span class="event-title-line">MASTERS 2026</span>', short:'SEM 2026',
-    logo:'../assets/Shanghai%20Esports%20Masters%202026.png', colors:['#f5a03b','#c9377e','#429ccc','#6558a7'] }
+    logo:'../assets/Shanghai%20Esports%20Masters%202026.png', colors:['#f5a03b','#c9377e','#429ccc','#6558a7'] },
+  rii: { key:'radiant', label:'Radiant International Invitational 2026', title:'RADIANT INTERNATIONAL<span class="event-title-line">INVITATIONAL 2026</span>', short:'RII 2026',
+    logo:'../assets/Radiant%20International%20Invitational%202026.png', colors:['#ffffff','#d5d9df','#a9afb8','#7d838c'] }
 };
 var ev = EVENTS.blender;
 
@@ -686,7 +690,7 @@ function closeModal() {
    관리자면 Blender 키에 저장해서 다른 기기·상세 경기 페이지에서도 보이게 함 */
 function hasPlayers(d) { return !!(d && d.main && d.main.concat(d.sub||[]).some(Boolean)); }
 function oqRoster(abbr) {
-  var regions = ['eu','tr','mena','cn'];
+  var regions = ['eu','tr','mena','cn','las','lan','na','br','KR'];
   for (var i = 0; i < regions.length; i++) {
     try {
       var d = JSON.parse(localStorage.getItem('vct27_roster_v2_'+regions[i]+'_'+abbr));
@@ -695,9 +699,10 @@ function oqRoster(abbr) {
   }
   return null;
 }
-/* CN 로스터 모달은 서버에도 저장하므로, 이 브라우저에 없으면 서버에서 가져온다 */
-function cnServerRoster(abbr) {
-  return fetch('/api/data/vct27_roster_v2_cn_'+encodeURIComponent(abbr))
+/* CN·Americas 로스터 모달은 서버에도 저장하므로, 이 브라우저에 없으면 서버에서 가져온다 */
+function serverRoster(abbr) {
+  var home = ev === EVENTS.rii && window.RII_TEAMS && RII_TEAMS[abbr] ? RII_TEAMS[abbr].home : 'cn';
+  return fetch('/api/data/vct27_roster_v2_'+home+'_'+abbr)
     .then(function(r){ return r.json(); })
     .then(function(raw){ var d = typeof raw === 'string' ? JSON.parse(raw) : raw; return hasPlayers(d) ? d : null; })
     .catch(function(){ return null; });
@@ -707,7 +712,7 @@ function importRoster(abbr) {
   var target = ev;
   if (localStorage.getItem(v2Key('', abbr)) || !window.vctIsAdmin || !window.vctIsAdmin()) return Promise.resolve(false);
   var local = oqRoster(abbr);
-  return (local ? Promise.resolve(local) : cnServerRoster(abbr)).then(function(d){
+  return (local ? Promise.resolve(local) : serverRoster(abbr)).then(function(d){
     /* 기다리는 동안 다른 팀을 열었거나 이미 저장됐으면 건너뜀 */
     if (!d || ev !== target || pbr.abbr !== abbr || localStorage.getItem(v2Key('', abbr))) return false;
     save('', abbr, d);
@@ -718,7 +723,8 @@ function importRoster(abbr) {
 window.openRosterBlender = function(abbr, name, logoUrl, region, color) {
   ev = EVENTS[region] || EVENTS.blender;
   var ov = $e('pbr-overlay');
-  ov.classList.toggle('pbr-sem', ev === EVENTS.sem);
+  ov.classList.toggle('pbr-sem', ev === EVENTS.sem || ev === EVENTS.rii);
+  ov.classList.toggle('pbr-rii', ev === EVENTS.rii);
   $e('pbr-frame').setAttribute('aria-label', ev.label+' 선수 명단');
   $e('pbr-eventLogo').src = ev.logo;
   $e('pbr-eventLogo').alt = ev.label+' 로고';

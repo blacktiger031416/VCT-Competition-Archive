@@ -1,5 +1,5 @@
 /* 이벤트 대진 페이지 공통 상단: 지도 왼쪽에 대회 정보·단계 이동·참가팀
-   <script src="event-hero.js" data-event="blender|sem" data-stage="p1|p2g|p2b|p3|po"> (팀 스크립트 뒤에 로드) */
+   <script src="event-hero.js" data-event="blender|sem|rii" data-stage="p1|p2g|p2b|p3|po"> (팀 스크립트 뒤에 로드) */
 (function () {
   var me = document.currentScript.dataset;
   var EVENTS = {
@@ -12,6 +12,15 @@
         { id: 'p2g', name: 'PHASE 2 GROUP STAGE', href: 'blender-phase2-groups.html',  info: '8팀 · 2개 조 Round Robin · Bo3',         next: '각 조 상위 2팀 → Bracket', list: function () { return window.BLENDER_P2; } },
         { id: 'p2b', name: 'PHASE 2 BRACKET',     href: 'blender-phase2-bracket.html', info: '4팀 · Single Elimination · Bo3',         next: '결승 진출 2팀 → Phase 3',  list: function () { return window.BLENDER_P2B; } },
         { id: 'p3',  name: 'PHASE 3',             href: 'blender-phase3.html',         info: '8팀 · Single Elimination · Bo3',         next: 'Grand Final Bo5',          list: function () { return window.BLENDER_P3; } }
+      ]
+    },
+    rii: {
+      city: 'XIAMEN', title: 'RADIANT INTERNATIONAL<br>INVITATIONAL 2026',
+      colors: ['#ffffff', '#d5d9df', '#a9afb8', '#7d838c'],
+      teams: function () { return window.RII_TEAMS; },
+      stages: [
+        { id: 'rank', name: 'RANKING STAGE', href: 'rii-ranking.html', info: '6팀 · 2팀 1조 · Bo5 전 맵 진행', next: '맵 패배가 가장 많은 조 탈락', list: function () { return window.RII_RANK_TEAMS; } },
+        { id: 'po',   name: 'PLAYOFFS (대진 준비 중)', href: 'rii-ranking.html', info: '4팀', next: '', list: function () { return window.RII_PO_TEAMS; } }
       ]
     },
     sem: {
