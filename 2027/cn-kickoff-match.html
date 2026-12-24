@@ -3006,6 +3006,21 @@ function _loadRoster(teamFullName, code) {
 }
 TEAM_ROSTERS[TEAM_A_CODE] = _loadRoster(MATCH_TEAM_A, TEAM_A_CODE);
 TEAM_ROSTERS[TEAM_B_CODE] = _loadRoster(MATCH_TEAM_B, TEAM_B_CODE);
+/* 로스터 모달이 서버에 저장한 로스터를 가져와 적용 (다른 브라우저에서 입력한 것 포함) */
+[TEAM_A_CODE, TEAM_B_CODE].forEach(function(code) {
+  Promise.all(['cn'].map(function(region) {
+    var key = 'vct27_roster_v2_' + region + '_' + code;
+    return fetch('/api/data/' + encodeURIComponent(key))
+      .then(function(res) { return res.ok ? res.json() : null; })
+      .then(function(str) {
+        if (typeof str === 'string' && JSON.parse(str).main) localStorage.setItem(key, str);
+      })
+      .catch(function() {});
+  })).then(function() {
+    var names = _kickoffRoster(code);
+    if (names) TEAM_ROSTERS[code] = names;
+  });
+});
 /* storageReady 이후 DB 로스터로 갱신 */
 (window.storageReady || Promise.resolve()).then(function() {
   TEAM_ROSTERS[TEAM_A_CODE] = _loadRoster(MATCH_TEAM_A, TEAM_A_CODE);
