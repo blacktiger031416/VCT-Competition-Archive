@@ -684,20 +684,35 @@ function closeModal() {
 /* ── 공개 API ── */
 /* Blender 로스터가 아직 없으면 KickOff·OQ 로스터(vct27_, 이 브라우저에 저장)를 가져온다.
    관리자면 Blender 키에 저장해서 다른 기기·상세 경기 페이지에서도 보이게 함 */
+function hasPlayers(d) { return !!(d && d.main && d.main.concat(d.sub||[]).some(Boolean)); }
 function oqRoster(abbr) {
   var regions = ['eu','tr','mena','cn'];
   for (var i = 0; i < regions.length; i++) {
     try {
       var d = JSON.parse(localStorage.getItem('vct27_roster_v2_'+regions[i]+'_'+abbr));
-      if (d && d.main && d.main.concat(d.sub||[]).some(Boolean)) return d;
+      if (hasPlayers(d)) return d;
     } catch(e){}
   }
   return null;
 }
+/* CN 로스터 모달은 서버에도 저장하므로, 이 브라우저에 없으면 서버에서 가져온다 */
+function cnServerRoster(abbr) {
+  return fetch('/api/data/vct27_roster_v2_cn_'+encodeURIComponent(abbr))
+    .then(function(r){ return r.json(); })
+    .then(function(raw){ var d = typeof raw === 'string' ? JSON.parse(raw) : raw; return hasPlayers(d) ? d : null; })
+    .catch(function(){ return null; });
+}
+/* 가져와서 저장했으면 true */
 function importRoster(abbr) {
-  if (localStorage.getItem(v2Key('', abbr)) || !window.vctIsAdmin || !window.vctIsAdmin()) return;
-  var d = oqRoster(abbr);
-  if (d) save('', abbr, d);
+  var target = ev;
+  if (localStorage.getItem(v2Key('', abbr)) || !window.vctIsAdmin || !window.vctIsAdmin()) return Promise.resolve(false);
+  var local = oqRoster(abbr);
+  return (local ? Promise.resolve(local) : cnServerRoster(abbr)).then(function(d){
+    /* 기다리는 동안 다른 팀을 열었거나 이미 저장됐으면 건너뜀 */
+    if (!d || ev !== target || pbr.abbr !== abbr || localStorage.getItem(v2Key('', abbr))) return false;
+    save('', abbr, d);
+    return true;
+  });
 }
 
 window.openRosterBlender = function(abbr, name, logoUrl, region, color) {
@@ -717,13 +732,15 @@ window.openRosterBlender = function(abbr, name, logoUrl, region, color) {
   pbr.region = region;
   pbr.color  = color||'#f2f4f6';
 
-  importRoster(abbr);
-  var d = load(region, abbr);
-  var first = d.main.find(Boolean) || d.sub[0];
-  pbr.selected = first ? first.id : null;
-  pbr.pending  = null;
-
-  render(); say('');
+  function show() {
+    var d = load(region, abbr);
+    var first = d.main.find(Boolean) || d.sub[0];
+    pbr.selected = first ? first.id : null;
+    pbr.pending  = null;
+    render(); say('');
+  }
+  show();
+  importRoster(abbr).then(function(done){ if (done) show(); });
   $e('pbr-overlay').hidden = false;
   document.body.classList.add('pbr-open');
 };
