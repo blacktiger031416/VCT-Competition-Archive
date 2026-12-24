@@ -258,7 +258,7 @@ html,body{height:100%;background:var(--bg);color:var(--txt);overflow:hidden}
       <div class="tb-title">EMEA KICKOFF — TRIPLE ELIMINATION</div>
     </div>
     <div class="tb-sep"></div>
-    <div class="tb-right">12팀 · 트리플 엘리미네이션 · 3팀 → KickOff 본선</div>
+    <div class="tb-right">12팀 · 트리플 엘리미네이션 · 3팀 → Masters Seoul</div>
   </div>
 
   <div id="body">
@@ -299,7 +299,7 @@ html,body{height:100%;background:var(--bg);color:var(--txt);overflow:hidden}
         <div class="rb-info">
           <span class="rb-label">VCT 2027 · EMEA · Germany</span>
           <span class="rb-name">KICKOFF BERLIN</span>
-          <span class="rb-sub">Triple Elimination · 3팀 → KickOff 본선</span>
+          <span class="rb-sub">Triple Elimination · 3팀 → Masters Seoul</span>
         </div>
         <div class="rb-map">
           <img class="rb-berlin-map" src="../assets/kickoff/emea-berlin.svg" alt="Berlin">
@@ -374,6 +374,7 @@ const UB_R2 = [
 ];
 const UB_R3 = [mkM(), mkM()];
 const UB_FIN = [mkM(5)];
+const GF = [mkM(5)];
 const MB_R1 = [mkM(), mkM(), mkM(), mkM()];
 const MB_R2 = [mkM(), mkM()];
 const MB_R3 = [mkM(), mkM()];
@@ -389,7 +390,7 @@ const LB_FIN = [mkM(5)];
 /* LocalStorage */
 const LS_KEY = 'vct_kickoff_emea_bln_27';
 const ALL_GROUPS = {
-  ub_r1:UB_R1,ub_r2:UB_R2,ub_r3:UB_R3,ub_fin:UB_FIN,
+  ub_r1:UB_R1,ub_r2:UB_R2,ub_r3:UB_R3,ub_fin:UB_FIN,gf:GF,
   mb_r1:MB_R1,mb_r2:MB_R2,mb_r3:MB_R3,mb_r4:MB_R4,mb_fin:MB_FIN,
   lb_r1:LB_R1,lb_r2:LB_R2,lb_r3:LB_R3,lb_r4:LB_R4,lb_r5:LB_R5,lb_fin:LB_FIN
 };
@@ -442,6 +443,7 @@ function propagate() {
   put(LB_R4[0],'t1',win(LB_R3[0])); put(LB_R4[0],'t2',win(LB_R3[1]));
   put(LB_R5[0],'t1',win(LB_R4[0])); put(LB_R5[0],'t2',lose(MB_R4[0]));
   put(LB_FIN[0],'t1',lose(MB_FIN[0])); put(LB_FIN[0],'t2',win(LB_R5[0]));
+  put(GF[0],'t1',win(UB_FIN[0])); put(GF[0],'t2',win(MB_FIN[0]));
 }
 
 /* Layout */
@@ -476,6 +478,7 @@ function mcard(m,key,label){
   const q=new URLSearchParams({teamA:m.t1?.name||'TBD',teamB:m.t2?.name||'TBD',from:'emea_kickoff',tournament:'kickoff2027-emea',match:key});
   if(m.w!==null) q.set('score',m.s1+' : '+m.s2);
   if(bo===5) q.set('bo5','1');
+  if(key==='gf_0') q.set('gf','1');
   const ca=` onclick="location.href='emea-kickoff-match.html?${q.toString().replace(/'/g,'%27')}'" style="cursor:pointer"`;
   return `<div class="bcard${m.w!==null?' has-result':''}"${ca}>
     <div class="bcard-num">${bb}${label}${ab}</div>
@@ -493,7 +496,7 @@ function qblock(src,clr,team){
 /* Render Upper Bracket */
 function renderUB(){
   const c='rgba(57,255,20,.15)',ch='rgba(57,255,20,.28)';
-  const W=4*COL-CONN_W;
+  const W=5*COL-CONN_W;
   let lbl='',svg='',cards='';
   lbl+=clabel('Round 1',CARD_W,CONN_W);
   UB_R1.forEach((m,i)=>{ const t=CY4[i]-Math.round(CARD_H/2); cards+=`<div class="bm-wrap" style="top:${t}px;left:0">${mcard(m,'ub_r1_'+i,'R1 · '+(i+1))}</div>`; });
@@ -504,18 +507,21 @@ function renderUB(){
   lbl+=clabel('Round 3',CARD_W,CONN_W);
   UB_R3.forEach((m,i)=>{ const t=CY2[i]-Math.round(CARD_H/2); cards+=`<div class="bm-wrap" style="top:${t}px;left:${2*COL}px">${mcard(m,'ub_r3_'+i,'R3 · '+(i+1))}</div>`; });
   svg+=yc(2*COL+CARD_W,CY2[0],CY2[1],CY1,3*COL,ch);
-  lbl+=clabel('Upper Final',CARD_W,0,'rgba(57,255,20,.7)');
+  lbl+=clabel('Upper Final',CARD_W,CONN_W,'rgba(57,255,20,.7)');
   const ft=CY1-Math.round(CARD_H/2);
   cards+=`<div class="bm-wrap" style="top:${ft}px;left:${3*COL}px">${mcard(UB_FIN[0],'ub_fin_0','Upper Final')}</div>`;
-  const q=win(UB_FIN[0]);
-  lbl+=clabel('Qualified',CARD_W,0,'rgba(57,255,20,.7)');
-  const qcolX=4*COL, W2=W+CONN_W+CARD_W;
+  svg+=hl(3*COL+CARD_W,CY1,4*COL,ch);
+  lbl+=clabel('Grand Final',CARD_W,CONN_W,'rgba(57,255,20,.7)');
+  cards+=`<div class="bm-wrap" style="top:${ft}px;left:${4*COL}px">${mcard(GF[0],'gf_0','Grand Final')}</div>`;
+  const q=win(GF[0]);
+  lbl+=clabel('1 Seed',CARD_W,0,'rgba(57,255,20,.7)');
+  const qcolX=5*COL, W2=W+CONN_W+CARD_W;
   if(q){
-    svg+=`<line x1="${3*COL+CARD_W}" y1="${CY1}" x2="${qcolX}" y2="${CY1}" stroke="rgba(57,255,20,.35)" stroke-width="1.5"/>`;
+    svg+=`<line x1="${4*COL+CARD_W}" y1="${CY1}" x2="${qcolX}" y2="${CY1}" stroke="rgba(57,255,20,.35)" stroke-width="1.5"/>`;
     cards+=`<div class="bm-wrap" style="top:${ft}px;left:${qcolX}px;width:${CARD_W}px">
       <div class="winner-wrap">
         <div class="winner-logo"><img src="${q.logo||BASE_LOGO}" alt="${q.abbr}" onerror="this.onerror=null;this.src='${BASE_LOGO}'"></div>
-        <div><div class="winner-label">🏆 Qualified</div><div class="winner-name">${q.abbr}</div></div>
+        <div><div class="winner-label">🏆 1 Seed</div><div class="winner-name">${q.abbr}</div></div>
       </div></div>`;
   }
   return `<div class="bracket-rnd-labels" style="width:${W2}px">${lbl}</div><div class="bracket-inner" style="width:${W2}px;height:${BH}px"><svg class="bracket-svg" width="${W2}" height="${BH}">${svg}</svg>${cards}</div>`;
@@ -596,17 +602,18 @@ function renderLB(){
 function render(){
   propagate();
   const q1=win(UB_FIN[0]),q2=win(MB_FIN[0]),q3=win(LB_FIN[0]);
+  const g1=win(GF[0]),g2=lose(GF[0]);
   document.getElementById('content').innerHTML=`
     <div class="section-title first">
       <div class="section-dot ub"></div>
       <div class="section-name ub">UPPER BRACKET</div>
-      <div class="section-desc">Winner → Qualified · Loser → Middle Bracket</div>
+      <div class="section-desc">Winner → Qualified · Grand Final · Loser → Middle Bracket</div>
     </div>
     <div class="bracket-outer">${renderUB()}</div>
     <div class="section-title">
       <div class="section-dot mb"></div>
       <div class="section-name mb">MIDDLE BRACKET</div>
-      <div class="section-desc">Winner → Qualified · Loser → Lower Bracket</div>
+      <div class="section-desc">Winner → Qualified · Grand Final · Loser → Lower Bracket</div>
     </div>
     <div class="bracket-outer">${renderMB()}</div>
     <div class="section-title">
@@ -616,11 +623,11 @@ function render(){
     </div>
     <div class="bracket-outer" style="padding-bottom:1rem">${renderLB()}</div>
     <div class="qualified-section">
-      <div class="qual-label">KickOff 진출</div>
+      <div class="qual-label">Masters Seoul 진출</div>
       <div class="qual-slots">
-        ${qblock('Upper Winner','var(--ub)',q1)}
-        ${qblock('Middle Winner','var(--mb)',q2)}
-        ${qblock('Lower Winner','var(--lb)',q3)}
+        ${g1?qblock('1 Seed','var(--ub)',g1):qblock('Upper Winner','var(--ub)',q1)}
+        ${g1?qblock('2 Seed','var(--mb)',g2):qblock('Middle Winner','var(--mb)',q2)}
+        ${qblock('3 Seed','var(--lb)',q3)}
       </div>
     </div>`;
 }
@@ -630,7 +637,7 @@ function getMatch(key){
   const mp={
     ub_r1_0:UB_R1[0],ub_r1_1:UB_R1[1],ub_r1_2:UB_R1[2],ub_r1_3:UB_R1[3],
     ub_r2_0:UB_R2[0],ub_r2_1:UB_R2[1],ub_r2_2:UB_R2[2],ub_r2_3:UB_R2[3],
-    ub_r3_0:UB_R3[0],ub_r3_1:UB_R3[1],ub_fin_0:UB_FIN[0],
+    ub_r3_0:UB_R3[0],ub_r3_1:UB_R3[1],ub_fin_0:UB_FIN[0],gf_0:GF[0],
     mb_r1_0:MB_R1[0],mb_r1_1:MB_R1[1],mb_r1_2:MB_R1[2],mb_r1_3:MB_R1[3],
     mb_r2_0:MB_R2[0],mb_r2_1:MB_R2[1],mb_r3_0:MB_R3[0],mb_r3_1:MB_R3[1],
     mb_r4_0:MB_R4[0],mb_fin_0:MB_FIN[0],
