@@ -580,8 +580,8 @@ body{background:#080808;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
 <script>
-const COLORS = {americas:'#FF8C00',emea:'#85E62C',pacific:'#00C8FF',cn:'#FF2244',masters:'#A855F7'};
-const REGION_LABELS = {americas:'Americas',emea:'EMEA',pacific:'Pacific',cn:'China',masters:'Masters'};
+const COLORS = {americas:'#FF8C00',emea:'#85E62C',pacific:'#00C8FF',cn:'#FF2244',masters:'#A855F7',champions:'#C5B174'};
+const REGION_LABELS = {americas:'Americas',emea:'EMEA',pacific:'Pacific',cn:'China',masters:'Masters',champions:'Champions'};
 const phaseLabels = {
   'kickoff-oq':  'KickOff Open Qualifier',
   'kickoff':     'KickOff',
@@ -785,7 +785,7 @@ const phases = {
   ],
   'masters-valencia':[{id:'valencia',flag:'🇪🇸',name:'Masters Valencia',region:'masters',sub:'International',lat:39.5,lng:-0.4}],
   'cups-oq-2': CUPS_OQ_PINS,
-  'champions':[{id:'austin',flag:'🇺🇸',name:'Champions Austin',region:'americas',sub:'International',lat:30.3,lng:-97.7}],
+  'champions':[{id:'austin',flag:'🇺🇸',name:'Champions Austin',region:'champions',sub:'International',lat:30.3,lng:-97.7}],
 };
 
 let projection;
@@ -1698,6 +1698,7 @@ const RC = {
   pac:{c:'#00C8FF',l:'PACIFIC'},
   cn:{c:'#FF2244',l:'CN'},
   ms:{c:'#A855F7',l:'SWISS STAGE'},
+  gs:{c:'#C5B174',l:'GROUP STAGE'},
 };
 const _ms2 = (rank) => [
   {rc:RC.ams,rank},{rc:RC.emea,rank},{rc:RC.pac,rank},{rc:RC.cn,rank}
@@ -1740,6 +1741,16 @@ const INTL_EVENT_DATA = {
           {rc:RC.ms,rank:'Swiss 2승 진출'},{rc:RC.ms,rank:'Swiss 2승 진출'},
           {rc:RC.ms,rank:'Swiss 2승 진출'},{rc:RC.ms,rank:'Swiss 2승 진출'},
         ]},
+    ]},
+  'champions':{
+    title:'CHAMPIONS AUSTIN',
+    stages:[
+      {key:'group',  name:'GROUP<br>STAGE', meta:'각 권역 4팀 · 16팀',
+        desc:'각 권역 <b>4팀</b> — 총 16팀<br>상위 8팀 → PlayOffs 진출',
+        slots:[RC.ams,RC.emea,RC.pac,RC.cn].flatMap(rc => [1,2,3,4].map(() => ({rc,rank:'진출팀'})))},
+      {key:'playoff',name:'PLAYOFFS',       meta:'Group Stage 통과 8팀',
+        desc:'Group Stage에서 올라온 <b>8팀</b>',
+        slots:Array.from({length:8}, () => ({rc:RC.gs,rank:'통과'}))},
     ]},
 };
 
