@@ -402,6 +402,7 @@ body.view-only .bcard-admin-btn,.view-only .match-reset{display:none}
   </div>
 </div>
 
+<script src="./blender-teams.js"></script>
 <script>
 const GROUPS_LIST = ['P'];   /* 조 없이 대진 하나 */
 
@@ -414,13 +415,12 @@ const MATCHES = {};
 GROUPS_LIST.forEach(g => { MATCHES[g] = mkGroup(); });
 
 /* ── Teams ── */
-/* 참가팀이 정해지면 TEAMS / COLORS / DRAW 를 채움 */
-const TEAMS = {};   /* abbr → {abbr, name, logo} */
-const COLORS = {};  /* abbr → 팀컬러 */
+/* 참가팀은 blender-teams.js 에 입력 */
+const TEAMS = BLENDER_TEAMS;
+const COLORS = BLENDER_COLORS;
 const team = a => a ? {...TEAMS[a]} : null;
 
-/* 64강 대진: [['왼쪽 약어','오른쪽 약어'], ...] 32경기 */
-const DRAW = [];
+const DRAW = BLENDER_DRAW;
 DRAW.forEach(([a,b], i) => { MATCHES.P.r64[i].t1 = team(a); MATCHES.P.r64[i].t2 = team(b); });
 
 /* 저장 데이터에는 로고가 없으므로 팀 정보를 다시 채움 */
@@ -494,7 +494,10 @@ function matchCard(grp, rnd, idx, extraClass='') {
   const adminBtn = isAdmin && m.t1 && m.t2
     ? `<button class="bcard-admin-btn" onclick="event.stopPropagation();openScoreModal(${ctx})">${hasResult?'수정':'결과 입력'}</button>`
     : '';
-  return `<div class="bcard${extraClass}${hasResult?' has-result':''}" >
+  const q = new URLSearchParams({teamA:m.t1?.name||'TBD', teamB:m.t2?.name||'TBD', tournament:'blender2026-p1', from:'blender', match:rnd+'-'+idx});
+  if (hasResult) q.set('score', m.s1+' : '+m.s2);
+  const href = 'blender-match.html?' + q.toString().replace(/'/g,'%27');
+  return `<div class="bcard${extraClass}${hasResult?' has-result':''}" style="cursor:pointer" onclick="location.href='${href}'">
     <div class="bcard-num">${rndLabel} · ${String(idx+1).padStart(2,'0')}
       <span class="bcard-actions">${adminBtn}${reset}</span>
     </div>
