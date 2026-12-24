@@ -80,7 +80,7 @@
     ["BBL", "BBL Esports", "BBL"],
     ["MDR", "Mandatory", "MDR"],
     ["AURA", "Aurora Gaming", "AURA"]
-  ].forEach(function (t) { g.BLENDER_TEAMS[t[0]] = { abbr: t[0], name: t[1], logo: LP + t[2] + '.png?v=1' }; });
+  ].forEach(function (t) { g.BLENDER_TEAMS[t[0]] = { abbr: t[0], name: t[1], logo: LP + t[2] + '.png?v=2' }; });
   /* Phase 2 참가 8팀 */
   g.BLENDER_P2 = ["CGN", "SGE", "JL", "HABO", "EF", "NVJ", "BLZ", "GRG"];
   /* Phase 2 Bracket 진출 4팀 */
