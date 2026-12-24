@@ -2873,21 +2873,26 @@ var _KR_ABBR_MAP = {
   "ARG":"ARG","EL L":"EL L","TRAM":"TRAM","MALA":"MALA"
 };
 var TEAM_ROSTERS = {};
-function _loadRoster(teamFullName, code) {
-  var _esc = String(code).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  var _keys = window.storageKeys ? window.storageKeys() : [];
-  var _res = [new RegExp('^vct27_roster_v2_[A-Za-z]+_' + _esc + '$'), new RegExp('^vct27_roster_[A-Za-z]+_' + _esc + '$')];
-  for (var _p = 0; _p < _res.length; _p++) {
-    for (var _n = 0; _n < _keys.length; _n++) {
-      if (!_res[_p].test(_keys[_n])) continue;
+/* KickOff 로스터 모달이 저장한 로스터(vct27_ 키는 이 브라우저에만 저장됨) */
+function _kickoffRoster(code) {
+  var regions = ['na', 'NA', 'br', 'BR', 'las', 'LAS', 'lan', 'LAN'];
+  var prefixes = ['vct27_roster_v2_', 'vct27_roster_'];
+  for (var p = 0; p < prefixes.length; p++) {
+    for (var r = 0; r < regions.length; r++) {
       try {
-        var _d = JSON.parse(localStorage.getItem(_keys[_n]));
-        var _l = (_d && !Array.isArray(_d) && _d.main) ? _d.main.concat(_d.sub || _d.subs || []) : _d;
-        var _names = (Array.isArray(_l) ? _l : []).filter(Boolean).map(function(x){ return typeof x === 'object' ? x.name : x; }).filter(Boolean);
-        if (_names.length) return _names;
+        var d = JSON.parse(localStorage.getItem(prefixes[p] + regions[r] + '_' + code));
+        var list = (d && !Array.isArray(d) && d.main) ? d.main.concat(d.sub || d.subs || []) : d;
+        var names = (Array.isArray(list) ? list : []).filter(Boolean)
+          .map(function(x){ return typeof x === 'object' ? x.name : x; }).filter(Boolean);
+        if (names.length) return names;
       } catch (e) {}
     }
   }
+  return null;
+}
+function _loadRoster(teamFullName, code) {
+  var _ko = _kickoffRoster(code);
+  if (_ko) return _ko;
   var _parseRoster = function(s) {
     try {
       var p = JSON.parse(s);
@@ -3916,6 +3921,8 @@ function openRosterPicker(mapIdx, playerIdx) {
   var _teamFull = teamCode === TEAM_A_CODE ? MATCH_TEAM_A : MATCH_TEAM_B;
   /* 클릭 시점에 vct27_roster_NA_ 우선 체크 후 storageKeys() 스캔 */
   var roster = (function() {
+    var _ko = _kickoffRoster(teamCode);
+    if (_ko) return _ko;
     var _pr = function(s) {
       try {
         var _d = JSON.parse(s);
