@@ -1,5 +1,5 @@
 /* 이벤트 대진 페이지 공통 상단: 지도 왼쪽에 대회 정보·단계 이동·참가팀
-   <script src="event-hero.js" data-event="blender|sem|rii" data-stage="p1|p2g|p2b|p3|po"> (팀 스크립트 뒤에 로드) */
+   <script src="event-hero.js" data-event="blender|sem|rii|ges" data-stage="p1|p2g|p2b|p3|po"> (팀 스크립트 뒤에 로드) */
 (function () {
   var me = document.currentScript.dataset;
   var EVENTS = {
@@ -21,6 +21,14 @@
       stages: [
         { id: 'rank', name: 'RANKING STAGE', href: 'rii-ranking.html', info: '6팀 · 2팀 1조 · Bo5 전 맵 진행', next: '맵 패배가 가장 많은 조 탈락', list: function () { return window.RII_RANK_TEAMS; } },
         { id: 'po',   name: 'PLAYOFFS', href: 'rii-playoffs.html', info: '4팀 · Single Elimination', next: '전 경기 Bo5', list: function () { return window.RII_PO_TEAMS; } }
+      ]
+    },
+    ges: {
+      city: 'GWANGJU', title: 'GWANGJU ESPORTS<br>SERIES ASIA 2026',
+      colors: ['#ffffff', '#d5d9df', '#a9afb8', '#7d838c'],
+      teams: function () { return window.GES_TEAMS; },
+      stages: [
+        { id: 'main', name: 'MAIN EVENT', href: 'ges-main.html', info: '4팀 · 1개 조 · Bo3', next: '조 1위 우승', list: function () { return window.GES_LIST; } }
       ]
     },
     sem: {

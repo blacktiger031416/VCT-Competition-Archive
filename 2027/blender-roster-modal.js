@@ -365,7 +365,9 @@ var EVENTS = {
   sem: { key:'shanghai', label:'Shanghai Esports Masters 2026', title:'SHANGHAI ESPORTS<span class="event-title-line">MASTERS 2026</span>', short:'SEM 2026',
     logo:'../assets/Shanghai%20Esports%20Masters%202026.png', colors:['#f5a03b','#c9377e','#429ccc','#6558a7'] },
   rii: { key:'radiant', label:'Radiant International Invitational 2026', title:'RADIANT INTERNATIONAL<span class="event-title-line">INVITATIONAL 2026</span>', short:'RII 2026',
-    logo:'../assets/Radiant%20International%20Invitational%202026.png', colors:['#ffffff','#d5d9df','#a9afb8','#7d838c'] }
+    logo:'../assets/Radiant%20International%20Invitational%202026.png', colors:['#ffffff','#d5d9df','#a9afb8','#7d838c'] },
+  ges: { key:'gwangju', label:'Gwangju Esports Series Asia 2026', title:'GWANGJU ESPORTS<span class="event-title-line">SERIES ASIA 2026</span>', short:'GES 2026',
+    logo:'../assets/Gwangju%20Esports%20Series%20Asia%202026.png', colors:['#ffffff','#d5d9df','#a9afb8','#7d838c'] }
 };
 var ev = EVENTS.blender;
 
@@ -690,7 +692,7 @@ function closeModal() {
    관리자면 Blender 키에 저장해서 다른 기기·상세 경기 페이지에서도 보이게 함 */
 function hasPlayers(d) { return !!(d && d.main && d.main.concat(d.sub||[]).some(Boolean)); }
 function oqRoster(abbr) {
-  var regions = ['eu','tr','mena','cn','las','lan','na','br','KR'];
+  var regions = ['eu','tr','mena','cn','las','lan','na','br','KR','JP','ID'];
   for (var i = 0; i < regions.length; i++) {
     try {
       var d = JSON.parse(localStorage.getItem('vct27_roster_v2_'+regions[i]+'_'+abbr));
@@ -701,7 +703,8 @@ function oqRoster(abbr) {
 }
 /* CN·Americas 로스터 모달은 서버에도 저장하므로, 이 브라우저에 없으면 서버에서 가져온다 */
 function serverRoster(abbr) {
-  var home = ev === EVENTS.rii && window.RII_TEAMS && RII_TEAMS[abbr] ? RII_TEAMS[abbr].home : 'cn';
+  var list = ev === EVENTS.rii ? window.RII_TEAMS : ev === EVENTS.ges ? window.GES_TEAMS : null;
+  var home = list && list[abbr] ? list[abbr].home : 'cn';
   return fetch('/api/data/vct27_roster_v2_'+home+'_'+abbr)
     .then(function(r){ return r.json(); })
     .then(function(raw){ var d = typeof raw === 'string' ? JSON.parse(raw) : raw; return hasPlayers(d) ? d : null; })
@@ -723,8 +726,8 @@ function importRoster(abbr) {
 window.openRosterBlender = function(abbr, name, logoUrl, region, color) {
   ev = EVENTS[region] || EVENTS.blender;
   var ov = $e('pbr-overlay');
-  ov.classList.toggle('pbr-sem', ev === EVENTS.sem || ev === EVENTS.rii);
-  ov.classList.toggle('pbr-rii', ev === EVENTS.rii);
+  ov.classList.toggle('pbr-sem', ev === EVENTS.sem || ev === EVENTS.rii || ev === EVENTS.ges);
+  ov.classList.toggle('pbr-rii', ev === EVENTS.rii || ev === EVENTS.ges);   /* 밝은 로고 칸 */
   $e('pbr-frame').setAttribute('aria-label', ev.label+' 선수 명단');
   $e('pbr-eventLogo').src = ev.logo;
   $e('pbr-eventLogo').alt = ev.label+' 로고';
