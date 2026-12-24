@@ -343,18 +343,11 @@ var CSS = `
 .pbr-overlay[hidden]{display:none!important}
 .pbr-overlay .project-blender-roster{width:100%;max-width:1100px;max-height:calc(100vh - 32px);overflow-y:auto;font-size:14px;text-align:left}
 .pbr-overlay h1,.pbr-overlay h2,.pbr-overlay h3,.pbr-overlay h4{margin-top:0}
-/* 팀컬러 그라데이션 + 메인 슬롯 */
-.pbr-overlay #pbr-frame .hero{background:linear-gradient(105deg,color-mix(in srgb,var(--team) 55%,#171b21),color-mix(in srgb,var(--team) 24%,#1f242b) 40%,#20252c 68%,#14181e)}
-.pbr-overlay #pbr-frame .hero-crest{background:linear-gradient(145deg,color-mix(in srgb,var(--team) 34%,#272c33),#111419 90%);border-color:var(--team)}
-.pbr-overlay #pbr-frame .profilehero{background:linear-gradient(111deg,color-mix(in srgb,var(--team) 45%,#171c22),color-mix(in srgb,var(--team) 16%,#262b32) 58%,#171b21);border-color:color-mix(in srgb,var(--team) 60%,#616973)}
-.pbr-overlay #pbr-mainrows .idx{background:linear-gradient(120deg,color-mix(in srgb,var(--team) 62%,#1d2127),color-mix(in srgb,var(--team) 30%,#1d2127));color:#fff;text-shadow:0 1px 3px #000a}
-.pbr-overlay #pbr-mainrows .idx:after{background:var(--team)}
-.pbr-overlay #pbr-mainrows .player{border-color:color-mix(in srgb,var(--team) 45%,#454545)}
-.pbr-overlay #pbr-mainrows .player.selected{border-color:var(--team);background:linear-gradient(108deg,color-mix(in srgb,var(--team) 30%,#242a32),#242a32 55%,#171c22)}
-.pbr-overlay #pbr-mainrows .player.selected .idx{background:var(--team);color:var(--on-team);text-shadow:none}
-.pbr-overlay #pbr-mainrows .player.selected .idx:after{background:var(--on-team)}
-.pbr-overlay #pbr-mainrows .vacant{border-color:color-mix(in srgb,var(--team) 35%,#454545)}
-.pbr-overlay #pbr-frame .cap-bars i.filled{background:var(--team);box-shadow:0 0 6px var(--team)}
+/* 팀컬러: 다른 권역 로스터 모달과 같은 방식 (배너·로고틀·프로필은 은은하게, 게이지는 팀컬러) */
+.pbr-overlay #pbr-frame .hero{background:linear-gradient(105deg,color-mix(in srgb,var(--team) 22%,#191d23),#23282f 47%,#14181e)}
+.pbr-overlay #pbr-frame .hero-crest{background:linear-gradient(145deg,color-mix(in srgb,var(--team) 22%,#272c33),#111419 90%)}
+.pbr-overlay #pbr-frame .profilehero{background:linear-gradient(111deg,color-mix(in srgb,var(--team) 23%,#171c22),#262b32 58%,#171b21)}
+.pbr-overlay #pbr-frame .cap-bars i.filled{background:var(--team);box-shadow:0 0 6px color-mix(in srgb,var(--team) 30%,transparent)}
 `;
 
 /* ── DOM 삽입 ── */
@@ -438,9 +431,6 @@ function render() {
     : '선수 이름을 클릭하면 프로필이 열립니다.';
 
   wrap.style.setProperty('--team', pbr.color||'#f2f4f6');
-  /* 팀컬러 위 글자색: 밝은 색이면 검정 */
-  var n = parseInt((pbr.color||'#f2f4f6').slice(1), 16);
-  wrap.style.setProperty('--on-team', (0.299*(n>>16) + 0.587*(n>>8&255) + 0.114*(n&255)) > 150 ? '#111419' : '#fff');
 
   var logo = $e('pbr-logo');
   logo.src = pbr.logo||'';
