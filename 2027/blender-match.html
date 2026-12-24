@@ -2100,7 +2100,10 @@ var _sB = parseInt((_sp[1]||'').trim()) || 0;
 
 var MATCH_P2G = _MATCH_TOURNAMENT === 'blender2026-p2g';   /* Phase 2 Group Stage: Bo3 */
 var MATCH_P2B = _MATCH_TOURNAMENT === 'blender2026-p2b';   /* Phase 2 Bracket: Bo3 */
-var _fromInfo = MATCH_P2B
+var MATCH_P3 = _MATCH_TOURNAMENT === 'blender2026-p3';   /* Phase 3: Bo3, 결승 Bo5 */
+var _fromInfo = MATCH_P3
+  ? { href: './blender-phase3.html', label: 'Phase 3 Bracket', leagueTag: 'PROJECT BLENDER 2026 · PHASE 3' }
+  : MATCH_P2B
   ? { href: './blender-phase2-bracket.html', label: 'Phase 2 Bracket', leagueTag: 'PROJECT BLENDER 2026 · PHASE 2' }
   : MATCH_P2G
   ? { href: './blender-phase2-groups.html', label: 'Phase 2 Group Stage', leagueTag: 'PROJECT BLENDER 2026 · PHASE 2' }
@@ -2121,7 +2124,13 @@ if (MATCH_P2B) {
   document.querySelector('.mo-league-tag').textContent = _fromInfo.leagueTag;
   document.getElementById('ev-round').textContent = _MATCH_MID === 'f-0' ? 'Grand Final' : 'Semifinal ' + (Number(_MATCH_MID.split('-')[1]) + 1);
 }
-var currentBo = (MATCH_P2G || MATCH_P2B) ? 3 : 1; /* Phase 1 은 전 경기 Bo1 */
+if (MATCH_P3) {
+  document.querySelector('#region-banner .rb-name').textContent = 'PHASE 3';
+  document.querySelector('.mo-league-tag').textContent = _fromInfo.leagueTag;
+  var _p3 = _MATCH_MID.split('-');
+  document.getElementById('ev-round').textContent = _p3[0] === 'f' ? 'Grand Final' : (_p3[0] === 'qf' ? 'Quarterfinal ' : 'Semifinal ') + (Number(_p3[1]) + 1);
+}
+var currentBo = (MATCH_P3 && _MATCH_MID === 'f-0') ? 5 : (MATCH_P2G || MATCH_P2B || MATCH_P3) ? 3 : 1; /* Phase 1 은 전 경기 Bo1 */
 var activeMapCount = Math.max(1, Math.min(_sA + _sB, currentBo));
 var initializedMaps = (function() {
   var m = {};
@@ -4011,7 +4020,7 @@ const VETO_STEPS_GF = [
   { type: "pick",    label: "PICK",    team: "B", mapIndex: 3 },
   { type: "decider", label: "DECIDER", mapIndex: 4 },
 ];
-var VETO_STEPS = (MATCH_P2G || MATCH_P2B) ? VETO_STEPS_BO3 : VETO_STEPS_BO1;
+var VETO_STEPS = currentBo === 5 ? VETO_STEPS_BO5 : currentBo === 3 ? VETO_STEPS_BO3 : VETO_STEPS_BO1;
 
 /* 각 스텝에서 행동하는 팀 (A=상위조/선팀, B=상대팀) */
 function vetoStepTeam(idx, firstBan) {
@@ -4415,7 +4424,7 @@ function openVetoPicker(idx) {
 
 /* 밴픽 → 스코어보드 맵 이미지 자동 연동 */
 /* Bo3: PICK index 2, 3 / DECIDER index 6 */
-var VETO_MAP_SLOT = (MATCH_P2G || MATCH_P2B) ? [2, 3, 6] : [0]; /* Bo1: 맵 하나 */
+var VETO_MAP_SLOT = currentBo === 5 ? [2, 3, 4, 5, 6] : currentBo === 3 ? [2, 3, 6] : [0]; /* Bo1: 맵 하나 */
 
 function syncVetoMaps() {
   VETO_MAP_SLOT.forEach(function(stepIdx, i) {
