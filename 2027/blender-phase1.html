@@ -345,7 +345,11 @@ body.view-only .bcard-admin-btn,.view-only .match-reset{display:none}
 #ev-banner img{display:block;width:100%;height:auto;aspect-ratio:1440/820;pointer-events:none;user-select:none}
 .p2-wrap{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.6rem 1.2rem 1.4rem}
 .p2-wrap .winner-wrap{margin:0}
+.bm-wrap .bcard{width:200px}
+.p1-finalists{position:absolute;left:0;right:0;transform:translateY(-50%);display:flex;flex-direction:column;gap:.6rem}
+.p1-finalists .winner-wrap{margin:0;padding:.7rem;gap:.6rem}
 </style>
+<link rel="stylesheet" href="event-page.css?v=1">
 </head>
 <body>
 <div id="screen">
@@ -355,7 +359,7 @@ body.view-only .bcard-admin-btn,.view-only .match-reset{display:none}
     <img class="tb-logo" src="../assets/Project%20Blender%202026.png" alt="Project Blender">
     <div>
       <div class="tb-eyebrow">PROJECT BLENDER 2026 · PARIS</div>
-      <div class="tb-title">PHASE 1 — BRACKET</div>
+      <div class="tb-title">PHASE 1</div>
     </div>
     <div class="tb-sep"></div>
     <div class="tb-right" style="margin-right:130px">64팀 · 결승 진출 2팀 → Phase 2</div>
@@ -401,6 +405,7 @@ body.view-only .bcard-admin-btn,.view-only .match-reset{display:none}
 </div>
 
 <script src="./blender-teams.js?v=13"></script>
+<script src="event-hero.js?v=1" data-event="blender" data-stage="p1"></script>
 <script>
 const GROUPS_LIST = ['P'];   /* 조 없이 대진 하나 */
 
@@ -458,7 +463,7 @@ function clearAllDownstream(grp, rnd, idx) {
 }
 
 /* ── Rendering constants ── */
-const BK = { SLOT_H:92, CARD_H:79, CARD_W:170, CONN_W:18 };
+const BK = { SLOT_H:116, CARD_H:104, CARD_W:200, CONN_W:24, SIDE_W:230 };
 
 function bCardTop(ri, mi) {
   const s = Math.pow(2, ri);
@@ -511,7 +516,8 @@ function matchCard(grp, rnd, idx, extraClass='') {
 function renderBracket(grp) {
   const totalH = MATCHES[grp][RNDS[0]].length * BK.SLOT_H;
   const COL_STEP = BK.CARD_W + BK.CONN_W;
-  const totalW = RNDS.length * COL_STEP - BK.CONN_W;
+  const bracketW = RNDS.length * COL_STEP - BK.CONN_W;
+  const totalW = bracketW + BK.CONN_W + BK.SIDE_W;
   const c = 'rgba(255,255,255,.16)';
   let svgLines = '', cols = '';
   const labelsHTML = RNDS.map((rnd, vi) =>
@@ -531,27 +537,32 @@ function renderBracket(grp) {
     });
     cols += `<div style="position:relative;width:${BK.CARD_W}px;height:${totalH}px;flex-shrink:0;margin-right:${vi < RNDS.length-1 ? BK.CONN_W : 0}px">${cards}</div>`;
   });
-  return `<div class="bracket-rnd-labels" style="width:${totalW}px">${labelsHTML}</div>
+  /* 결승 진출 2팀 — Grand Final 과 같은 높이, 오른쪽 */
+  const midY = bCenterY(RNDS.length - 1, 0);
+  svgLines += `<line x1="${bracketW}" y1="${midY}" x2="${bracketW + BK.CONN_W}" y2="${midY}" stroke="${c}" stroke-width="1"/>`;
+  cols += `<div style="position:relative;width:${BK.SIDE_W}px;height:${totalH}px;flex-shrink:0;margin-left:${BK.CONN_W}px">
+    <div class="p1-finalists" style="top:${midY}px">${finalist(MATCHES[grp].f[0].t1, 1)}${finalist(MATCHES[grp].f[0].t2, 2)}</div></div>`;
+  const sideLabel = `<div style="width:${BK.SIDE_W}px;flex-shrink:0;margin-left:${BK.CONN_W}px"><div class="bcol-label">Phase 2 진출</div></div>`;
+  return `<div class="bracket-rnd-labels" style="width:${totalW}px">${labelsHTML}${sideLabel}</div>
     <div class="bracket-inner" style="width:${totalW}px;height:${totalH}px">
       <svg class="bracket-svg" width="${totalW}" height="${totalH}">${svgLines}</svg>
       <div style="display:flex">${cols}</div>
     </div>`;
 }
 
+const finalist = (t, n) => `
+    <div class="winner-wrap" style="${t?'':'opacity:.35'}">
+      <div class="winner-logo">${t?.logo ? `<img src="${t.logo}" alt="">` : '<span style="font-size:1.2rem">🏆</span>'}</div>
+      <div style="min-width:0">
+        <div class="winner-label">GRAND FINALIST ${n}</div>
+        <div class="winner-name">${t?.name ?? '미정'}</div>
+      </div>
+    </div>`;
+
 /* ── Full content render ── */
 const curGroup = 'P';
 
 function renderContent() {
-  const gf = MATCHES.P.f[0];
-  const slot = (t, n) => `
-    <div class="winner-wrap" style="${t?'':'opacity:.35'}">
-      <div class="winner-logo">${t?.logo ? `<img src="${t.logo}" alt="">` : '<span style="font-size:1.2rem">🏆</span>'}</div>
-      <div>
-        <div class="winner-label">GRAND FINALIST ${n}</div>
-        <div class="winner-name">${t?.name ?? '미정'}</div>
-      </div>
-      <div class="winner-badge">Phase 2 진출</div>
-    </div>`;
   document.getElementById('content').innerHTML = `
     <div class="grp-header">
       <div class="grp-title">PHASE 1</div>
@@ -561,7 +572,6 @@ function renderContent() {
     <div class="bracket-section">
       <div class="bracket-outer">${renderBracket('P')}</div>
     </div>
-    <div class="p2-wrap">${slot(gf.t1, 1)}${slot(gf.t2, 2)}</div>
   `;
 }
 
