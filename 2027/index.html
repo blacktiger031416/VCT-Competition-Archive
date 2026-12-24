@@ -581,6 +581,7 @@ body{background:#080808;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 </div>
 
 <script src="../storage.js"></script>
+<script src="blender-teams.js?v=8"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
 <script>
@@ -1736,7 +1737,7 @@ const EVENT_DATA = {
   blender2026:{
     stages:[
       {key:'p1', name:'PHASE 1', meta:'64팀', desc:'', slots:[], bracketUrl:'blender-phase1.html', bracketLabel:'PHASE 1 BRACKET'},
-      {key:'p2', name:'PHASE 2', meta:'8팀', desc:'', slots:_evSlots('PHASE 2')},
+      {key:'p2', name:'PHASE 2', meta:'8팀', desc:'', slots:BLENDER_P2.map(a => ({team:BLENDER_TEAMS[a], color:BLENDER_COLORS[a]}))},
       {key:'p3', name:'PHASE 3', meta:'8팀', desc:'', slots:_evSlots('PHASE 3')},
     ]},
 };
@@ -1796,6 +1797,13 @@ const INTL_EVENT_DATA = {
 
 function buildIntlSlotHTML(slots, color, offset) {
   return slots.map((s, i) => {
+    const t = s.team;
+    if (t) return `<div class="team-slot oq-slot oq-confirmed rv2-clickable"
+        data-rv2-abbr="${t.abbr}" data-rv2-name="${t.name}" data-rv2-logo="${t.logo}" data-rv2-region="blender"
+        data-rv2-color="${s.color}" data-rv2-dispatch="blender"
+        style="cursor:pointer;border-color:${s.color}88;animation:oqSlotIn .28s ease ${(offset+i)*0.04}s both">
+      <div class="team-logo"><img src="${t.logo}" alt="${t.abbr}"></div>
+      <div class="team-info"><div class="team-abbr">${t.abbr}</div><div class="team-fullname">${t.name}</div></div></div>`;
     const rc = s.rc;
     return `<div class="team-slot oq-slot" style="
         border-color:${rc.c}33;
@@ -1872,6 +1880,7 @@ function buildIntlPanelHTML(data, color, activeIdx=0) {
 
 function bindIntlStageEvents(data, color) {
   const tv = document.getElementById('teamsView');
+  bindRosterClicks(color);
   tv.querySelectorAll('.oq-stage-card').forEach(card => {
     card.addEventListener('click', () => {
       const idx = parseInt(card.dataset.stageidx);
@@ -2236,7 +2245,9 @@ function bindRosterClicks(color) {
     const teamColor = slot.dataset.rv2Color || color;
     const dispatch = slot.dataset.rv2Dispatch;
     if (!abbr) return;
-    if (dispatch === 'am' && window.openRosterAm) {
+    if (dispatch === 'blender') {
+      window.openRosterBlender(abbr, name, logo, region, teamColor);
+    } else if (dispatch === 'am' && window.openRosterAm) {
       window.openRosterAm(abbr, name, logo, region, teamColor);
     } else if (dispatch === 'emea' && window.openRosterEmea) {
       window.openRosterEmea(abbr, name, logo, region, teamColor);
@@ -2260,5 +2271,6 @@ buildMap();
 <script src="americas-roster-am-modal.js"></script>
 <script src="china-roster-modal.js"></script>
 <script src="emea-roster-modal.js"></script>
+<script src="blender-roster-modal.js"></script>
 </body>
 </html>
