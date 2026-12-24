@@ -373,57 +373,11 @@ body.view-only .cr:hover{border-color:var(--bdr)}
   border-radius:2px;background:rgba(255,140,0,.15);color:var(--g);
   border:1px solid rgba(255,140,0,.3);flex-shrink:0}
 
-/* ── seed decider toggle ── */
-#seed-decider-btn-wrap{padding:.6rem 0 0}
-.seed-toggle{background:transparent;border:1px solid var(--bdr);border-radius:3px;
-  color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;
-  letter-spacing:.12em;text-transform:uppercase;padding:.35rem .8rem;cursor:pointer;
-  transition:all .15s;display:flex;align-items:center;gap:.4rem}
-.seed-toggle:hover{border-color:rgba(255,140,0,.3);color:var(--g)}
-.seed-toggle.open{border-color:rgba(255,140,0,.4);color:var(--g)}
-.seed-toggle-arrow{font-size:10px;transition:transform .2s}
-.seed-toggle.open .seed-toggle-arrow{transform:rotate(180deg)}
-#seed-decider{overflow:hidden;transition:max-height .3s ease,opacity .2s;max-height:600px;opacity:1;margin-bottom:.8rem}
-#seed-decider.seed-hidden{max-height:0;opacity:0;pointer-events:none}
 
-/* ── seed decider bracket ── */
-#seed-decider{overflow-x:auto}
-.sd-wrap{display:flex;gap:0;align-items:flex-start;padding:1rem 0 .5rem;min-width:max-content}
-.sd-col{display:flex;flex-direction:column;justify-content:center}
-.sd-col-label{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;
-  letter-spacing:.15em;text-transform:uppercase;color:var(--muted2);margin-bottom:.6rem;text-align:center}
 
 /* bracket match card */
-.sd-match{background:var(--s1);border:1px solid var(--bdr);border-radius:3px;
-  width:200px;overflow:hidden;cursor:pointer;transition:border-color .15s}
-.sd-match:hover{border-color:rgba(255,140,0,.25)}
-.sd-match.has-result{border-color:rgba(255,140,0,.2)}
-.sd-row{display:flex;align-items:center;gap:.45rem;padding:.4rem .55rem;min-height:36px}
-.sd-row + .sd-row{border-top:1px solid var(--bdr)}
-.sd-row.win{background:rgba(255,140,0,.045)}
-.sd-logo{width:20px;height:20px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
-.sd-logo img{width:100%;height:100%;object-fit:contain}
-.sd-logo-ph{width:20px;height:20px;border-radius:2px;background:var(--bdr)}
-.sd-team-info{flex:1;min-width:0}
-.sd-abbr{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:800;
-  letter-spacing:.02em;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sd-row.win .sd-abbr{color:var(--g)}
-.sd-tbd .sd-abbr{color:var(--muted2)}
-.sd-score{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:900;
-  color:var(--muted2);flex-shrink:0;min-width:14px;text-align:right}
-.sd-row.win .sd-score{color:var(--g)}
 
 /* connector lines between rounds */
-.sd-connectors{display:flex;flex-direction:column;justify-content:space-around;width:28px;align-self:stretch}
-.sd-conn{flex:1;display:flex;align-items:center}
-.sd-conn-line{flex:1;height:0;border-top:1px solid var(--bdr)}
-.sd-conn-mid{width:0;height:50%;border-right:1px solid var(--bdr);border-top:1px solid var(--bdr)}
-.sd-conn-mid-b{width:0;height:50%;border-right:1px solid var(--bdr);border-bottom:1px solid var(--bdr)}
-.sd-connector-pair{display:flex;flex-direction:column;width:28px;align-self:stretch}
-.sd-connector-pair .top{flex:1;border-right:1px solid var(--bdr);border-bottom:1px solid var(--bdr)}
-.sd-connector-pair .bot{flex:1;border-right:1px solid var(--bdr);border-top:1px solid var(--bdr)}
-.sd-connector-out{display:flex;flex-direction:column;width:14px;align-self:stretch;justify-content:center}
-.sd-connector-out .line{height:1px;background:var(--bdr);width:100%}
 
 /* region banner */
 #region-banner{
@@ -558,12 +512,6 @@ body.view-only .cr:hover{border-color:var(--bdr)}
           <div class="rb-stat"><span class="rb-stat-num">4</span><span class="rb-stat-lbl">Adv./Group</span></div>
         </div>
       </div>
-      <div id="seed-decider-btn-wrap">
-        <button class="seed-toggle" onclick="toggleSeedDecider(this)">
-          결정전 <span class="seed-toggle-arrow">▾</span>
-        </button>
-      </div>
-      <div id="seed-decider" class="seed-hidden"></div>
       <div id="round-tabs"></div>
       <div id="content"></div>
     </div>
@@ -1094,7 +1042,6 @@ function pickScore(btn) {
   document.querySelectorAll('.sb-score-btn').forEach(b =>
     b.classList.toggle('selected', b === btn));
   updateConfirmBtn();
-  document.getElementById('sbConfirm').onclick = _sdCtx ? confirmSeedScore : confirmScore;
 }
 
 function updateScoreBtns() {
@@ -1145,8 +1092,7 @@ function resetMatch(grp, rnd, idx) {
 
 function closeScoreModal() {
   document.getElementById('scoreOverlay').classList.remove('open');
-  _modalCtx = null; _sdCtx = null; _selWinner = null; _selScore = null;
-  document.getElementById('sbConfirm').onclick = confirmScore;
+  _modalCtx = null; _selWinner = null; _selScore = null;
 }
 
 /* 오버레이 배경 클릭 닫기 */
@@ -1163,172 +1109,13 @@ function triggerCrtOff(e) {
 
 document.addEventListener('keydown', e => { if (e.key==='Escape') closeScoreModal(); });
 
-/* ── 결정전 ── */
-const SD = {
-  rank56: [
-    {t1:{abbr:'ARAS',name:'Arashi',logo:L('ARAS')}, t2:{abbr:'CV26',name:'CABO VERDE 2026',logo:L('CV26')}, s1:null,s2:null,w:null},
-    {t1:{abbr:'SV', name:'SÒ TEM VELHO', logo:L('SV')},  t2:{abbr:'PDC', name:'Piranhas do Caribe', logo:L('PDC')},  s1:null,s2:null,w:null},
-  ],
-  seed: [
-    {t1:{abbr:'SOLI',   name:'Team Solid',    logo:L('SOLI')},    t2:{abbr:'BRA2002',name:'BRASIL2002',logo:L('BRA2002')}, s1:null,s2:null,w:null},
-    {t1:{abbr:'TB3',    name:'TIME DO B3M',   logo:L('TB3')},     t2:{abbr:'Mafia',  name:'Mafiosos',  logo:L('Mafia')},   s1:null,s2:null,w:null},
-  ],
-};
 
-const DB_SD_KEY = 'brazil_oq1_seed_v1';
-
-function saveSeedScores() {
-  const payload = JSON.stringify({
-    rank56: SD.rank56.map(m => ({s1:m.s1,s2:m.s2,w:m.w})),
-    seed:   SD.seed.map(m => ({s1:m.s1,s2:m.s2,w:m.w})),
-  });
-  fetch('/api/data/' + encodeURIComponent(DB_SD_KEY), {
-    method: 'POST',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({value: payload})
-  }).catch(() => {});
-}
-
-function loadSeedScores() {
-  fetch('/api/data/' + encodeURIComponent(DB_SD_KEY))
-    .then(r => r.json())
-    .then(raw => {
-      try {
-        const d = typeof raw === 'string' ? JSON.parse(raw) : raw;
-        if (!d) return;
-        if (d.rank56) d.rank56.forEach((m,i) => { if(SD.rank56[i]){ SD.rank56[i].s1=m.s1; SD.rank56[i].s2=m.s2; SD.rank56[i].w=m.w; } });
-        if (d.seed)   d.seed.forEach((m,i)   => { if(SD.seed[i]){   SD.seed[i].s1=m.s1;   SD.seed[i].s2=m.s2;   SD.seed[i].w=m.w;   } });
-        renderSeedDecider();
-      } catch(e) {}
-    }).catch(() => {});
-}
-
-let _sdCtx = null;
-
-function openSeedModal(ctx) {
-  if (!(window.vctIsAdmin && window.vctIsAdmin())) return;
-  _sdCtx = ctx;
-  const m = getSdMatch(ctx);
-  document.getElementById('sbTitle').textContent = sdCtxLabel(ctx) + ' · Bo3 결과 입력';
-  const t1 = m.t1, t2 = m.t2;
-  document.getElementById('sbTeams').innerHTML = `
-    <button class="sb-team${m.w===1?' selected':''}" onclick="pickSeedWinner(1,this)">
-      <div class="sb-team-logo">${t1?.logo?`<img src="${t1.logo}" alt="" onerror="this.onerror=null;this.src='../assets/teams/VCT 2027/Base_Logo.png'">`:'<div class="sb-logo-ph">?</div>'}</div>
-      <div>${t1?.abbr??'TBD'}</div>
-    </button>
-    <div class="sb-vs">VS</div>
-    <button class="sb-team${m.w===2?' selected':''}" onclick="pickSeedWinner(2,this)">
-      <div class="sb-team-logo">${t2?.logo?`<img src="${t2.logo}" alt="" onerror="this.onerror=null;this.src='../assets/teams/VCT 2027/Base_Logo.png'">`:'<div class="sb-logo-ph">?</div>'}</div>
-      <div>${t2?.abbr??'TBD'}</div>
-    </button>`;
-  document.querySelectorAll('.sb-score-btn').forEach(b => b.classList.toggle('selected', b.dataset.s === (m.s1!==null?`${Math.max(m.s1,m.s2)}-${Math.min(m.s1,m.s2)}`:null)));
-  _selWinner = m.w; _selScore = m.s1!==null?(m.s1==='부전승'||m.s2==='부전승'?'BYE':m.s1==='W'||m.s1==='FF'?'FF':`${Math.max(m.s1,m.s2)}-${Math.min(m.s1,m.s2)}`):null;
-  document.getElementById('sbConfirm').disabled = !(_selWinner && _selScore);
-  document.getElementById('sbConfirm').onclick = confirmSeedScore;
-  document.getElementById('scoreOverlay').classList.add('open');
-}
-
-function pickSeedWinner(side, btn) {
-  _selWinner = side;
-  document.querySelectorAll('.sb-team').forEach(b => b.classList.remove('selected'));
-  btn.classList.add('selected');
-  document.getElementById('sbConfirm').disabled = !(_selWinner && _selScore);
-}
-
-function confirmSeedScore() {
-  if (!_selWinner || !_selScore || !_sdCtx) return;
-  const m = getSdMatch(_sdCtx);
-  m.w = _selWinner;
-  if (_selScore === 'BYE') {
-    m.s1 = _selWinner===1?'W':'부전승'; m.s2 = _selWinner===2?'W':'부전승';
-  } else if (_selScore === 'FF') {
-    m.s1 = _selWinner===1?'W':'FF'; m.s2 = _selWinner===2?'W':'FF';
-  } else {
-    const [big, small] = _selScore.split('-').map(Number);
-    m.s1 = _selWinner===1?big:small; m.s2 = _selWinner===2?big:small;
-  }
-  saveSeedScores();
-  closeScoreModal(); _sdCtx = null;
-  renderSeedDecider();
-}
-
-function resetSeedMatch(ctx) {
-  const m = getSdMatch(ctx);
-  m.w = null; m.s1 = null; m.s2 = null;
-  saveSeedScores(); renderSeedDecider();
-}
-
-function getSdMatch(ctx) {
-  return SD[ctx.type][ctx.idx];
-}
-
-function sdCtxLabel(ctx) {
-  const label = ctx.type === 'rank56' ? '5/6등 결정전' : '시드 결정전';
-  return `${label} · 경기 ${ctx.idx + 1}`;
-}
-
-function sdMatchHTML(m, ctx) {
-  const isAdmin = window.vctIsAdmin && window.vctIsAdmin();
-  const hasResult = m.w !== null;
-  function rowHTML(t, side) {
-    const win = m.w === side;
-    const score = side===1 ? m.s1 : m.s2;
-    const logoHTML = t?.logo
-      ? `<div class="sd-logo"><img src="${t.logo}" alt="" onerror="this.onerror=null;this.src='../assets/teams/VCT 2027/Base_Logo.png'"></div>`
-      : `<div class="sd-logo"><div class="sd-logo-ph"></div></div>`;
-    return `<div class="sd-row${win?' win':''}${!t?' sd-tbd':''}">
-      ${logoHTML}
-      <div class="sd-team-info"><div class="sd-abbr">${t?.abbr??'TBD'}</div></div>
-      ${hasResult?`<div class="sd-score">${score}</div>`:''}
-    </div>`;
-  }
-  const ctxStr = JSON.stringify(ctx).replace(/"/g,'&quot;');
-  const resetHTML = hasResult && isAdmin
-    ? `<button class="match-reset" title="결과 초기화"
-        onclick="event.stopPropagation();resetSeedMatch(${ctxStr})"
-        style="position:absolute;top:2px;right:2px;font-size:9px;padding:0 4px">↺</button>` : '';
-  return `<div class="sd-match${hasResult?' has-result':''}" style="position:relative"
-    onclick="openSeedModal(${ctxStr})">
-    ${rowHTML(m.t1,1)}${rowHTML(m.t2,2)}
-    ${resetHTML}
-  </div>`;
-}
-
-function renderSeedDecider() {
-  function sectionHTML(arr, type, title) {
-    return `<div style="margin-bottom:.8rem">
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--g);margin-bottom:.5rem;padding-left:.1rem">${title}</div>
-      <div style="display:flex;gap:1.2rem;flex-wrap:wrap">
-        ${arr.map((m,i) => `
-          <div class="sd-col">
-            <div class="sd-col-label">Match ${i+1}</div>
-            ${sdMatchHTML(m,{type,idx:i})}
-          </div>`).join('')}
-      </div>
-    </div>`;
-  }
-  document.getElementById('seed-decider').innerHTML = `
-    <div style="padding:.4rem 0">
-      ${sectionHTML(SD.rank56,'rank56','5 · 6등 결정전')}
-      ${sectionHTML(SD.seed,  'seed',  '시드 결정전')}
-    </div>`;
-}
-
-function toggleSeedDecider(btn) {
-  const el = document.getElementById('seed-decider');
-  const isOpen = !el.classList.contains('seed-hidden');
-  el.classList.toggle('seed-hidden', isOpen);
-  btn.classList.toggle('open', !isOpen);
-}
-
-renderSeedDecider();
 renderContent();
 
-loadSeedScores();
 loadScores();
 </script>
 <script src="../auth.js"></script>
 <script src="region-hero-data.js?v=2"></script>
-<script src="region-hero.js?v=1"></script>
+<script src="region-hero.js?v=2"></script>
 </body>
 </html>

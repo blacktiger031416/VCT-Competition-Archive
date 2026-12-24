@@ -32,7 +32,7 @@
     '.rh-team img{width:40px;height:40px;object-fit:contain}',
     '.rh-team span{font-size:13px;font-weight:800;letter-spacing:.04em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     '.rh-teams.lots img{width:30px;height:30px}.rh-teams.lots span{font-size:11px}',
-    '@media(max-width:1000px){body.has-rh #region-banner{grid-template-columns:minmax(0,1fr)}}'
+    '@media(max-width:1000px){body.has-rh #region-banner{grid-template-columns:minmax(0,1fr)}.rh-teams,.rh-teams.lots{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}}'
   ].join('\n');
   document.head.appendChild(css);
   document.body.classList.add('has-rh');
