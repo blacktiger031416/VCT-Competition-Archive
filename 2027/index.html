@@ -584,8 +584,8 @@ body{background:#080808;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
 <script>
-const COLORS = {americas:'#FF8C00',emea:'#85E62C',pacific:'#00C8FF',cn:'#FF2244',masters:'#A855F7',champions:'#C5B174'};
-const REGION_LABELS = {americas:'Americas',emea:'EMEA',pacific:'Pacific',cn:'China',masters:'Masters',champions:'Champions'};
+const COLORS = {americas:'#FF8C00',emea:'#85E62C',pacific:'#00C8FF',cn:'#FF2244',masters:'#A855F7',champions:'#C5B174',event:'#FFFFFF'};
+const REGION_LABELS = {americas:'Americas',emea:'EMEA',pacific:'Pacific',cn:'China',masters:'Masters',champions:'Champions',event:'Event'};
 const phaseLabels = {
   'kickoff-oq':  'KickOff Open Qualifier',
   'kickoff':     'KickOff',
@@ -791,7 +791,8 @@ const phases = {
   'masters-valencia':[{id:'valencia',flag:'🇪🇸',name:'Masters Valencia',region:'masters',sub:'International',lat:39.5,lng:-0.4}],
   'cups-oq-2': CUPS_OQ_PINS,
   'champions':[{id:'austin',flag:'🇺🇸',name:'Champions Austin',region:'champions',sub:'International',lat:30.3,lng:-97.7}],
-  'events':[], /* 이벤트 경기 핀은 대회가 정해지면 추가 */
+  /* 이벤트 경기: region 'event'(흰색), flag 자리에 대회 로고 */
+  'events':[{id:'blender2026',flag:'<img src="../assets/Project%20Blender%202026.png" alt="" style="width:1.2em;height:1.2em;object-fit:contain;display:block">',name:'Project Blender 2026',region:'event',sub:'Project Blender 2026',lat:48.86,lng:2.35}],
 };
 
 let projection;
@@ -986,6 +987,15 @@ function openModal(p, phaseKey) {
   }
   const grid = document.getElementById('mTeamsGrid');
   grid.innerHTML = '';
+
+  /* 이벤트 경기: 방식·참가팀이 정해지기 전 */
+  if (phaseKey === 'events') {
+    tv.innerHTML = '<div class="modal-section-label">Participating Teams</div>' +
+      '<div style="padding:1.2rem 0;color:rgba(255,255,255,.35);font-size:13px">참가팀 · 방식 미정</div>';
+    overlay.classList.remove('closing');
+    overlay.classList.add('open');
+    return;
+  }
 
   /* LCQ 핀 */
   if (phaseKey === 'kickoff-oq' && p.id === 'lcq') {
