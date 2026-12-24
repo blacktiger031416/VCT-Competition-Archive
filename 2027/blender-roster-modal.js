@@ -2,6 +2,7 @@
  * blender-roster-modal.js
  * Project Blender (이벤트 · White Edition) 로스터 모달
  * API: window.openRosterBlender(abbr, name, logoUrl, region, color)
+ * region 인자가 "sem" 이면 Shanghai Esports Masters 2026 (로고·이름·저장 키만 다름)
  * 저장(서버 동기화): blender_roster_v2_{ABBR} (person objects)
  *                    blender_roster_{ABBR}    (상세 경기 페이지 선수 선택용)
  */
@@ -348,7 +349,21 @@ var CSS = `
 .pbr-overlay #pbr-frame .hero-crest{background:linear-gradient(145deg,color-mix(in srgb,var(--team) 22%,#272c33),#111419 90%)}
 .pbr-overlay #pbr-frame .profilehero{background:linear-gradient(111deg,color-mix(in srgb,var(--team) 23%,#171c22),#262b32 58%,#171b21)}
 .pbr-overlay #pbr-frame .cap-bars i.filled{background:var(--team);box-shadow:0 0 6px color-mix(in srgb,var(--team) 30%,transparent)}
+
+/* Shanghai Esports Masters: 상단 로고 칸·두 줄 제목 (제공 ZIP 기준) */
+.pbr-overlay.pbr-sem .event-logo-slot{width:56px;height:56px;flex:0 0 56px}
+.pbr-overlay.pbr-sem .event-wordmark strong{line-height:1.08;overflow-wrap:anywhere;letter-spacing:.065em}
+.pbr-overlay .event-title-line{display:block;margin-top:2px}
+@media(max-width:600px){.pbr-overlay.pbr-sem .event-wordmark strong{font-size:clamp(12px,3.6vw,17px);letter-spacing:.035em}.pbr-overlay.pbr-sem .event-logo-slot{width:46px;height:46px;flex-basis:46px}}
 `;
+
+var EVENTS = {
+  blender: { key:'blender', label:'Project Blender', title:'PROJECT BLENDER', short:'PROJECT BLENDER',
+    logo:'../assets/Project%20Blender%202026.png', colors:['#ff302a','#ff7923','#ffe82a','#19e6bd'] },
+  sem: { key:'shanghai', label:'Shanghai Esports Masters 2026', title:'SHANGHAI ESPORTS<span class="event-title-line">MASTERS 2026</span>', short:'SEM 2026',
+    logo:'../assets/Shanghai%20Esports%20Masters%202026.png', colors:['#f5a03b','#c9377e','#429ccc','#6558a7'] }
+};
+var ev = EVENTS.blender;
 
 /* ── DOM 삽입 ── */
 var styleEl = document.createElement('style');
@@ -378,8 +393,8 @@ var esc = function(s) {
 var pad = function(n) { return String(n).padStart(2,'0'); };
 
 /* ── 스토리지 ── */
-function v2Key(r,a) { return 'blender_roster_v2_'+a; }
-function cmKey(r,a) { return 'blender_roster_'+a; }
+function v2Key(r,a) { return ev.key+'_roster_v2_'+a; }
+function cmKey(r,a) { return ev.key+'_roster_'+a; }
 
 function load(region, abbr) {
   try {
@@ -517,7 +532,7 @@ function renderProfile(admin, d) {
       '<img class="watermark" src="'+esc(pbr.logo||'')+'" alt="">'+
       '<div class="role"><i></i>'+roleLabel+'</div>'+
       '<h3>'+esc(p.name)+'</h3>'+
-      '<div class="teamtxt">'+esc(pbr.name||pbr.abbr||'')+' / PROJECT BLENDER</div>'+
+      '<div class="teamtxt">'+esc(pbr.name||pbr.abbr||'')+' / '+ev.short+'</div>'+
       '<span class="profile-code">'+(isMain?'SLOT '+pad(mi+1):'RESERVE')+'</span>'+
     '</div>'+
     '<div class="identity">'+idFields+'</div>'+
@@ -670,7 +685,7 @@ function closeModal() {
 /* Blender 로스터가 아직 없으면 KickOff·OQ 로스터(vct27_, 이 브라우저에 저장)를 가져온다.
    관리자면 Blender 키에 저장해서 다른 기기·상세 경기 페이지에서도 보이게 함 */
 function oqRoster(abbr) {
-  var regions = ['eu','tr','mena'];
+  var regions = ['eu','tr','mena','cn'];
   for (var i = 0; i < regions.length; i++) {
     try {
       var d = JSON.parse(localStorage.getItem('vct27_roster_v2_'+regions[i]+'_'+abbr));
@@ -686,6 +701,16 @@ function importRoster(abbr) {
 }
 
 window.openRosterBlender = function(abbr, name, logoUrl, region, color) {
+  ev = EVENTS[region] || EVENTS.blender;
+  var ov = $e('pbr-overlay');
+  ov.classList.toggle('pbr-sem', ev === EVENTS.sem);
+  $e('pbr-frame').setAttribute('aria-label', ev.label+' 선수 명단');
+  $e('pbr-eventLogo').src = ev.logo;
+  $e('pbr-eventLogo').alt = ev.label+' 로고';
+  ov.querySelectorAll('.brand-spectrum i').forEach(function(el,i){ el.style.setProperty('--c', ev.colors[i]); });
+  ov.querySelector('.event-wordmark strong').innerHTML = ev.title;
+  ov.querySelector('.foot span').textContent = ev.short;
+
   pbr.abbr   = abbr;
   pbr.name   = name;
   pbr.logo   = logoUrl||'';

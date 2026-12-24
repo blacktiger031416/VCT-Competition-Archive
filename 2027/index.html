@@ -582,6 +582,7 @@ body{background:#080808;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 
 <script src="../storage.js"></script>
 <script src="blender-teams.js?v=13"></script>
+<script src="sem-teams.js?v=1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
 <script>
@@ -793,7 +794,8 @@ const phases = {
   'cups-oq-2': CUPS_OQ_PINS,
   'champions':[{id:'austin',flag:'🇺🇸',name:'Champions Austin',region:'champions',sub:'International',lat:30.3,lng:-97.7}],
   /* 이벤트 경기: region 'event'(흰색), flag 자리에 대회 로고 */
-  'events':[{id:'blender2026',flag:'<img src="../assets/Project%20Blender%202026.png" alt="" style="width:1.2em;height:1.2em;object-fit:contain;display:block">',name:'Project Blender 2026',region:'event',sub:'Project Blender 2026',lat:48.86,lng:2.35}],
+  'events':[{id:'blender2026',flag:'<img src="../assets/Project%20Blender%202026.png" alt="" style="width:1.2em;height:1.2em;object-fit:contain;display:block">',name:'Project Blender 2026',region:'event',sub:'Project Blender 2026',lat:48.86,lng:2.35},
+             {id:'sem2026',flag:'<img src="../assets/Shanghai%20Esports%20Masters%202026.png" alt="" style="width:1.2em;height:1.2em;object-fit:contain;display:block">',name:'Shanghai Esports Masters 2026',region:'event',sub:'Shanghai Esports Masters 2026',lat:31.23,lng:121.47}],
 };
 
 let projection;
@@ -902,11 +904,11 @@ function buildMap() {
             if (target) { openModal(target, 'kickoff-oq'); history.replaceState(null,'',location.pathname); }
           }, 80);
         }
-      } else if (hash === '#events-blender2026') {
+      } else if (hash === '#events-blender2026' || hash === '#events-sem2026') {
         /* Phase 1 페이지의 BACK → Events 탭에서 모달 다시 열기 */
         document.querySelector('.phase-btn[data-phase="events"]').click();
         setTimeout(() => {
-          const target = phases.events.find(p => p.id === 'blender2026');
+          const target = phases.events.find(p => p.id === hash.slice('#events-'.length));
           if (target) { openModal(target, 'events'); history.replaceState(null,'',location.pathname); }
         }, 80);
       } else if (hash && hash.startsWith('#kickoff-')) {
@@ -1741,6 +1743,10 @@ const EVENT_DATA = {
       {key:'p2b', name:'PHASE 2<br>BRACKET', meta:'4팀', desc:'', bracketUrl:'blender-phase2-bracket.html', bracketLabel:'PHASE 2 BRACKET', slots:BLENDER_P2B.map(a => ({team:BLENDER_TEAMS[a], color:BLENDER_COLORS[a]}))},
       {key:'p3', name:'PHASE 3', meta:'8팀', desc:'', bracketUrl:'blender-phase3.html', bracketLabel:'PHASE 3 BRACKET', slots:BLENDER_P3.map(a => ({team:BLENDER_TEAMS[a], color:BLENDER_COLORS[a]}))},
     ]},
+  sem2026:{
+    stages:[
+      {key:'po', name:'PLAYOFFS', meta:'4팀', desc:'', bracketUrl:'sem-playoffs.html', bracketLabel:'PLAYOFFS BRACKET', slots:Object.values(SEM_TEAMS).map(t => ({team:t, color:t.color, ev:'sem'}))},
+    ]},
 };
 const _ms2 = (rank) => [
   {rc:RC.ams,rank},{rc:RC.emea,rank},{rc:RC.pac,rank},{rc:RC.cn,rank}
@@ -1800,7 +1806,7 @@ function buildIntlSlotHTML(slots, color, offset) {
   return slots.map((s, i) => {
     const t = s.team;
     if (t) return `<div class="team-slot oq-slot oq-confirmed rv2-clickable"
-        data-rv2-abbr="${t.abbr}" data-rv2-name="${t.name}" data-rv2-logo="${t.logo}" data-rv2-region="blender"
+        data-rv2-abbr="${t.abbr}" data-rv2-name="${t.name}" data-rv2-logo="${t.logo}" data-rv2-region="${s.ev||'blender'}"
         data-rv2-color="${s.color}" data-rv2-dispatch="blender"
         style="cursor:pointer;border-color:#FFFFFF88;animation:oqSlotIn .28s ease ${(offset+i)*0.04}s both">
       <div class="team-logo"><img src="${t.logo}" alt="${t.abbr}"></div>
@@ -2272,6 +2278,6 @@ buildMap();
 <script src="americas-roster-am-modal.js?v=2"></script>
 <script src="china-roster-modal.js?v=2"></script>
 <script src="emea-roster-modal.js"></script>
-<script src="blender-roster-modal.js?v=4"></script>
+<script src="blender-roster-modal.js?v=5"></script>
 </body>
 </html>
