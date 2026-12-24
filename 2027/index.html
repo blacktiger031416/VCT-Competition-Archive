@@ -901,6 +901,13 @@ function buildMap() {
             if (target) { openModal(target, 'kickoff-oq'); history.replaceState(null,'',location.pathname); }
           }, 80);
         }
+      } else if (hash === '#events-blender2026') {
+        /* Phase 1 페이지의 BACK → Events 탭에서 모달 다시 열기 */
+        document.querySelector('.phase-btn[data-phase="events"]').click();
+        setTimeout(() => {
+          const target = phases.events.find(p => p.id === 'blender2026');
+          if (target) { openModal(target, 'events'); history.replaceState(null,'',location.pathname); }
+        }, 80);
       } else if (hash && hash.startsWith('#kickoff-')) {
         const citySlug = hash.slice('#kickoff-'.length); // e.g. "bangkok"
         const slugMap = {'bangkok':'Bangkok','sao-paulo':'São Paulo','berlin':'Berlin','hangzhou':'Hangzhou'};
@@ -1728,7 +1735,7 @@ const _evSlots = (label) => Array.from({length:8}, () => ({rc:{c:'#FFFFFF',l:lab
 const EVENT_DATA = {
   blender2026:{
     stages:[
-      {key:'p1', name:'PHASE 1', meta:'', desc:'', slots:[]},
+      {key:'p1', name:'PHASE 1', meta:'64팀', desc:'', slots:[], bracketUrl:'blender-phase1.html', bracketLabel:'PHASE 1 BRACKET'},
       {key:'p2', name:'PHASE 2', meta:'8팀', desc:'', slots:_evSlots('PHASE 2')},
       {key:'p3', name:'PHASE 3', meta:'8팀', desc:'', slots:_evSlots('PHASE 3')},
     ]},
@@ -1807,6 +1814,17 @@ function buildIntlStageContentHTML(stage, color) {
   const slots = stage.slots || [];
   return `<div class="oq-sweep" style="--mc:${color}"></div>
     ${stage.desc ? `<div class="oq-stage-info" style="border-left-color:${color}">${stage.desc}</div>` : ''}
+    ${stage.bracketUrl ? `<a href="${stage.bracketUrl}" class="eu-oq-btn" style="--btn-color:${color};margin:8px 0 4px">
+      <div class="eu-oq-corner tl"></div><div class="eu-oq-corner tr"></div>
+      <div class="eu-oq-corner bl"></div><div class="eu-oq-corner br"></div>
+      <div class="eu-oq-scan"></div>
+      <div class="eu-oq-inner">
+        <div class="eu-oq-live"><div class="eu-oq-dot"></div><span>LIVE</span></div>
+        <div class="eu-oq-sep"></div>
+        <div class="eu-oq-label">${stage.bracketLabel}</div>
+        <div class="eu-oq-arrow">↗</div>
+      </div>
+    </a>` : ''}
     ${slots.length ? `<div class="oq-teams-label">PARTICIPATING TEAMS</div>
     <div class="teams-grid" id="intlGrid">${buildIntlSlotHTML(slots, color, 0)}</div>` : ''}`;
 }
