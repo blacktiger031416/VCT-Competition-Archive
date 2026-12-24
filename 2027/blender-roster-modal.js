@@ -390,6 +390,7 @@ function load(region, abbr) {
         while (d.main.length < 5) d.main.push(null);
         d.main = d.main.slice(0,5);
         if (!d.sub) d.sub = [];
+        d.main.concat(d.sub).forEach(function(p){ if(p&&p.id>pbrNextId) pbrNextId=p.id; });
         d.main.forEach(function(p){ if(p&&!p.id) p.id=++pbrNextId; });
         d.sub.forEach(function(p){ if(p&&!p.id) p.id=++pbrNextId; });
         return d;
@@ -666,6 +667,24 @@ function closeModal() {
 }
 
 /* ── 공개 API ── */
+/* Blender 로스터가 아직 없으면 KickOff·OQ 로스터(vct27_, 이 브라우저에 저장)를 가져온다.
+   관리자면 Blender 키에 저장해서 다른 기기·상세 경기 페이지에서도 보이게 함 */
+function oqRoster(abbr) {
+  var regions = ['eu','tr','mena'];
+  for (var i = 0; i < regions.length; i++) {
+    try {
+      var d = JSON.parse(localStorage.getItem('vct27_roster_v2_'+regions[i]+'_'+abbr));
+      if (d && d.main && d.main.concat(d.sub||[]).some(Boolean)) return d;
+    } catch(e){}
+  }
+  return null;
+}
+function importRoster(abbr) {
+  if (localStorage.getItem(v2Key('', abbr)) || !window.vctIsAdmin || !window.vctIsAdmin()) return;
+  var d = oqRoster(abbr);
+  if (d) save('', abbr, d);
+}
+
 window.openRosterBlender = function(abbr, name, logoUrl, region, color) {
   pbr.abbr   = abbr;
   pbr.name   = name;
@@ -673,6 +692,7 @@ window.openRosterBlender = function(abbr, name, logoUrl, region, color) {
   pbr.region = region;
   pbr.color  = color||'#f2f4f6';
 
+  importRoster(abbr);
   var d = load(region, abbr);
   var first = d.main.find(Boolean) || d.sub[0];
   pbr.selected = first ? first.id : null;

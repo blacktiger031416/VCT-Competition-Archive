@@ -2,7 +2,7 @@
 (function (g) {
   var LP = '../assets/teams/VCT 2027/Project Blender/';
   g.BLENDER_TEAMS = {};   /* abbr → {abbr, name, logo}  (logo 경로는 2027/ 기준) */
-  g.BLENDER_COLORS = {"AQUA": "#FFFFFF", "ARIS": "#FFFFFF", "AVER": "#E95D68", "BARB": "#E95D68", "BELL": "#E95D68", "BLAC": "#2C282B", "BXLZ": "#FFFF00", "CGN": "#FFFFFF", "CRAZ": "#E95D68", "DEMO": "#E95D68", "DL": "#FFFFFF", "EUR": "#102B62", "FRAN": "#D52632", "G2G": "#F72227", "GAZI": "#019E4F", "GHOS": "#E0DEE3", "GIEF": "#E95D68", "GS": "#910A2C", "HOMI": "#57BFF0", "HOST": "#E95D68", "IMAG": "#F8FAFC", "KOJI": "#FFFFFF", "LEO": "#FAFAFB", "MI": "#E95D68", "MISA": "#DEB860", "N5": "#0D0D0D", "NASI": "#0836A6", "ORGL": "#EF606B", "PASS": "#B8A002", "PERK": "#FFFFFF", "PROT": "#D60D35", "PXL": "#FFFFFF", "RAND": "#E95D68", "RGN": "#828385", "RTN": "#CF0515", "SAIN": "#8CD093", "SAMC": "#F5F5F5", "THE1": "#FFFFFF", "TSE": "#B01016", "FXT": "#AA0616", "UNI": "#FE290D", "WARD": "#E95D68", "TT": "#3DFDFF", "AUR": "#A8241B", "BLZ": "#FFFFFF", "BNK": "#C7C7C7", "BRAT": "#FFFFFF", "CAT": "#EA5E69", "GAMB": "#EA5E69", "RÉAL": "#EA5E69", "STRA": "#EA5E69", "TUGA": "#EA5E69", "CONF": "#6E9FC6", "ENGI": "#019C59", "GOLD": "#F6D78B", "GRG": "#FFFFFF", "HOOK": "#FFFFFF", "MILL": "#A46DC4", "MMM": "#BF141B", "MSA": "#E3BD59", "NVS": "#E5E5E5", "PRIV": "#012B6B", "SC": "#FF000C", "YOKA": "#E95D68", "SGE": "#DF0914", "JL": "#DFDFDF", "HABO": "#67411B", "EF": "#948763", "NVJ": "#FFEE00"};  /* abbr → 팀컬러 */
+  g.BLENDER_COLORS = {"AQUA": "#FFFFFF", "ARIS": "#FFFFFF", "AVER": "#E95D68", "BARB": "#E95D68", "BELL": "#E95D68", "BLAC": "#2C282B", "BXLZ": "#FFFF00", "CGN": "#FFFFFF", "CRAZ": "#E95D68", "DEMO": "#E95D68", "DL": "#FFFFFF", "EUR": "#102B62", "FRAN": "#D52632", "G2G": "#F72227", "GAZI": "#019E4F", "GHOS": "#E0DEE3", "GIEF": "#E95D68", "GS": "#910A2C", "HOMI": "#57BFF0", "HOST": "#E95D68", "IMAG": "#F8FAFC", "KOJI": "#FFFFFF", "LEO": "#FAFAFB", "MI": "#E95D68", "MISA": "#DEB860", "N5": "#0D0D0D", "NASI": "#0836A6", "ORGL": "#EF606B", "PASS": "#B8A002", "PERK": "#FFFFFF", "PROT": "#D60D35", "PXL": "#FFFFFF", "RAND": "#E95D68", "RGN": "#828385", "RTN": "#CF0515", "SAIN": "#8CD093", "SAMC": "#F5F5F5", "THE1": "#FFFFFF", "TSE": "#B01016", "FXT": "#AA0616", "UNI": "#FE290D", "WARD": "#E95D68", "TT": "#3DFDFF", "AUR": "#A8241B", "BLZ": "#FFFFFF", "BNK": "#C7C7C7", "BRAT": "#FFFFFF", "CAT": "#EA5E69", "GAMB": "#EA5E69", "RÉAL": "#EA5E69", "STRA": "#EA5E69", "TUGA": "#EA5E69", "CONF": "#6E9FC6", "ENGI": "#019C59", "GOLD": "#F6D78B", "GRG": "#FFFFFF", "HOOK": "#FFFFFF", "MILL": "#A46DC4", "MMM": "#BF141B", "MSA": "#E3BD59", "NVS": "#E5E5E5", "PRIV": "#012B6B", "SC": "#FF000C", "YOKA": "#E95D68", "SGE": "#DF0914", "JL": "#DFDFDF", "HABO": "#67411B", "EF": "#948763", "NVJ": "#FFEE00", "M8": "#B8F600", "TL": "#041536", "FUT": "#121824", "BBL": "#2A0C44", "MDR": "#E51937", "AURA": "#10C4BE"};  /* abbr → 팀컬러 */
   /* [약어, 이름, 로고 파일명] */
   [
     ["PXL", "Pixel Lumina", "PXL"],
@@ -73,12 +73,20 @@
     ["JL", "Joblife", "JL"],
     ["HABO", "Habos Babos", "HABO"],
     ["EF", "Eternal Fire", "EF"],
-    ["NVJ", "Natus Vincere Junior", "NVJ"]
+    ["NVJ", "Natus Vincere Junior", "NVJ"],
+    ["M8", "Gentle Mates", "M8"],
+    ["TL", "Team Liquid", "TL"],
+    ["FUT", "FUT Esports", "FUT"],
+    ["BBL", "BBL Esports", "BBL"],
+    ["MDR", "Mandatory", "MDR"],
+    ["AURA", "Aurora Gaming", "AURA"]
   ].forEach(function (t) { g.BLENDER_TEAMS[t[0]] = { abbr: t[0], name: t[1], logo: LP + t[2] + '.png?v=1' }; });
   /* Phase 2 참가 8팀 */
   g.BLENDER_P2 = ["CGN", "SGE", "JL", "HABO", "EF", "NVJ", "BLZ", "GRG"];
   /* Phase 2 Bracket 진출 4팀 */
   g.BLENDER_P2B = ["CGN", "NVJ", "EF", "SGE"];
+  /* Phase 3 참가 8팀 */
+  g.BLENDER_P3 = ["M8", "SGE", "TL", "FUT", "CGN", "BBL", "MDR", "AURA"];
   /* 64강 (위에서부터 1~32경기) */
   g.BLENDER_DRAW = [
     ["PXL", "GHOS"],
