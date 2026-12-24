@@ -77,6 +77,8 @@
   ].forEach(function (t) { g.BLENDER_TEAMS[t[0]] = { abbr: t[0], name: t[1], logo: LP + t[2] + '.png?v=1' }; });
   /* Phase 2 참가 8팀 */
   g.BLENDER_P2 = ["CGN", "SGE", "JL", "HABO", "EF", "NVJ", "BLZ", "GRG"];
+  /* Phase 2 Bracket 진출 4팀 */
+  g.BLENDER_P2B = ["CGN", "NVJ", "EF", "SGE"];
   /* 64강 (위에서부터 1~32경기) */
   g.BLENDER_DRAW = [
     ["PXL", "GHOS"],
