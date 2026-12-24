@@ -402,11 +402,25 @@ body.view-only .bcard-admin-btn,.view-only .match-reset{display:none}
 .p3-wrap .winner-label{font-size:12px}
 .p3-wrap .winner-name{font-size:22px}
 .p3-wrap .winner-badge{font-size:12px}
-/* 8강 싱글 엘리미네이션 */
-.br{grid-template-columns:repeat(2,minmax(250px,360px) 44px) minmax(250px,360px)}
-.br-col,.br svg{height:720px}
-.br svg{width:44px}
-.p3-wrap{grid-template-columns:1fr;max-width:560px}
+/* 8강 싱글 엘리미네이션 — 우승팀까지 한 화면에 */
+.br{grid-template-columns:repeat(3,minmax(180px,250px) 28px) minmax(190px,240px)}
+.br-col,.br svg{height:520px}
+.br svg{width:28px}
+.br .bcol-label{font-size:12px}
+.br .bcard-num{font-size:10px;padding:.25rem .5rem}
+.br .bcard-actions{height:14px}
+.br .bcard-admin-btn{font-size:10px;height:16px;line-height:14px;padding:0 6px}
+.br .match-reset{font-size:12px}
+.br .bcard-row{min-height:38px;gap:.5rem;padding:.2rem .55rem}
+.br .bcard-logo{width:24px;height:24px}
+.br .bcard-abbr{font-size:15px}
+.br .bcard-fullname{font-size:11px}
+.br .bcard-score{font-size:19px;min-width:16px}
+.br .winner-wrap{width:100%;margin:0;padding:.8rem;gap:.7rem}
+.br .winner-logo{width:52px;height:52px;flex:none}
+.br .winner-label{font-size:10px}
+.br .winner-name{font-size:19px;line-height:1.15}
+.tb-right{display:none}
 </style>
 </head>
 <body>
@@ -518,7 +532,7 @@ function champion() {
   const abbr = winTeam('f-0'), t = abbr && T[abbr];
   return `<div class="winner-wrap" style="${t?'':'opacity:.35'}">
     <div class="winner-logo">${t ? `<img src="${t.logo}" alt="">` : '<span style="font-size:1.2rem">🏆</span>'}</div>
-    <div><div class="winner-label">PROJECT BLENDER 2026 CHAMPION</div><div class="winner-name">${t ? t.name : '미정'}</div></div>
+    <div><div class="winner-label">🏆 PROJECT BLENDER 2026</div><div class="winner-name">${t ? t.name : '미정'}</div></div>
   </div>`;
 }
 
@@ -526,7 +540,7 @@ function renderContent() {
   const col = (title, ids) => `<div><div class="bcol-label">${title}</div>
     <div class="br-col">${ids.map(id => `<div class="br-cell">${matchCard(id)}</div>`).join('')}</div></div>`;
   const line = d => `<div><div class="bcol-label">&nbsp;</div>
-    <svg viewBox="0 0 44 720"><path d="${d}" fill="none" stroke="rgba(255,255,255,.3)"/></svg></div>`;
+    <svg viewBox="0 0 28 520"><path d="${d}" fill="none" stroke="rgba(255,255,255,.3)"/></svg></div>`;
   document.getElementById('content').innerHTML = `
     <div class="grp-header">
       <div class="grp-title">PHASE 3</div>
@@ -536,13 +550,15 @@ function renderContent() {
     <div class="br-wrap">
       <div class="br gmatches">
         ${col('Quarterfinals', ['qf-0','qf-1','qf-2','qf-3'])}
-        ${line('M0 90H22V270H0M22 180H44M0 450H22V630H0M22 540H44')}
+        ${line('M0 65H14V195H0M14 130H28M0 325H14V455H0M14 390H28')}
         ${col('Semifinals', ['sf-0','sf-1'])}
-        ${line('M0 180H22V540H0M22 360H44')}
+        ${line('M0 130H14V390H0M14 260H28')}
         ${col('Grand Final', ['f-0'])}
+        ${line('M0 260H28')}
+        <div><div class="bcol-label">Champion</div>
+          <div class="br-col"><div class="br-cell">${champion()}</div></div></div>
       </div>
-    </div>
-    <div class="p3-wrap">${champion()}</div>`;
+    </div>`;
 }
 
 /* ── Score Modal ── */
