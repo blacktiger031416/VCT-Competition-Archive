@@ -577,8 +577,8 @@ function renderProfile(admin, d) {
   if (!rv2.selected) { det.innerHTML='<div class="profileempty">선수를 선택하면 프로필이 표시됩니다.</div>'; return; }
   var p = findP(rv2.selected);
   if (!p) { det.innerHTML='<div class="profileempty">선수를 선택하면 프로필이 표시됩니다.</div>'; return; }
-  var isMain = d.main.includes(p);
-  var mi = isMain ? d.main.indexOf(p) : -1;
+  var mi = d.main.findIndex(function(x){ return x&&x.id===p.id; });
+  var isMain = mi >= 0;
   var roleLabel = isMain ? 'MAIN ROSTER / '+pad(mi+1) : 'RESERVE ROSTER';
   var slotLabel = isMain ? 'SLOT '+pad(mi+1) : 'RESERVE';
 
