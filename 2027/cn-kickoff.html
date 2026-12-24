@@ -476,7 +476,10 @@ function mcard(m,key,label){
   const bo=m.bo||3;
   const bb=bo===5?`<span class="bcard-bo bo5">Bo5</span>`:'';
   const ab=!isAdmin()?'':`<button class="bcard-admin-btn" onclick="event.stopPropagation();openModal('${key}')">${m.w!==null?'수정':'결과 입력'}</button>`;
-  const ca=isAdmin()?` onclick="openModal('${key}')" style="cursor:pointer"`:'';
+  const q=new URLSearchParams({teamA:m.t1?.name||'TBD',teamB:m.t2?.name||'TBD',from:'cn_kickoff',tournament:'kickoff2027-cn',match:key});
+  if(m.w!==null) q.set('score',m.s1+' : '+m.s2);
+  if(bo===5) q.set('bo5','1');
+  const ca=` onclick="location.href='cn-kickoff-match.html?${q.toString().replace(/'/g,'%27')}'" style="cursor:pointer"`;
   return `<div class="bcard${m.w!==null?' has-result':''}"${ca}>
     <div class="bcard-num">${bb}${label}${ab}</div>
     ${crow(m.t1,1,m)}<div class="bcard-sep"></div>${crow(m.t2,2,m)}
