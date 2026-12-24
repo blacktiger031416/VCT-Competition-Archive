@@ -2032,6 +2032,8 @@ var MATCH_SEM   = _params.get('tournament') === 'sem2026-po';   /* Shanghai Espo
 if (MATCH_SEM) LEAGUE = 'sem';
 /* Radiant International Invitational 2026 Ranking Stage: 2팀 1조, Bo5 전 맵 */
 var MATCH_RII = _params.get('tournament') === 'rii2026-rank' ? RII_MATCHES[_params.get('match')] || null : null;
+var MATCH_RIIPO = _params.get('tournament') === 'rii2026-po';   /* RII PlayOffs: 1:1, 전 경기 Bo5 */
+if (MATCH_RIIPO) LEAGUE = 'rii';
 if (MATCH_RII) {
   LEAGUE = 'rii';
   MATCH_TEAM_A = MATCH_RII.a.join(' & ');
@@ -2097,7 +2099,7 @@ var MATCH_KEY = (function() {
 
 var _ROSTER_REGIONS=[];
 function _rosterLS(k){
-  if (MATCH_RII) /* RII 로스터가 아직 없으면 KickOff 로스터(이 브라우저)를 사용 */
+  if (MATCH_RII || MATCH_RIIPO) /* RII 로스터가 아직 없으면 KickOff 로스터(이 브라우저)를 사용 */
     return localStorage.getItem('radiant_roster_'+k) || (RII_TEAMS[k] ? localStorage.getItem('vct27_roster_'+RII_TEAMS[k].home+'_'+k) : null);
   return localStorage.getItem((MATCH_SEM?'shanghai':'blender')+'_roster_'+k);
 } /* 로스터 모달에서 저장한 선수 */
@@ -2105,9 +2107,9 @@ var _BLP = "../assets/teams/VCT 2027/Base_Logo.png";
 var _KLP = "";
 /* 참가팀은 blender-teams.js 에서 가져옴 */
 var _TC = {}, _TL = {}, _TCo = {}, _TW = {};
-var _EVT = MATCH_RII ? RII_TEAMS : MATCH_SEM ? SEM_TEAMS : BLENDER_TEAMS;
+var _EVT = MATCH_RII || MATCH_RIIPO ? RII_TEAMS : MATCH_SEM ? SEM_TEAMS : BLENDER_TEAMS;
 Object.keys(_EVT).forEach(function(a) {
-  var t = _EVT[a], c = MATCH_SEM || MATCH_RII ? t.color : BLENDER_COLORS[a];
+  var t = _EVT[a], c = MATCH_SEM || MATCH_RII || MATCH_RIIPO ? t.color : BLENDER_COLORS[a];
   _TC[t.name] = a; _TL[t.name] = t.logo; if (c) _TCo[t.name] = c;
 });
 
@@ -2133,7 +2135,9 @@ var _sB = parseInt((_sp[1]||'').trim()) || 0;
 var MATCH_P2G = _MATCH_TOURNAMENT === 'blender2026-p2g';   /* Phase 2 Group Stage: Bo3 */
 var MATCH_P2B = _MATCH_TOURNAMENT === 'blender2026-p2b';   /* Phase 2 Bracket: Bo3 */
 var MATCH_P3 = _MATCH_TOURNAMENT === 'blender2026-p3';   /* Phase 3: Bo3, 결승 Bo5 */
-var _fromInfo = MATCH_RII
+var _fromInfo = MATCH_RIIPO
+  ? { href: './rii-playoffs.html', label: 'PlayOffs', leagueTag: 'RADIANT INVITATIONAL 2026 · PLAYOFFS' }
+  : MATCH_RII
   ? { href: './rii-ranking.html', label: 'Ranking Stage', leagueTag: 'RADIANT INVITATIONAL 2026 · RANKING STAGE' }
   : MATCH_SEM
   ? { href: './sem-playoffs.html', label: 'PlayOffs', leagueTag: 'SHANGHAI ESPORTS MASTERS 2026 · PLAYOFFS' }
@@ -2181,20 +2185,21 @@ if (MATCH_SEM) {
   document.getElementById('ev-round').textContent = _sm[0] === 'f' ? 'Grand Final' : 'Semifinal ' + (Number(_sm[1]) + 1);
 }
 if (MATCH_RII) document.body.classList.add('rii');
-if (MATCH_RII) {
+if (MATCH_RII || MATCH_RIIPO) {
   var _riiLogo = '../assets/Radiant%20International%20Invitational%202026.png';
   document.title = 'Radiant International Invitational 2026 경기 상세';
   document.querySelector('#region-banner .rb-bg-text').textContent = 'XIAMEN';
   var _riiRb = document.querySelector('#region-banner .rb-logo');
   _riiRb.src = _riiLogo; _riiRb.alt = 'Radiant International Invitational';
   document.querySelector('#region-banner .rb-label').textContent = 'Radiant International Invitational 2026 · Xiamen';
-  document.querySelector('#region-banner .rb-name').textContent = 'RANKING STAGE';
+  document.querySelector('#region-banner .rb-name').textContent = MATCH_RIIPO ? 'PLAYOFFS' : 'RANKING STAGE';
   var _riiMap = document.querySelector('#region-banner .rb-map img');
   _riiMap.src = '../assets/events/radiant-xiamen.svg'; _riiMap.alt = 'Xiamen';
   document.querySelector('.mo-league-tag').textContent = _fromInfo.leagueTag;
-  document.getElementById('ev-round').textContent = 'Match ' + _MATCH_MID.slice(1);
+  document.getElementById('ev-round').textContent = MATCH_RII ? 'Match ' + _MATCH_MID.slice(1)
+    : _MATCH_MID === 'f-0' ? 'Grand Final' : 'Semifinal ' + (Number(_MATCH_MID.split('-')[1]) + 1);
 }
-var currentBo = MATCH_RII ? 5 : ((MATCH_P3 || MATCH_SEM) && _MATCH_MID === 'f-0') ? 5 : (MATCH_P2G || MATCH_P2B || MATCH_P3 || MATCH_SEM) ? 3 : 1; /* Phase 1 은 전 경기 Bo1 */
+var currentBo = MATCH_RII || MATCH_RIIPO ? 5 : ((MATCH_P3 || MATCH_SEM) && _MATCH_MID === 'f-0') ? 5 : (MATCH_P2G || MATCH_P2B || MATCH_P3 || MATCH_SEM) ? 3 : 1; /* Phase 1 은 전 경기 Bo1 */
 var activeMapCount = MATCH_RII ? 5 : Math.max(1, Math.min(_sA + _sB, currentBo));
 var initializedMaps = (function() {
   var m = {};
@@ -4645,5 +4650,5 @@ window.addEventListener('storage', function(e) {
 <script src="./event/event-data.js?v=3"></script>
 <script src="./event/mvp.js?v=2"></script>
 <script src="./event/summary.js?v=3"></script>
-<script src="./event/match-results.js?v=4"></script>
+<script src="./event/match-results.js?v=5"></script>
 </html>

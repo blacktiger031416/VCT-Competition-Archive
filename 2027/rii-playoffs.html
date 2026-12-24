@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Radiant International Invitational 2026 — PlayOffs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g:#FFFFFF;--bg:#08090b;--s1:#111316;
+  --bdr:rgba(255,255,255,.1);--bdr2:rgba(255,255,255,.22);
+  --txt:#f2f2f2;--muted:rgba(215,220,226,.42);--muted2:rgba(215,220,226,.14);
+  color-scheme:dark;
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--txt);font-family:'Barlow',sans-serif}
+body::before{content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 70% 55% at 15% 30%,rgba(255,255,255,.06) 0%,transparent 65%),
+    radial-gradient(ellipse 50% 50% at 88% 72%,rgba(150,156,166,.16) 0%,transparent 62%),
+    radial-gradient(ellipse 40% 30% at 55% 100%,rgba(255,255,255,.06) 0%,transparent 55%);
+  pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;inset:0;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.04) 0,rgba(0,0,0,.04) 1px,transparent 1px,transparent 3px);
+  pointer-events:none;z-index:1;opacity:.5}
+
+#screen{position:relative;z-index:10;height:100vh;display:flex;flex-direction:column;
+  transform:scaleY(.02);opacity:0;transform-origin:center;
+  animation:crtOn .55s cubic-bezier(.16,1,.3,1) .08s forwards}
+#screen::after{content:'';position:absolute;left:0;right:0;top:0;height:4px;
+  background:linear-gradient(to bottom,transparent,rgba(255,255,255,.6),transparent);
+  animation:scanSweep .7s .35s linear forwards;z-index:100;opacity:0}
+@keyframes crtOn{
+  0%  {transform:scaleY(.02);filter:brightness(8);opacity:.9}
+  18% {transform:scaleY(.02);filter:brightness(10)}
+  34% {transform:scaleY(1);filter:brightness(2.5)}
+  70% {filter:brightness(1.1)}
+  100%{transform:scaleY(1);filter:brightness(1);opacity:1}}
+@keyframes crtOff{
+  0%  {transform:scaleY(1);filter:brightness(1);opacity:1}
+  35% {transform:scaleY(1);filter:brightness(4) saturate(2)}
+  55% {transform:scaleY(.04);filter:brightness(9) saturate(0)}
+  80% {transform:scaleY(.02);filter:brightness(.4)}
+  100%{transform:scaleY(0);filter:brightness(0);opacity:0}}
+@keyframes scanSweep{0%{top:-4px;opacity:1}100%{top:100%;opacity:.3}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes glowPulse{
+  0%,100%{box-shadow:0 0 8px rgba(255,255,255,.2),0 0 20px rgba(255,255,255,.07)}
+  50%    {box-shadow:0 0 16px rgba(255,255,255,.38),0 0 40px rgba(255,255,255,.13)}}
+
+/* ── topbar ── */
+#topbar{
+  display:flex;align-items:center;gap:1rem;
+  padding:.65rem 1.5rem;border-bottom:1px solid var(--bdr);
+  background:rgba(8,9,11,.92);backdrop-filter:blur(8px);flex-shrink:0;position:relative}
+#topbar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--g),transparent);opacity:.4}
+.tb-back{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+  text-decoration:none;border:1px solid rgba(255,255,255,.15);
+  padding:4px 12px;border-radius:2px;transition:all .15s;flex-shrink:0}
+.tb-back:hover{color:var(--g);border-color:rgba(255,255,255,.4)}
+.tb-sep{width:1px;height:20px;background:var(--bdr);flex-shrink:0}
+.tb-logo{height:32px;width:auto;opacity:.9;
+  filter:drop-shadow(0 0 10px rgba(255,255,255,.4));flex-shrink:0}
+.tb-eyebrow{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--g);opacity:.65}
+.tb-title{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:900;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--txt)}
+.tb-right{margin-left:auto;font-family:'Barlow Condensed',sans-serif;font-size:10px;
+  letter-spacing:.08em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+
+/* ── layout ── */
+#body{flex:1;display:flex;overflow:hidden}
+
+/* ── sidebar ── */
+#sidebar{width:60px;flex-shrink:0;border-right:1px solid var(--bdr);
+  background:var(--s1);display:flex;flex-direction:column;
+  align-items:center;padding:.5rem 0;gap:.3rem;position:relative;overflow-y:auto}
+#sidebar::after{content:'';position:absolute;right:0;top:0;bottom:0;width:1px;
+  background:linear-gradient(to bottom,transparent,rgba(255,255,255,.25),transparent)}
+.g-btn{width:40px;height:40px;border-radius:3px;border:1px solid var(--bdr);
+  background:transparent;cursor:pointer;position:relative;overflow:hidden;
+  font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:900;
+  color:var(--muted);transition:all .2s;
+  display:flex;align-items:center;justify-content:center}
+.g-btn:hover{border-color:rgba(255,255,255,.4);color:var(--txt)}
+.g-btn.active{border-color:var(--g);color:var(--g);background:rgba(255,255,255,.06);
+  animation:glowPulse 2.5s ease-in-out infinite}
+.g-corner{position:absolute;width:5px;height:5px;border-color:var(--g);border-style:solid;opacity:0;transition:opacity .2s}
+.g-btn.active .g-corner{opacity:1}
+.g-corner.tl{top:2px;left:2px;border-width:1px 0 0 1px}
+.g-corner.tr{top:2px;right:2px;border-width:1px 1px 0 0}
+.g-corner.bl{bottom:2px;left:2px;border-width:0 0 1px 1px}
+.g-corner.br{bottom:2px;right:2px;border-width:0 1px 1px 0}
+
+/* ── main ── */
+#main{flex:1;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;min-width:0}
+#main::-webkit-scrollbar{width:3px}
+#main::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:2px}
+
+/* ── content ── */
+#content{flex-shrink:0;padding:0;position:relative;display:flex;flex-direction:column}
+
+@keyframes grp-in{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+#content.grp-switching{animation:grp-in .22s cubic-bezier(.22,.61,.36,1) forwards}
+
+/* ── group header ── */
+.grp-header{display:flex;align-items:center;gap:.8rem;
+  padding:.85rem 1.2rem .65rem;border-bottom:1px solid var(--bdr);flex-shrink:0}
+.grp-title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;
+  letter-spacing:.08em;text-transform:uppercase}
+.grp-badge{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border-radius:2px}
+.grp-badge.upcoming{color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--bdr)}
+.grp-badge.live{color:var(--g);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);
+  animation:pulse 1.4s ease-in-out infinite}
+.grp-badge.done{color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--bdr)}
+.grp-desc{margin-left:auto;font-family:'Barlow Condensed',sans-serif;font-size:10px;
+  color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+
+/* ── bracket section header ── */
+.bracket-section{margin:.6rem 1.2rem}
+.bracket-section-hdr{
+  display:flex;align-items:center;gap:.6rem;
+  padding:.4rem .6rem;margin-bottom:.4rem;
+  border-left:2px solid var(--g);
+  font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--g)}
+.bracket-section-hdr.lb{border-left-color:rgba(150,156,166,.7);color:rgba(150,156,166,.8)}
+.bracket-section-hdr.gf-hdr{border-left-color:rgba(255,200,50,.6);color:rgba(255,200,50,.8)}
+.bracket-section-desc{font-size:9px;color:var(--muted);font-weight:400;letter-spacing:.06em;
+  text-transform:none;margin-left:.4rem}
+
+/* ── bracket cards ── */
+.bcard{width:170px;border:1px solid var(--bdr);border-radius:3px;overflow:hidden;
+  background:var(--s1);cursor:pointer;transition:border-color .15s}
+.bcard:hover{border-color:rgba(255,255,255,.3)}
+.bcard.has-result{border-color:rgba(255,255,255,.18)}
+.bcard.lb-card{border-color:rgba(150,156,166,.25)}
+.bcard.lb-card:hover{border-color:rgba(150,156,166,.5)}
+.bcard.lb-card.has-result{border-color:rgba(150,156,166,.35)}
+.bcard.gf-card{border-color:rgba(200,160,20,.3)}
+.bcard.gf-card:hover{border-color:rgba(255,200,50,.5)}
+.bcard.gf-card.has-result{border-color:rgba(255,200,50,.4)}
+.bcard-row{display:flex;align-items:center;gap:.4rem;padding:.25rem .5rem .1rem;min-height:30px}
+.bcard-row.win{background:rgba(255,255,255,.07)}
+.lb-card .bcard-row.win{background:rgba(150,156,166,.12)}
+.gf-card .bcard-row.win{background:rgba(180,140,0,.1)}
+.bcard.has-result .bcard-row:not(.win) .bcard-logo{opacity:.35}
+.bcard.has-result .bcard-row:not(.win) .bcard-abbr{color:var(--muted2)}
+.bcard.has-result .bcard-row:not(.win) .bcard-score{color:var(--muted2)}
+.bcard-logo{width:18px;height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.bcard-logo img{width:100%;height:100%;object-fit:contain}
+.bcard-logo-ph{width:18px;height:18px;background:var(--bdr);border-radius:2px}
+.bcard-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.bcard-abbr{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:800;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--txt);line-height:1.1}
+.bcard-fullname{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:500;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:var(--muted2);line-height:1.1;letter-spacing:.02em}
+.bcard-row.win .bcard-abbr{color:var(--g)}
+.lb-card .bcard-row.win .bcard-abbr{color:rgba(150,156,166,.9)}
+.gf-card .bcard-row.win .bcard-abbr{color:rgba(255,200,50,.9)}
+.bcard-score{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:900;
+  color:var(--txt);flex-shrink:0;min-width:16px;text-align:right;line-height:1}
+.bcard-row.win .bcard-score{color:var(--g)}
+.lb-card .bcard-row.win .bcard-score{color:rgba(150,156,166,.9)}
+.gf-card .bcard-row.win .bcard-score{color:rgba(255,200,50,.9)}
+.bcard-sep{height:1px;background:var(--bdr)}
+.bcard-num{font-family:'Barlow Condensed',sans-serif;font-size:7px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);
+  padding:.2rem .5rem;border-bottom:1px solid var(--bdr);background:rgba(255,255,255,.018);
+  display:flex;align-items:center;justify-content:space-between}
+.bcard-actions{display:flex;align-items:center;gap:.4rem;height:10px}
+.bcard-admin-btn{font-family:'Barlow Condensed',sans-serif;font-size:8px;font-weight:700;letter-spacing:.06em;
+  height:13px;line-height:11px;margin:-2px 0;padding:0 6px;border-radius:2px;white-space:nowrap;cursor:pointer;color:var(--g);
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.35)}
+.bcard-admin-btn:hover{background:rgba(255,255,255,.24)}
+.match-reset{background:none;border:none;cursor:pointer;padding:0;line-height:1;
+  color:rgba(255,255,255,.35);font-size:10px;transition:color .15s}
+.match-reset:hover{color:rgba(255,255,255,.8)}
+.bcard-drop-tag{font-family:'Barlow Condensed',sans-serif;font-size:7px;letter-spacing:.1em;
+  text-transform:uppercase;color:rgba(150,156,166,.55);padding-left:.5rem;
+  border-top:1px solid rgba(150,156,166,.2);padding:.18rem .5rem}
+
+/* ── bracket layout ── */
+.bracket-outer{overflow-x:auto;padding:.6rem .4rem .6rem}
+.bracket-outer::-webkit-scrollbar{width:3px;height:3px}
+.bracket-outer::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:2px}
+.bracket-rnd-labels{display:flex;padding:4px 0 8px}
+.bcol-label{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;
+  letter-spacing:.1em;color:var(--muted2);text-transform:uppercase;text-align:center}
+.bracket-inner{position:relative}
+.bm-wrap{position:absolute}
+.bracket-svg{position:absolute;top:0;left:0;overflow:visible;pointer-events:none}
+
+/* ── winner panel ── */
+.winner-wrap{margin:.6rem 1.2rem;padding:.8rem 1rem;border-radius:4px;
+  border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.04);
+  position:relative;overflow:hidden;display:flex;align-items:center;gap:.9rem}
+.winner-wrap::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--g)}
+.winner-logo{width:40px;height:40px;border-radius:4px;border:1px solid rgba(255,255,255,.25);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.winner-logo img{width:100%;height:100%;object-fit:contain}
+.winner-label{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;
+  letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.65);margin-bottom:.25rem}
+.winner-name{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:900;
+  letter-spacing:.05em;color:var(--txt)}
+.winner-badge{margin-left:auto;font-family:'Barlow Condensed',sans-serif;font-size:9px;
+  font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;
+  border-radius:2px;background:rgba(255,255,255,.15);color:var(--g);
+  border:1px solid rgba(255,255,255,.3);flex-shrink:0}
+
+/* ── score overlay ── */
+#scoreOverlay{display:none;position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,.72);backdrop-filter:blur(4px);
+  align-items:center;justify-content:center}
+#scoreOverlay.open{display:flex}
+#scoreBox{background:#111316;border:1px solid rgba(255,255,255,.35);border-radius:6px;
+  width:min(380px,90vw);overflow:hidden;position:relative}
+#scoreBox::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--g)}
+.sb-header{padding:.7rem 1rem;border-bottom:1px solid var(--bdr);
+  display:flex;align-items:center;justify-content:space-between}
+.sb-title{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:900;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--txt)}
+.sb-close{background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;line-height:1;padding:2px 4px}
+.sb-close:hover{color:var(--txt)}
+.sb-body{padding:.9rem 1rem}
+.sb-label{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;
+  letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem}
+.sb-teams{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.9rem}
+.sb-team{display:flex;align-items:center;gap:.5rem;padding:.55rem .7rem;
+  border:1px solid var(--bdr);border-radius:4px;background:rgba(255,255,255,.025);
+  cursor:pointer;transition:all .15s;text-align:left}
+.sb-team.selected{border-color:var(--g);background:rgba(255,255,255,.1)}
+.sb-team-logo{width:26px;height:26px;border-radius:2px;border:1px solid rgba(255,255,255,.07);
+  background:rgba(255,255,255,.04);flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sb-team-logo img{width:100%;height:100%;object-fit:contain}
+.sb-team-abbr{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;
+  letter-spacing:.03em;color:var(--txt);display:block;line-height:1}
+.sb-team-name{font-size:9px;color:var(--muted);display:block;line-height:1.2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-scores{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin-bottom:.9rem}
+.sb-wf{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.sb-wf .sb-score-btn{font-size:12px}
+div.sb-team{cursor:default}
+.sb-score-btn{padding:.4rem .2rem;border:1px solid var(--bdr);border-radius:4px;
+  background:rgba(255,255,255,.025);cursor:pointer;transition:all .15s;
+  font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:900;
+  letter-spacing:.03em;color:var(--muted);text-align:center}
+.sb-score-btn:hover{border-color:rgba(255,255,255,.4);color:var(--txt)}
+.sb-score-btn.selected{border-color:var(--g);color:var(--g);background:rgba(255,255,255,.08)}
+.sb-footer{display:flex;gap:.5rem;padding:.7rem 1rem;border-top:1px solid var(--bdr)}
+.sb-btn{flex:1;padding:.5rem;border-radius:3px;border:1px solid var(--bdr);
+  font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .15s}
+.sb-btn.cancel{background:transparent;color:var(--muted)}
+.sb-btn.cancel:hover{border-color:rgba(255,255,255,.2);color:var(--txt)}
+.sb-btn.confirm{background:rgba(255,255,255,.12);color:var(--g);border-color:rgba(255,255,255,.4)}
+.sb-btn.confirm:hover{background:rgba(255,255,255,.22)}
+.sb-btn.confirm:disabled{opacity:.3;cursor:not-allowed}
+
+body.view-only .bcard-admin-btn,.view-only .match-reset{display:none}
+
+/* ── Region Banner ── */
+#region-banner{
+  flex-shrink:0;
+  display:flex;align-items:stretch;gap:2rem;
+  min-height:300px;
+  padding:1.4rem 1.8rem 1.2rem;
+  position:relative;overflow:hidden;
+  border-bottom:1px solid rgba(255,255,255,.1)}
+#region-banner::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(105deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,.08) 30%, transparent 60%, rgba(150,156,166,.12) 100%),
+    repeating-linear-gradient(to bottom,
+      rgba(255,255,255,.012) 0,rgba(255,255,255,.012) 1px,transparent 1px,transparent 5px)}
+#region-banner::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.5) 40%,rgba(255,255,255,.8) 50%,rgba(255,255,255,.5) 60%,transparent)}
+.rb-logo{
+  height:110px;width:auto;flex-shrink:0;position:relative;z-index:1;
+  align-self:flex-start;
+  filter:
+    drop-shadow(0 0 18px rgba(255,255,255,.5))
+    drop-shadow(0 0 50px rgba(255,255,255,.2));
+  opacity:.92}
+.rb-info{position:relative;z-index:1;display:flex;flex-direction:column;gap:.35rem;align-self:flex-start}
+.rb-label{
+  font-family:'Barlow Condensed',sans-serif;font-size:9px;letter-spacing:.22em;
+  text-transform:uppercase;color:rgba(255,255,255,.5)}
+.rb-name{
+  font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--txt);
+  text-shadow:0 0 30px rgba(255,255,255,.2);line-height:1}
+.rb-sub{
+  font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:400;
+  letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.rb-divider{
+  width:1px;height:60px;background:rgba(255,255,255,.14);flex-shrink:0;position:relative;z-index:1;align-self:flex-start}
+.rb-map{
+  flex:1;min-width:0;
+  position:relative;z-index:1;overflow:hidden;
+  margin:0 1rem;display:flex;align-items:stretch;align-self:stretch}
+.rb-stats{
+  position:relative;z-index:1;display:flex;gap:2rem;flex-shrink:0;align-self:center}
+.rb-stat{display:flex;flex-direction:column;align-items:center;gap:.2rem}
+.rb-stat-num{
+  font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;
+  color:var(--g);text-shadow:0 0 14px rgba(255,255,255,.45);line-height:1}
+.rb-stat-lbl{
+  font-family:'Barlow Condensed',sans-serif;font-size:8px;letter-spacing:.14em;
+  text-transform:uppercase;color:rgba(255,255,255,.4)}
+.rb-bg-text{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:clamp(55px,9vw,135px);font-weight:900;letter-spacing:.28em;
+  text-transform:uppercase;color:transparent;
+  -webkit-text-stroke:1px rgba(255,255,255,.055);
+  white-space:nowrap;pointer-events:none;z-index:0;user-select:none;line-height:1}
+.rb-wave-svg{
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:0;overflow:visible}
+#rw1{animation:waveBob1 10s ease-in-out infinite;transform-origin:center}
+#rw2{animation:waveBob2 14s ease-in-out infinite .6s;transform-origin:center}
+.rb-diamond{animation:diamondPulse 4s ease-in-out infinite}
+@keyframes waveBob1{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes waveBob2{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+@keyframes diamondPulse{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:.2;transform:scale(.82)}}
+.rb-oce-map{height:100%;width:auto;display:block;pointer-events:none;user-select:none;opacity:.95}
+.rb-map .rb-oce-map{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+/* 승리한 팀 행을 팀컬러로 (Pacific Swiss 페이지와 같은 방식) */
+.bcard,.bcard:hover{cursor:default}
+.bcard-row{--tc:#FFFFFF;position:relative}
+.bcard-row.win{background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 30%,transparent) 0%,transparent 100%)}
+.bcard-row.win::after{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--tc);box-shadow:0 0 6px var(--tc)}
+.bcard-row.win .bcard-abbr,.bcard-row.win .bcard-score{color:var(--txt)}
+.tb-logo{height:30px;filter:none}
+#ev-banner{flex-shrink:0;display:flex;justify-content:center;border-bottom:1px solid var(--bdr);
+  background:radial-gradient(ellipse 60% 70% at 55% 45%,rgba(255,255,255,.07),transparent 70%)}
+#ev-banner picture{display:block;width:100%;max-width:1100px}
+#ev-banner img{display:block;width:100%;height:auto;aspect-ratio:1440/820;pointer-events:none;user-select:none}
+.p2-wrap{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.6rem 1.2rem 1.4rem}
+.p2-wrap .winner-wrap{margin:0}
+
+/* ── Phase 2 Group Stage: 두 조를 한 화면에 ── */
+#ev-banner{justify-content:flex-end}
+#ev-banner picture{width:53.33%;max-width:800px}
+@media(max-width:900px){#ev-banner picture{width:100%}}
+.grp-wrap{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;padding:.8rem 1.2rem 1.4rem}
+@media(max-width:900px){.grp-wrap{grid-template-columns:1fr}}
+.gcol{border:1px solid var(--bdr);border-radius:4px;background:rgba(255,255,255,.015);padding:.6rem;min-width:0}
+.gcol .bracket-section-hdr{margin-bottom:.5rem;font-size:14px}
+.st{width:100%;border-collapse:collapse;margin-bottom:.6rem;font-family:'Barlow Condensed',sans-serif}
+.st th{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:center;padding:.2rem .3rem;border-bottom:1px solid var(--bdr)}
+.st td{font-size:13px;font-weight:700;text-align:center;padding:.22rem .3rem;border-bottom:1px solid var(--bdr)}
+.st .tm{text-align:left}
+.st .tm span{display:flex;align-items:center;gap:.45rem}
+.st img{width:18px;height:18px;object-fit:contain}
+.st tr.adv td{background:rgba(255,255,255,.09)}
+.st tr.adv td:first-child{box-shadow:inset 2px 0 0 #fff}
+.st .tag{font-size:8px;letter-spacing:.1em;border:1px solid rgba(255,255,255,.35);border-radius:2px;padding:0 4px;margin-left:.3rem}
+.gmatches{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.gmatches .bcard{width:auto;min-width:0}
+/* 순위표·경기 카드 글자와 로고 확대 */
+.gcol .bracket-section-hdr{font-size:20px}
+.st th{font-size:14px;padding:.35rem .4rem}
+.st td{font-size:22px;padding:.45rem .4rem}
+.st td:not(.tm),.st th:not(.tm){width:13%}
+.st td:first-child,.st th:first-child{width:8%}
+.st .tm span{gap:.7rem}
+.st img{width:34px;height:34px}
+.st .tag{font-size:11px;padding:1px 6px}
+.gmatches{gap:.7rem}
+.gmatches .bcard-num{font-size:12px;padding:.4rem .65rem;color:var(--muted)}
+.gmatches .bcard-actions{height:18px}
+.gmatches .bcard-admin-btn{font-size:12px;height:20px;line-height:18px;margin:-1px 0;padding:0 9px}
+.gmatches .match-reset{font-size:15px}
+.gmatches .bcard-row{min-height:54px;gap:.7rem;padding:.35rem .75rem}
+.gmatches .bcard-logo{width:36px;height:36px}
+.gmatches .bcard-abbr{font-size:22px}
+.gmatches .bcard-fullname{font-size:14px;color:var(--muted)}
+.gmatches .bcard-score{font-size:28px;min-width:22px}
+.gmatches .bcard.has-result .bcard-row:not(.win) .bcard-abbr,
+.gmatches .bcard.has-result .bcard-row:not(.win) .bcard-score{color:rgba(215,220,226,.4)}
+.gmatches .bcard.has-result .bcard-row:not(.win) .bcard-logo{opacity:.5}
+@media(max-width:1200px){.gmatches{grid-template-columns:1fr}}
+/* 4강 싱글 엘리미네이션 */
+.br-wrap{padding:1rem 1.2rem .4rem;overflow-x:auto}
+.br{display:grid;grid-template-columns:minmax(280px,420px) 56px minmax(280px,420px);justify-content:center;gap:0}
+.br .bcol-label{font-size:14px;padding-bottom:.6rem;color:var(--muted)}
+.br-col{display:flex;flex-direction:column;height:360px}
+.br-cell{flex:1;display:flex;align-items:center}
+.br-cell .bcard{width:100%}
+.br svg{width:56px;height:360px;display:block}
+.p3-wrap{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;max-width:896px;margin:.4rem auto 1.6rem;padding:0 1.2rem}
+.p3-wrap .winner-wrap{margin:0}
+.p3-wrap .winner-logo{width:52px;height:52px}
+.p3-wrap .winner-label{font-size:12px}
+.p3-wrap .winner-name{font-size:22px}
+.p3-wrap .winner-badge{font-size:12px}
+/* 4강 싱글 엘리미네이션 */
+.br{grid-template-columns:repeat(2,minmax(200px,280px) 28px) minmax(190px,250px)}
+.br-col,.br svg{height:320px}
+.br svg{width:28px}
+.br .bcol-label{font-size:12px}
+.br .bcard-num{font-size:10px;padding:.25rem .5rem}
+.br .bcard-actions{height:14px}
+.br .bcard-admin-btn{font-size:10px;height:16px;line-height:14px;padding:0 6px}
+.br .match-reset{font-size:12px}
+.br .bcard-row{min-height:38px;gap:.5rem;padding:.2rem .55rem}
+.br .bcard-logo{width:24px;height:24px}
+.br .bcard-abbr{font-size:15px}
+.br .bcard-fullname{font-size:11px}
+.br .bcard-score{font-size:19px;min-width:16px}
+.br .winner-wrap{width:100%;margin:0;padding:.8rem;gap:.7rem}
+.br .winner-logo{width:52px;height:52px;flex:none}
+.br .winner-label{font-size:10px}
+.br .winner-name{font-size:19px;line-height:1.15}
+.tb-right{display:none}
+</style>
+<link rel="stylesheet" href="event-page.css?v=1">
+</head>
+<body>
+<div id="screen">
+  <div id="topbar">
+    <a class="tb-back" href="index.html#events-rii2026" onclick="triggerCrtOff(event)">← BACK</a>
+    <div class="tb-sep"></div>
+    <img class="tb-logo" src="../assets/Radiant%20International%20Invitational%202026.png" alt="Radiant International Invitational">
+    <div>
+      <div class="tb-eyebrow">RADIANT INTERNATIONAL INVITATIONAL 2026 · XIAMEN</div>
+      <div class="tb-title">PLAYOFFS</div>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-right" style="margin-right:280px">4팀 · Single Elimination · 전 경기 Bo5</div>
+  </div>
+
+  <div id="body">
+    <div id="main">
+      <div id="ev-banner">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="../assets/events/radiant-xiamen-static.svg">
+          <img src="../assets/events/radiant-xiamen.svg" alt="Radiant International Invitational 2026 — Xiamen">
+        </picture>
+      </div>
+      <div id="content"></div>
+    </div>
+  </div>
+</div>
+
+<div id="scoreOverlay">
+  <div id="scoreBox">
+    <div class="sb-header">
+      <div class="sb-title" id="sbTitle">결과 입력</div>
+      <button class="sb-close" onclick="closeScoreModal()">✕</button>
+    </div>
+    <div class="sb-body">
+      <div class="sb-teams" id="sbTeams"></div>
+      <div class="sb-label">세트 스코어 (Bo5) — 왼쪽 : 오른쪽</div>
+      <div class="sb-scores" id="sbScores" >
+        <button class="sb-score-btn" data-s="2-0" onclick="pickScore(this)">2 : 0</button>
+        <button class="sb-score-btn" data-s="2-1" onclick="pickScore(this)">2 : 1</button>
+        <button class="sb-score-btn" data-s="1-2" onclick="pickScore(this)">1 : 2</button>
+        <button class="sb-score-btn" data-s="0-2" onclick="pickScore(this)">0 : 2</button>
+      </div>
+      <div class="sb-label">부전승 / 기권 (W · FF)</div>
+      <div class="sb-wf">
+        <button class="sb-score-btn" id="sbWF1" data-s="W-FF" onclick="pickScore(this)"></button>
+        <button class="sb-score-btn" id="sbWF2" data-s="FF-W" onclick="pickScore(this)"></button>
+      </div>
+    </div>
+    <div class="sb-footer">
+      <button class="sb-btn cancel" onclick="closeScoreModal()">취소</button>
+      <button class="sb-btn confirm" id="sbConfirm" onclick="confirmScore()" disabled>확인</button>
+    </div>
+  </div>
+</div>
+
+<script src="./rii-teams.js?v=1"></script>
+<script src="event-hero.js?v=3" data-event="rii" data-stage="po"></script>
+<script>
+const DB_KEY = 'rii2026_playoffs_v1';
+const T = RII_TEAMS;
+const SF = [['LEV','TE'], ['AG','VIT']];   /* 4강 대진 */
+const IDS = ['sf-0','sf-1','f-0'];
+let SCORES = Object.fromEntries(IDS.map(id => [id, null]));   /* '2-1' | '3-2' | 'W-FF' | 'FF-W' | null */
+
+const winnerOf = sc => !sc ? null : sc === 'W-FF' ? 1 : sc === 'FF-W' ? 2 : (+sc.split('-')[0] > +sc.split('-')[1] ? 1 : 2);
+const isAdmin = () => !!(window.vctIsAdmin && window.vctIsAdmin());
+
+const boOf = () => 5;   /* 전 경기 Bo5 */
+const label = id => id === 'f-0' ? 'Grand Final' : 'Semifinal ' + (+id.split('-')[1] + 1);
+const winTeam = id => { const w = winnerOf(SCORES[id]); return w ? pair(id)[w-1] : null; };
+function pair(id) { return id === 'f-0' ? [winTeam('sf-0'), winTeam('sf-1')] : SF[+id.split('-')[1]]; }
+const nextOf = id => id[0] === 's' ? 'f-0' : null;
+
+function cardRow(abbr, side, sc) {
+  if (!abbr) return `<div class="bcard-row"><div class="bcard-logo"><div class="bcard-logo-ph"></div></div>
+    <div class="bcard-info"><div class="bcard-abbr">TBD</div></div></div>`;
+  const t = T[abbr], win = winnerOf(sc) === side;
+  const score = sc ? sc.split('-')[side-1] : '';
+  return `<div class="bcard-row${win?' win':''}">
+    <div class="bcard-logo"><img src="${t.logo}" alt="" onerror="this.onerror=null;this.src='../assets/teams/VCT 2027/Base_Logo.png'"></div>
+    <div class="bcard-info"><div class="bcard-abbr">${abbr}</div><div class="bcard-fullname">${t.name}</div></div>
+    ${sc ? `<div class="bcard-score">${score}</div>` : ''}
+  </div>`;
+}
+
+function matchCard(id) {
+  const [a,b] = pair(id), sc = SCORES[id];
+  const admin = isAdmin() && a && b
+    ? `<button class="bcard-admin-btn" onclick="event.stopPropagation();openScoreModal('${id}')">${sc?'수정':'결과 입력'}</button>` +
+      (sc ? `<button class="match-reset" onclick="event.stopPropagation();resetMatch('${id}')">↺</button>` : '')
+    : '';
+  const q = new URLSearchParams({ teamA:a?T[a].name:'TBD', teamB:b?T[b].name:'TBD', tournament:'rii2026-po', from:'rii', match:id });
+  if (boOf(id) === 5) q.set('bo5', '1');
+  if (sc) q.set('score', sc.split('-').join(' : '));
+  const href = 'blender-match.html?' + q.toString().replace(/'/g,'%27');
+  return `<div class="bcard${sc?' has-result':''}" style="cursor:pointer" onclick="location.href='${href}'">
+    <div class="bcard-num">${label(id)} · Bo${boOf(id)}<span class="bcard-actions">${admin}</span></div>
+    ${cardRow(a,1,sc)}<div class="bcard-sep"></div>${cardRow(b,2,sc)}
+  </div>`;
+}
+
+function champion() {
+  const abbr = winTeam('f-0'), t = abbr && T[abbr];
+  return `<div class="winner-wrap" style="${t?'':'opacity:.35'}">
+    <div class="winner-logo">${t ? `<img src="${t.logo}" alt="">` : '<span style="font-size:1.2rem">🏆</span>'}</div>
+    <div><div class="winner-label">🏆 RII 2026</div><div class="winner-name">${t ? t.name : '미정'}</div></div>
+  </div>`;
+}
+
+function renderContent() {
+  const col = (title, ids) => `<div><div class="bcol-label">${title}</div>
+    <div class="br-col">${ids.map(id => `<div class="br-cell">${matchCard(id)}</div>`).join('')}</div></div>`;
+  const line = d => `<div><div class="bcol-label">&nbsp;</div>
+    <svg viewBox="0 0 28 320"><path d="${d}" fill="none" stroke="rgba(255,255,255,.3)"/></svg></div>`;
+  document.getElementById('content').innerHTML = `
+    <div class="grp-header">
+      <div class="grp-title">PLAYOFFS</div>
+      <div class="grp-badge upcoming">예정</div>
+      <div class="grp-desc">4팀 · Single Elimination · 전 경기 Bo5</div>
+    </div>
+    <div class="br-wrap">
+      <div class="br gmatches">
+        ${col('Semifinals', ['sf-0','sf-1'])}
+        ${line('M0 80H14V240H0M14 160H28')}
+        ${col('Grand Final', ['f-0'])}
+        ${line('M0 160H28')}
+        <div><div class="bcol-label">Champion</div>
+          <div class="br-col"><div class="br-cell">${champion()}</div></div></div>
+      </div>
+    </div>`;
+}
+
+/* ── Score Modal ── */
+let _modalCtx = null, _selScore = null;
+
+function openScoreModal(id) {
+  if (!isAdmin()) return;
+  _modalCtx = { id }; _selScore = SCORES[id];
+  const [a,b] = pair(id);
+  const list = boOf(id) === 5 ? ['3-0','3-1','3-2','2-3','1-3','0-3'] : ['2-0','2-1','1-2','0-2'];
+  const box = document.getElementById('sbScores');
+  box.style.gridTemplateColumns = `repeat(${boOf(id) === 5 ? 3 : 4},1fr)`;
+  box.innerHTML = list.map(v => `<button class="sb-score-btn" data-s="${v}" onclick="pickScore(this)">${v.replace('-', ' : ')}</button>`).join('');
+  document.getElementById('sbTitle').textContent = label(id).toUpperCase();
+  document.getElementById('sbTeams').innerHTML = [a,b].map(x => `
+    <div class="sb-team">
+      <div class="sb-team-logo"><img src="${T[x].logo}"></div>
+      <div><span class="sb-team-abbr">${x}</span><span class="sb-team-name">${T[x].name}</span></div>
+    </div>`).join('');
+  document.getElementById('sbWF1').textContent = `${a} W · ${b} FF`;
+  document.getElementById('sbWF2').textContent = `${b} W · ${a} FF`;
+  refreshModal();
+  document.getElementById('scoreOverlay').classList.add('open');
+}
+function pickScore(btn) { _selScore = btn.dataset.s; refreshModal(); }
+function refreshModal() {
+  const w = winnerOf(_selScore);
+  document.querySelectorAll('.sb-score-btn').forEach(b => b.classList.toggle('selected', b.dataset.s === _selScore));
+  document.querySelectorAll('.sb-team').forEach((el,i) => el.classList.toggle('selected', i+1 === w));
+  document.getElementById('sbConfirm').disabled = !_selScore;
+}
+function confirmScore() {
+  if (!_selScore || !_modalCtx) return;
+  setScore(_modalCtx.id, _selScore);
+  saveScores(); closeScoreModal(); renderContent();
+}
+/* 승자가 바뀌면 그 뒤 라운드 결과를 비움 */
+function setScore(id, sc) {
+  const before = winTeam(id);
+  SCORES[id] = sc;
+  if (winTeam(id) !== before) for (let n = nextOf(id); n; n = nextOf(n)) SCORES[n] = null;
+}
+function resetMatch(id) { setScore(id, null); saveScores(); renderContent(); }
+function closeScoreModal() {
+  document.getElementById('scoreOverlay').classList.remove('open');
+  _modalCtx = null; _selScore = null;
+}
+document.getElementById('scoreOverlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('scoreOverlay')) closeScoreModal();
+});
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeScoreModal(); });
+
+/* ── Storage ── */
+function showSaveToast(state) {
+  let t = document.getElementById('save-toast');
+  if (!t) {
+    t = document.createElement('div'); t.id = 'save-toast';
+    t.style.cssText = 'position:fixed;bottom:20px;right:20px;padding:6px 14px;border-radius:6px;font-size:13px;font-weight:700;z-index:9999;transition:opacity .4s;pointer-events:none';
+    document.body.appendChild(t);
+  }
+  t.textContent = state==='saving'?'저장 중...':state==='ok'?'✓ 저장됨':'⚠ 저장 실패';
+  t.style.background = state==='saving'?'#555':state==='ok'?'#FFFFFF':'#c00';
+  t.style.color = state==='ok'?'#000':'#fff';
+  t.style.opacity = '1';
+  clearTimeout(t._timer);
+  if (state !== 'saving') t._timer = setTimeout(() => t.style.opacity='0', 2000);
+}
+
+function saveScores() {
+  showSaveToast('saving');
+  fetch('/api/data/' + encodeURIComponent(DB_KEY), {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({value:JSON.stringify(SCORES)})
+  }).then(r=>r.json()).then(d => showSaveToast(d.ok?'ok':'err')).catch(() => showSaveToast('err'));
+}
+function loadScores() {
+  fetch('/api/data/' + encodeURIComponent(DB_KEY))
+    .then(r=>r.json())
+    .then(raw => {
+      if (!raw) return;
+      try {
+        const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        IDS.forEach(id => SCORES[id] = data[id] || null);
+      } catch(e) {}
+      renderContent();
+    }).catch(() => {});
+}
+
+function triggerCrtOff(e) {
+  e.preventDefault();
+  const href = e.currentTarget.href;
+  document.getElementById('screen').style.animation = 'crtOff .4s ease forwards';
+  setTimeout(() => { window.location.href = href; }, 420);
+}
+
+/* ── Init ── */
+loadScores();
+renderContent();
+window.addEventListener('auth-state-change', renderContent);
+</script>
+<script src="../auth.js"></script>
+</body>
+</html>

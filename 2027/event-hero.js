@@ -20,7 +20,7 @@
       teams: function () { return window.RII_TEAMS; },
       stages: [
         { id: 'rank', name: 'RANKING STAGE', href: 'rii-ranking.html', info: '6팀 · 2팀 1조 · Bo5 전 맵 진행', next: '맵 패배가 가장 많은 조 탈락', list: function () { return window.RII_RANK_TEAMS; } },
-        { id: 'po',   name: 'PLAYOFFS (대진 준비 중)', href: 'rii-ranking.html', info: '4팀', next: '', list: function () { return window.RII_PO_TEAMS; } }
+        { id: 'po',   name: 'PLAYOFFS', href: 'rii-playoffs.html', info: '4팀 · Single Elimination', next: '전 경기 Bo5', list: function () { return window.RII_PO_TEAMS; } }
       ]
     },
     sem: {
