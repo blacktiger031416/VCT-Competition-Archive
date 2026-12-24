@@ -35,6 +35,12 @@ body{background:#080808;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 .pin-label{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(8,8,8,.92);border-radius:3px;padding:3px 8px;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;opacity:0;pointer-events:none;transition:opacity .15s}
 .pin:hover .pin-bubble{transform:scale(1.25) translateY(-3px)}
 .pin:hover .pin-label{opacity:1}
+/* 가까운 핀 벌리기: 점은 실제 위치에 두고 로고 원만 옆으로 옮겨 선으로 잇는다 */
+.pin.spread{pointer-events:none}
+.pin.spread .pin-bubble{pointer-events:auto;translate:var(--dx) var(--dy)}
+.pin.spread .pin-label{translate:var(--dx) var(--dy)}
+.pin.spread .pin-stem{visibility:hidden}
+.pin-leader{position:absolute;left:50%;bottom:2px;width:2px;height:var(--len);margin-left:-1px;transform-origin:50% 100%;rotate:var(--rot);opacity:.6;z-index:-1}
 
 .legend{position:absolute;bottom:5.5rem;left:1.5rem;z-index:50;display:flex;flex-direction:column;gap:.35rem}
 .legend-row{display:flex;align-items:center;gap:.4rem;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.55)}
@@ -960,6 +966,38 @@ function renderPins(phaseKey) {
       <div class="pin-dot"   style="background:${color}"></div>`;
     el.addEventListener('click', () => openModal(p, phaseKey));
     layer.appendChild(el);
+  });
+  if (phaseKey === 'events') spreadPins(layer);
+}
+
+/* 로고 원이 겹치는 핀끼리 묶어, 실제 위치 위쪽에 가로로 나란히 펼친다 */
+function spreadPins(layer) {
+  const pins = [...layer.children].map(el => ({ el, x: parseFloat(el.style.left), y: parseFloat(el.style.top) }));
+  const GAP = 48, groups = [];
+  pins.forEach(p => {
+    const near = groups.filter(g => g.some(q => Math.hypot(p.x - q.x, p.y - q.y) < GAP));
+    const merged = [p].concat(...near);
+    near.forEach(g => groups.splice(groups.indexOf(g), 1));
+    groups.push(merged);
+  });
+  groups.filter(g => g.length > 1).forEach(g => {
+    g.sort((a, b) => a.x - b.x);
+    const cx = g.reduce((sum, p) => sum + p.x, 0) / g.length;
+    const cy = Math.min(...g.map(p => p.y)) - 66;   /* 로고 원 중심 높이 */
+    g.forEach((p, i) => {
+      const dx = cx + (i - (g.length - 1) / 2) * GAP - p.x;
+      const dy = cy - (p.y - 36);                    /* 36 = 기본 핀의 원 중심 높이 */
+      const up = p.y - cy - 2;
+      p.el.classList.add('spread');
+      p.el.style.setProperty('--dx', dx + 'px');
+      p.el.style.setProperty('--dy', dy + 'px');
+      p.el.style.setProperty('--len', Math.hypot(dx, up) - 17 + 'px');
+      p.el.style.setProperty('--rot', Math.atan2(dx, up) + 'rad');
+      const line = document.createElement('div');
+      line.className = 'pin-leader';
+      line.style.background = p.el.querySelector('.pin-dot').style.background;
+      p.el.appendChild(line);
+    });
   });
 }
 
