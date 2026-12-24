@@ -2008,6 +2008,7 @@
   </div><!-- end #map-cards-container -->
 
 <script src="./blender-teams.js?v=13"></script>
+<script src="./sem-teams.js?v=1"></script>
 <script>
 // ── URL 파라미터로 매치 설정 ──────────────────────────────────────
 var _params   = new URLSearchParams(window.location.search);
@@ -2016,6 +2017,8 @@ var MATCH_TEAM_A = _params.get('teamA') || 'TBD';
 var MATCH_TEAM_B = _params.get('teamB') || 'TBD';
 var MATCH_FROM  = _params.get('from')   || 'blender';
 var LEAGUE      = 'blender';
+var MATCH_SEM   = _params.get('tournament') === 'sem2026-po';   /* Shanghai Esports Masters 2026 */
+if (MATCH_SEM) LEAGUE = 'sem';
 var MATCH_BO5   = _params.get('bo5') === '1';
 var MATCH_GF    = _params.get('gf')  === '1';
 var MATCH_SCORE = _params.get('score')  || '- : -';
@@ -2075,14 +2078,15 @@ var MATCH_KEY = (function() {
 })();
 
 var _ROSTER_REGIONS=[];
-function _rosterLS(k){return localStorage.getItem('blender_roster_'+k);} /* 로스터 모달에서 저장한 선수 */
+function _rosterLS(k){return localStorage.getItem((MATCH_SEM?'shanghai':'blender')+'_roster_'+k);} /* 로스터 모달에서 저장한 선수 */
 var _BLP = "../assets/teams/VCT 2027/Base_Logo.png";
 var _KLP = "";
 /* 참가팀은 blender-teams.js 에서 가져옴 */
 var _TC = {}, _TL = {}, _TCo = {}, _TW = {};
-Object.keys(BLENDER_TEAMS).forEach(function(a) {
-  var t = BLENDER_TEAMS[a];
-  _TC[t.name] = a; _TL[t.name] = t.logo; if (BLENDER_COLORS[a]) _TCo[t.name] = BLENDER_COLORS[a];
+var _EVT = MATCH_SEM ? SEM_TEAMS : BLENDER_TEAMS;
+Object.keys(_EVT).forEach(function(a) {
+  var t = _EVT[a], c = MATCH_SEM ? t.color : BLENDER_COLORS[a];
+  _TC[t.name] = a; _TL[t.name] = t.logo; if (c) _TCo[t.name] = c;
 });
 
 var TEAM_A_CODE  = _TC[MATCH_TEAM_A] || MATCH_TEAM_A.substring(0,4).toUpperCase();
@@ -2101,7 +2105,9 @@ var _sB = parseInt((_sp[1]||'').trim()) || 0;
 var MATCH_P2G = _MATCH_TOURNAMENT === 'blender2026-p2g';   /* Phase 2 Group Stage: Bo3 */
 var MATCH_P2B = _MATCH_TOURNAMENT === 'blender2026-p2b';   /* Phase 2 Bracket: Bo3 */
 var MATCH_P3 = _MATCH_TOURNAMENT === 'blender2026-p3';   /* Phase 3: Bo3, 결승 Bo5 */
-var _fromInfo = MATCH_P3
+var _fromInfo = MATCH_SEM
+  ? { href: './sem-playoffs.html', label: 'PlayOffs', leagueTag: 'SHANGHAI ESPORTS MASTERS 2026 · PLAYOFFS' }
+  : MATCH_P3
   ? { href: './blender-phase3.html', label: 'Phase 3 Bracket', leagueTag: 'PROJECT BLENDER 2026 · PHASE 3' }
   : MATCH_P2B
   ? { href: './blender-phase2-bracket.html', label: 'Phase 2 Bracket', leagueTag: 'PROJECT BLENDER 2026 · PHASE 2' }
@@ -2130,7 +2136,21 @@ if (MATCH_P3) {
   var _p3 = _MATCH_MID.split('-');
   document.getElementById('ev-round').textContent = _p3[0] === 'f' ? 'Grand Final' : (_p3[0] === 'qf' ? 'Quarterfinal ' : 'Semifinal ') + (Number(_p3[1]) + 1);
 }
-var currentBo = (MATCH_P3 && _MATCH_MID === 'f-0') ? 5 : (MATCH_P2G || MATCH_P2B || MATCH_P3) ? 3 : 1; /* Phase 1 은 전 경기 Bo1 */
+if (MATCH_SEM) {
+  var _semLogo = '../assets/Shanghai%20Esports%20Masters%202026.png';
+  document.title = 'Shanghai Esports Masters 2026 경기 상세';
+  document.querySelector('#region-banner .rb-bg-text').textContent = 'SHANGHAI';
+  var _rbLogo = document.querySelector('#region-banner .rb-logo');
+  _rbLogo.src = _semLogo; _rbLogo.alt = 'Shanghai Esports Masters';
+  document.querySelector('#region-banner .rb-label').textContent = 'Shanghai Esports Masters 2026 · Shanghai';
+  document.querySelector('#region-banner .rb-name').textContent = 'PLAYOFFS';
+  var _rbMap = document.querySelector('#region-banner .rb-map img');
+  _rbMap.src = '../assets/events/shanghai-sem.svg'; _rbMap.alt = 'Shanghai';
+  document.querySelector('.mo-league-tag').textContent = _fromInfo.leagueTag;
+  var _sm = _MATCH_MID.split('-');
+  document.getElementById('ev-round').textContent = _sm[0] === 'f' ? 'Grand Final' : 'Semifinal ' + (Number(_sm[1]) + 1);
+}
+var currentBo = ((MATCH_P3 || MATCH_SEM) && _MATCH_MID === 'f-0') ? 5 : (MATCH_P2G || MATCH_P2B || MATCH_P3 || MATCH_SEM) ? 3 : 1; /* Phase 1 은 전 경기 Bo1 */
 var activeMapCount = Math.max(1, Math.min(_sA + _sB, currentBo));
 var initializedMaps = (function() {
   var m = {};
@@ -4563,5 +4583,5 @@ window.addEventListener('storage', function(e) {
 <script src="./event/event-data.js?v=2"></script>
 <script src="./event/mvp.js?v=2"></script>
 <script src="./event/summary.js?v=3"></script>
-<script src="./event/match-results.js?v=2"></script>
+<script src="./event/match-results.js?v=3"></script>
 </html>

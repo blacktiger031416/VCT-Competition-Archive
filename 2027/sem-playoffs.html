@@ -515,7 +515,11 @@ function matchCard(id) {
     ? `<button class="bcard-admin-btn" onclick="event.stopPropagation();openScoreModal('${id}')">${sc?'수정':'결과 입력'}</button>` +
       (sc ? `<button class="match-reset" onclick="event.stopPropagation();resetMatch('${id}')">↺</button>` : '')
     : '';
-  return `<div class="bcard${sc?' has-result':''}">
+  const q = new URLSearchParams({ teamA:a?T[a].name:'TBD', teamB:b?T[b].name:'TBD', tournament:'sem2026-po', from:'sem', match:id });
+  if (boOf(id) === 5) q.set('bo5', '1');
+  if (sc) q.set('score', sc.split('-').join(' : '));
+  const href = 'blender-match.html?' + q.toString().replace(/'/g,'%27');
+  return `<div class="bcard${sc?' has-result':''}" style="cursor:pointer" onclick="location.href='${href}'">
     <div class="bcard-num">${label(id)} · Bo${boOf(id)}<span class="bcard-actions">${admin}</span></div>
     ${cardRow(a,1,sc)}<div class="bcard-sep"></div>${cardRow(b,2,sc)}
   </div>`;
