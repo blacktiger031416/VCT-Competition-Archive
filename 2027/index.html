@@ -990,6 +990,13 @@ function openModal(p, phaseKey) {
 
   /* 이벤트 경기: 방식·참가팀이 정해지기 전 */
   if (phaseKey === 'events') {
+    if (EVENT_DATA[p.id]) {
+      tv.innerHTML = buildIntlPanelHTML(EVENT_DATA[p.id], color);
+      bindIntlStageEvents(EVENT_DATA[p.id], color);
+      overlay.classList.remove('closing');
+      overlay.classList.add('open');
+      return;
+    }
     tv.innerHTML = '<div class="modal-section-label">Participating Teams</div>' +
       '<div style="padding:1.2rem 0;color:rgba(255,255,255,.35);font-size:13px">참가팀 · 방식 미정</div>';
     overlay.classList.remove('closing');
@@ -1716,6 +1723,16 @@ const RC = {
   ms:{c:'#A855F7',l:'SWISS STAGE'},
   gs:{c:'#C5B174',l:'GROUP STAGE'},
 };
+/* 이벤트 경기: 핀 id 별 단계 구성 (흰색 테마) */
+const _evSlots = (label) => Array.from({length:8}, () => ({rc:{c:'#FFFFFF',l:label}, rank:'참가팀'}));
+const EVENT_DATA = {
+  blender2026:{
+    stages:[
+      {key:'p1', name:'PHASE 1', meta:'', desc:'', slots:[]},
+      {key:'p2', name:'PHASE 2', meta:'8팀', desc:'', slots:_evSlots('PHASE 2')},
+      {key:'p3', name:'PHASE 3', meta:'8팀', desc:'', slots:_evSlots('PHASE 3')},
+    ]},
+};
 const _ms2 = (rank) => [
   {rc:RC.ams,rank},{rc:RC.emea,rank},{rc:RC.pac,rank},{rc:RC.cn,rank}
 ];
@@ -1789,9 +1806,9 @@ function buildIntlSlotHTML(slots, color, offset) {
 function buildIntlStageContentHTML(stage, color) {
   const slots = stage.slots || [];
   return `<div class="oq-sweep" style="--mc:${color}"></div>
-    <div class="oq-stage-info" style="border-left-color:${color}">${stage.desc}</div>
-    <div class="oq-teams-label">PARTICIPATING TEAMS</div>
-    <div class="teams-grid" id="intlGrid">${buildIntlSlotHTML(slots, color, 0)}</div>`;
+    ${stage.desc ? `<div class="oq-stage-info" style="border-left-color:${color}">${stage.desc}</div>` : ''}
+    ${slots.length ? `<div class="oq-teams-label">PARTICIPATING TEAMS</div>
+    <div class="teams-grid" id="intlGrid">${buildIntlSlotHTML(slots, color, 0)}</div>` : ''}`;
 }
 
 function buildIntlPanelHTML(data, color, activeIdx=0) {
