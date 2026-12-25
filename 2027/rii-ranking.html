@@ -591,9 +591,10 @@ function refreshModal() {
 function confirmScore() {
   if (!_ctx || !_pick.every(Boolean)) return;
   SCORES[_ctx] = _pick.slice();
+  pushDetail(_ctx, SCORES[_ctx]);
   saveScores(); closeScoreModal(); renderContent();
 }
-function resetMatch(id) { SCORES[id] = null; saveScores(); renderContent(); }
+function resetMatch(id) { pushDetail(id, null); SCORES[id] = null; saveScores(); renderContent(); }
 function closeScoreModal() { document.getElementById('scoreOverlay').classList.remove('open'); _ctx = null; }
 document.getElementById('scoreOverlay').addEventListener('click', e => {
   if (e.target === document.getElementById('scoreOverlay')) closeScoreModal();
@@ -624,7 +625,7 @@ function saveScores() {
   }).then(r=>r.json()).then(d => showSaveToast(d.ok?'ok':'err')).catch(() => showSaveToast('err'));
 }
 function loadScores() {
-  fetch('/api/data/' + encodeURIComponent(DB_KEY))
+  return fetch('/api/data/' + encodeURIComponent(DB_KEY))
     .then(r=>r.json())
     .then(raw => {
       if (!raw) return;
@@ -643,8 +644,34 @@ function triggerCrtOff(e) {
   setTimeout(() => { window.location.href = href; }, 420);
 }
 
+/* 상세 페이지 결과(맵별 O/X)와 연결 */
+const DETAIL = 'rii2026-rank|rii|';
+const dataUrl = id => '/api/data/' + encodeURIComponent('result:' + DETAIL + id);
+function pushDetail(id, maps) {
+  if (!maps) return fetch(dataUrl(id), { method:'DELETE' }).catch(() => {});
+  const marks = side => maps.map(w => w === side ? 'O' : 'X');
+  const wins = side => String(maps.filter(w => w === side).length);
+  fetch(dataUrl(id), { method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({value:JSON.stringify({ marksA:marks(1), marksB:marks(2), scoreA:wins(1), scoreB:wins(2) })}) }).catch(() => {});
+}
+function syncDetail() {
+  return fetch('/api/data-prefix?prefix=' + encodeURIComponent('result:' + DETAIL))
+    .then(r => r.ok ? r.json() : {}).then(all => {
+      let changed = false;
+      IDS.forEach(id => {
+        let d; try { d = JSON.parse(all['result:' + DETAIL + id]); } catch(e) { return; }
+        const marks = d && d.marksA;   /* 5맵이 모두 표시된 경기만 */
+        if (!Array.isArray(marks) || marks.length !== 5 || !marks.every(v => v === 'O' || v === 'X')) return;
+        const maps = marks.map(v => v === 'O' ? 1 : 2);
+        if (String(SCORES[id]) !== String(maps)) { SCORES[id] = maps; changed = true; }
+      });
+      if (changed) renderContent();
+    }).catch(() => {});
+}
+
 /* ── Init ── */
-loadScores();
+loadScores().then(syncDetail);
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 renderContent();
 window.addEventListener('auth-state-change', renderContent);
 </script>

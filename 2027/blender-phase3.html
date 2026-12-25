@@ -480,6 +480,7 @@ body.view-only .bcard-admin-btn,.view-only .match-reset{display:none}
 </div>
 
 <script src="./blender-teams.js?v=13"></script>
+<script src="event-results.js?v=1"></script>
 <script src="event-hero.js?v=5" data-event="blender" data-stage="p3"></script>
 <script>
 const DB_KEY = 'blender2026_p3_v1';
@@ -595,6 +596,7 @@ function refreshModal() {
 function confirmScore() {
   if (!_selScore || !_modalCtx) return;
   setScore(_modalCtx.id, _selScore);
+  EventResults.push('blender2026-p3', 'blender', _modalCtx.id, _selScore, boFor(_modalCtx.id));
   saveScores(); closeScoreModal(); renderContent();
 }
 /* 승자가 바뀌면 그 뒤 라운드 결과를 비움 */
@@ -603,7 +605,7 @@ function setScore(id, sc) {
   SCORES[id] = sc;
   if (winTeam(id) !== before) for (let n = nextOf(id); n; n = nextOf(n)) SCORES[n] = null;
 }
-function resetMatch(id) { setScore(id, null); saveScores(); renderContent(); }
+function resetMatch(id) { EventResults.push('blender2026-p3', 'blender', id, null); setScore(id, null); saveScores(); renderContent(); }
 function closeScoreModal() {
   document.getElementById('scoreOverlay').classList.remove('open');
   _modalCtx = null; _selScore = null;
@@ -637,7 +639,7 @@ function saveScores() {
   }).then(r=>r.json()).then(d => showSaveToast(d.ok?'ok':'err')).catch(() => showSaveToast('err'));
 }
 function loadScores() {
-  fetch('/api/data/' + encodeURIComponent(DB_KEY))
+  return fetch('/api/data/' + encodeURIComponent(DB_KEY))
     .then(r=>r.json())
     .then(raw => {
       if (!raw) return;
@@ -656,8 +658,17 @@ function triggerCrtOff(e) {
   setTimeout(() => { window.location.href = href; }, 420);
 }
 
+/* 상세 페이지에서 입력한 결과 반영 */
+const boFor = id => boOf(id);
+function syncDetail() {
+  return EventResults.apply({ t:'blender2026-p3', f:'blender', ids: IDS,
+    pair: id => { const [a,b] = pair(id); return a && b ? [T[a].name, T[b].name] : null; },
+    bo: boFor, get: id => SCORES[id], set: (id,sc) => setScore(id, sc)
+  }).then(changed => { if (changed) renderContent(); });
+}
+
 /* ── Init ── */
-loadScores();
+loadScores().then(syncDetail);
 renderContent();
 window.addEventListener('auth-state-change', renderContent);
 </script>

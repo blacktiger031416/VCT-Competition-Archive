@@ -453,6 +453,7 @@ body.view-only .bcard-admin-btn,.view-only .match-reset{display:none}
 </div>
 
 <script src="./rbhg-teams.js?v=1"></script>
+<script src="event-results.js?v=1"></script>
 <script src="event-hero.js?v=5" data-event="rbhg" data-stage="group"></script>
 <script>
 const DB_KEY = 'rbhg2026_group_v1';
@@ -571,9 +572,10 @@ function refreshModal() {
 function confirmScore() {
   if (!_selScore || !_modalCtx) return;
   SCORES[_modalCtx.g][_modalCtx.i] = _selScore;
+  EventResults.push('rbhg2026-group', 'rbhg', 'g'+_modalCtx.g.toLowerCase()+'-'+_modalCtx.i, _selScore, 3);
   saveScores(); closeScoreModal(); renderContent();
 }
-function resetMatch(g, i) { SCORES[g][i] = null; saveScores(); renderContent(); }
+function resetMatch(g, i) { EventResults.push('rbhg2026-group', 'rbhg', 'g'+g.toLowerCase()+'-'+i, null); SCORES[g][i] = null; saveScores(); renderContent(); }
 function closeScoreModal() {
   document.getElementById('scoreOverlay').classList.remove('open');
   _modalCtx = null; _selScore = null;
@@ -607,7 +609,7 @@ function saveScores() {
   }).then(r=>r.json()).then(d => showSaveToast(d.ok?'ok':'err')).catch(() => showSaveToast('err'));
 }
 function loadScores() {
-  fetch('/api/data/' + encodeURIComponent(DB_KEY))
+  return fetch('/api/data/' + encodeURIComponent(DB_KEY))
     .then(r=>r.json())
     .then(raw => {
       if (!raw) return;
@@ -626,8 +628,20 @@ function triggerCrtOff(e) {
   setTimeout(() => { window.location.href = href; }, 420);
 }
 
+/* 상세 페이지에서 입력한 결과 반영 */
+const mid = id => [id[1], +id.split('-')[1]];
+function syncDetail() {
+  return EventResults.apply({ t:'rbhg2026-group', f:'rbhg',
+    ids: Object.keys(GROUPS).flatMap(g => GROUPS[g].matches.map((_,i) => 'g'+g.toLowerCase()+'-'+i)),
+    pair: id => { const [c,i] = mid(id), g = Object.keys(GROUPS).find(k => k.toLowerCase() === c); return GROUPS[g].matches[i].map(a => T[a].name); },
+    bo: () => 3,
+    get: id => { const [c,i] = mid(id); return SCORES[Object.keys(GROUPS).find(k => k.toLowerCase() === c)][i]; },
+    set: (id,sc) => { const [c,i] = mid(id); SCORES[Object.keys(GROUPS).find(k => k.toLowerCase() === c)][i] = sc; }
+  }).then(changed => { if (changed) renderContent(); });
+}
+
 /* ── Init ── */
-loadScores();
+loadScores().then(syncDetail);
 renderContent();
 window.addEventListener('auth-state-change', renderContent);
 </script>

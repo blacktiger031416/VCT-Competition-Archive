@@ -504,6 +504,7 @@ body.view-only .bcard-admin-btn,.view-only .match-reset{display:none}
 </div>
 
 <script src="./ges-teams.js?v=1"></script>
+<script src="event-results.js?v=1"></script>
 <script src="event-hero.js?v=5" data-event="ges" data-stage="main"></script>
 <script>
 const DB_KEY = 'ges2026_main_v1';
@@ -593,9 +594,10 @@ function refreshModal() {
 function confirmScore() {
   if (!_ctx || !_sel) return;
   SCORES[_ctx] = _sel; CHAMP = null;
+  EventResults.push('ges2026-main', 'ges', _ctx, _sel, 3);
   saveScores(); closeScoreModal(); renderContent();
 }
-function resetMatch(id) { SCORES[id] = null; CHAMP = null; saveScores(); renderContent(); }
+function resetMatch(id) { EventResults.push('ges2026-main', 'ges', id, null); SCORES[id] = null; CHAMP = null; saveScores(); renderContent(); }
 function setChamp(abbr) { if (!isAdmin()) return; CHAMP = abbr; saveScores(); renderContent(); }
 function closeScoreModal() { document.getElementById('scoreOverlay').classList.remove('open'); _ctx = null; }
 document.getElementById('scoreOverlay').addEventListener('click', e => {
@@ -627,7 +629,7 @@ function saveScores() {
   }).then(r=>r.json()).then(d => showSaveToast(d.ok?'ok':'err')).catch(() => showSaveToast('err'));
 }
 function loadScores() {
-  fetch('/api/data/' + encodeURIComponent(DB_KEY))
+  return fetch('/api/data/' + encodeURIComponent(DB_KEY))
     .then(r=>r.json())
     .then(raw => {
       if (!raw) return;
@@ -647,8 +649,16 @@ function triggerCrtOff(e) {
   setTimeout(() => { window.location.href = href; }, 420);
 }
 
+/* 상세 페이지에서 입력한 결과 반영 */
+function syncDetail() {
+  return EventResults.apply({ t:'ges2026-main', f:'ges', ids: IDS,
+    pair: id => M[id].map(a => T[a].name), bo: () => 3,
+    get: id => SCORES[id], set: (id,sc) => { SCORES[id] = sc; CHAMP = null; }
+  }).then(changed => { if (changed) renderContent(); });
+}
+
 /* ── Init ── */
-loadScores();
+loadScores().then(syncDetail);
 renderContent();
 window.addEventListener('auth-state-change', renderContent);
 </script>
