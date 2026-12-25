@@ -367,7 +367,9 @@ var EVENTS = {
   rii: { key:'radiant', label:'Radiant International Invitational 2026', title:'RADIANT INTERNATIONAL<span class="event-title-line">INVITATIONAL 2026</span>', short:'RII 2026',
     logo:'../assets/Radiant%20International%20Invitational%202026.png', colors:['#ffffff','#d5d9df','#a9afb8','#7d838c'] },
   ges: { key:'gwangju', label:'Gwangju Esports Series Asia 2026', title:'GWANGJU ESPORTS<span class="event-title-line">SERIES ASIA 2026</span>', short:'GES 2026',
-    logo:'../assets/Gwangju%20Esports%20Series%20Asia%202026.png', colors:['#ffffff','#d5d9df','#a9afb8','#7d838c'] }
+    logo:'../assets/Gwangju%20Esports%20Series%20Asia%202026.png', colors:['#ffffff','#d5d9df','#a9afb8','#7d838c'] },
+  rbhg: { key:'rbhg', label:'Red Bull Home Ground 2026', title:'RED BULL<span class="event-title-line">HOME GROUND 2026</span>', short:'RBHG 2026',
+    logo:'../assets/Red%20Bull%20Home%20Ground%202026.png', colors:['#ffffff','#c1c6cd','#929ba6','#e7eaee'] }
 };
 var ev = EVENTS.blender;
 
@@ -703,7 +705,7 @@ function oqRoster(abbr) {
 }
 /* CN·Americas 로스터 모달은 서버에도 저장하므로, 이 브라우저에 없으면 서버에서 가져온다 */
 function serverRoster(abbr) {
-  var list = ev === EVENTS.rii ? window.RII_TEAMS : ev === EVENTS.ges ? window.GES_TEAMS : null;
+  var list = ev === EVENTS.rii ? window.RII_TEAMS : ev === EVENTS.ges ? window.GES_TEAMS : ev === EVENTS.rbhg ? window.RBHG_TEAMS : null;
   var home = list && list[abbr] ? list[abbr].home : 'cn';
   return fetch('/api/data/vct27_roster_v2_'+home+'_'+abbr)
     .then(function(r){ return r.json(); })
@@ -726,8 +728,8 @@ function importRoster(abbr) {
 window.openRosterBlender = function(abbr, name, logoUrl, region, color) {
   ev = EVENTS[region] || EVENTS.blender;
   var ov = $e('pbr-overlay');
-  ov.classList.toggle('pbr-sem', ev === EVENTS.sem || ev === EVENTS.rii || ev === EVENTS.ges);
-  ov.classList.toggle('pbr-rii', ev === EVENTS.rii || ev === EVENTS.ges);   /* 밝은 로고 칸 */
+  ov.classList.toggle('pbr-sem', ev === EVENTS.sem || ev === EVENTS.rii || ev === EVENTS.ges || ev === EVENTS.rbhg);
+  ov.classList.toggle('pbr-rii', ev === EVENTS.rii || ev === EVENTS.ges || ev === EVENTS.rbhg);   /* 밝은 로고 칸 */
   $e('pbr-frame').setAttribute('aria-label', ev.label+' 선수 명단');
   $e('pbr-eventLogo').src = ev.logo;
   $e('pbr-eventLogo').alt = ev.label+' 로고';

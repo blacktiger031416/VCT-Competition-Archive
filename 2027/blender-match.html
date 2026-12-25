@@ -2020,6 +2020,7 @@
 <script src="./sem-teams.js?v=1"></script>
 <script src="./rii-teams.js?v=1"></script>
 <script src="./ges-teams.js?v=1"></script>
+<script src="./rbhg-teams.js?v=1"></script>
 <script src="./rii-match.js?v=1"></script>
 <script>
 // ── URL 파라미터로 매치 설정 ──────────────────────────────────────
@@ -2037,6 +2038,8 @@ var MATCH_RIIPO = _params.get('tournament') === 'rii2026-po';   /* RII PlayOffs:
 if (MATCH_RIIPO) LEAGUE = 'rii';
 var MATCH_GES = _params.get('tournament') === 'ges2026-main';   /* Gwangju Esports Series Asia 2026: 전 경기 Bo3 */
 if (MATCH_GES) LEAGUE = 'ges';
+var MATCH_RBHG = /^rbhg2026-(group|po)$/.test(_params.get('tournament') || '');   /* Red Bull Home Ground 2026: 조별 Bo3, 8강 Bo1 · 4강 Bo3 · 결승 Bo5 */
+if (MATCH_RBHG) LEAGUE = 'rbhg';
 if (MATCH_RII) {
   LEAGUE = 'rii';
   MATCH_TEAM_A = MATCH_RII.a.join(' & ');
@@ -2102,6 +2105,8 @@ var MATCH_KEY = (function() {
 
 var _ROSTER_REGIONS=[];
 function _rosterLS(k){
+  if (MATCH_RBHG) /* RBHG 로스터가 아직 없으면 KickOff·OQ 로스터(이 브라우저)를 사용 */
+    return localStorage.getItem('rbhg_roster_'+k) || (RBHG_TEAMS[k] ? localStorage.getItem('vct27_roster_'+RBHG_TEAMS[k].home+'_'+k) : null);
   if (MATCH_GES) /* GES 로스터가 아직 없으면 KickOff·OQ 로스터(이 브라우저)를 사용 */
     return localStorage.getItem('gwangju_roster_'+k) || (GES_TEAMS[k] ? localStorage.getItem('vct27_roster_'+GES_TEAMS[k].home+'_'+k) : null);
   if (MATCH_RII || MATCH_RIIPO) /* RII 로스터가 아직 없으면 KickOff 로스터(이 브라우저)를 사용 */
@@ -2112,9 +2117,9 @@ var _BLP = "../assets/teams/VCT 2027/Base_Logo.png";
 var _KLP = "";
 /* 참가팀은 blender-teams.js 에서 가져옴 */
 var _TC = {}, _TL = {}, _TCo = {}, _TW = {};
-var _EVT = MATCH_GES ? GES_TEAMS : MATCH_RII || MATCH_RIIPO ? RII_TEAMS : MATCH_SEM ? SEM_TEAMS : BLENDER_TEAMS;
+var _EVT = MATCH_RBHG ? RBHG_TEAMS : MATCH_GES ? GES_TEAMS : MATCH_RII || MATCH_RIIPO ? RII_TEAMS : MATCH_SEM ? SEM_TEAMS : BLENDER_TEAMS;
 Object.keys(_EVT).forEach(function(a) {
-  var t = _EVT[a], c = MATCH_SEM || MATCH_RII || MATCH_RIIPO || MATCH_GES ? t.color : BLENDER_COLORS[a];
+  var t = _EVT[a], c = MATCH_SEM || MATCH_RII || MATCH_RIIPO || MATCH_GES || MATCH_RBHG ? t.color : BLENDER_COLORS[a];
   _TC[t.name] = a; _TL[t.name] = t.logo; if (c) _TCo[t.name] = c;
 });
 
@@ -2140,7 +2145,11 @@ var _sB = parseInt((_sp[1]||'').trim()) || 0;
 var MATCH_P2G = _MATCH_TOURNAMENT === 'blender2026-p2g';   /* Phase 2 Group Stage: Bo3 */
 var MATCH_P2B = _MATCH_TOURNAMENT === 'blender2026-p2b';   /* Phase 2 Bracket: Bo3 */
 var MATCH_P3 = _MATCH_TOURNAMENT === 'blender2026-p3';   /* Phase 3: Bo3, 결승 Bo5 */
-var _fromInfo = MATCH_GES
+var _fromInfo = MATCH_RBHG
+  ? (_MATCH_TOURNAMENT === 'rbhg2026-po'
+    ? { href: './rbhg-playoffs.html', label: 'PlayOffs', leagueTag: 'RED BULL HOME GROUND 2026 · PLAYOFFS' }
+    : { href: './rbhg-groups.html', label: 'Group Stage', leagueTag: 'RED BULL HOME GROUND 2026 · GROUP STAGE' })
+  : MATCH_GES
   ? { href: './ges-main.html', label: 'Main Event', leagueTag: 'GWANGJU ESPORTS SERIES ASIA 2026' }
   : MATCH_RIIPO
   ? { href: './rii-playoffs.html', label: 'PlayOffs', leagueTag: 'RADIANT INVITATIONAL 2026 · PLAYOFFS' }
@@ -2219,7 +2228,23 @@ if (MATCH_GES) {
   document.querySelector('.mo-league-tag').textContent = _fromInfo.leagueTag;
   document.getElementById('ev-round').textContent = 'Match ' + _MATCH_MID.slice(1);
 }
-var currentBo = MATCH_GES ? 3 : MATCH_RII || MATCH_RIIPO ? 5 : ((MATCH_P3 || MATCH_SEM) && _MATCH_MID === 'f-0') ? 5 : (MATCH_P2G || MATCH_P2B || MATCH_P3 || MATCH_SEM) ? 3 : 1; /* Phase 1 은 전 경기 Bo1 */
+if (MATCH_RBHG) {
+  var _rbhgLogo = '../assets/Red%20Bull%20Home%20Ground%202026.png';
+  document.title = 'Red Bull Home Ground 2026 경기 상세';
+  document.querySelector('#region-banner .rb-bg-text').textContent = 'LOS ANGELES';
+  var _rbhgRb = document.querySelector('#region-banner .rb-logo');
+  _rbhgRb.src = _rbhgLogo; _rbhgRb.alt = 'Red Bull Home Ground';
+  document.querySelector('#region-banner .rb-label').textContent = 'Red Bull Home Ground 2026 · Los Angeles';
+  document.querySelector('#region-banner .rb-name').textContent = _MATCH_TOURNAMENT === 'rbhg2026-po' ? 'PLAYOFFS' : 'GROUP STAGE';
+  var _rbhgMap = document.querySelector('#region-banner .rb-map img');
+  _rbhgMap.src = '../assets/events/rbhg-la.svg'; _rbhgMap.alt = 'Los Angeles';
+  document.querySelector('.mo-league-tag').textContent = _fromInfo.leagueTag;
+  var _rb = _MATCH_MID.split('-');
+  document.getElementById('ev-round').textContent = _rb[0] === 'f' ? 'Grand Final'
+    : _rb[0] === 'gs' || _rb[0] === 'gb' ? 'Group ' + (_rb[0] === 'gs' ? 'Sage' : 'Brimstone') + ' · Match ' + (Number(_rb[1]) + 1)
+    : (_rb[0] === 'qf' ? 'Quarterfinal ' : 'Semifinal ') + (Number(_rb[1]) + 1);
+}
+var currentBo = MATCH_RBHG ? (_MATCH_TOURNAMENT === 'rbhg2026-group' || _MATCH_MID.indexOf('sf-') === 0 ? 3 : _MATCH_MID === 'f-0' ? 5 : 1) : MATCH_GES ? 3 : MATCH_RII || MATCH_RIIPO ? 5 : ((MATCH_P3 || MATCH_SEM) && _MATCH_MID === 'f-0') ? 5 : (MATCH_P2G || MATCH_P2B || MATCH_P3 || MATCH_SEM) ? 3 : 1; /* Phase 1 은 전 경기 Bo1 */
 var activeMapCount = MATCH_RII ? 5 : Math.max(1, Math.min(_sA + _sB, currentBo));
 var initializedMaps = (function() {
   var m = {};
@@ -4670,5 +4695,5 @@ window.addEventListener('storage', function(e) {
 <script src="./event/event-data.js?v=3"></script>
 <script src="./event/mvp.js?v=2"></script>
 <script src="./event/summary.js?v=3"></script>
-<script src="./event/match-results.js?v=6"></script>
+<script src="./event/match-results.js?v=7"></script>
 </html>

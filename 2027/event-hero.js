@@ -1,5 +1,5 @@
 /* 이벤트 대진 페이지 공통 상단: 지도 왼쪽에 대회 정보·단계 이동·참가팀
-   <script src="event-hero.js" data-event="blender|sem|rii|ges" data-stage="p1|p2g|p2b|p3|po"> (팀 스크립트 뒤에 로드) */
+   <script src="event-hero.js" data-event="blender|sem|rii|ges|rbhg" data-stage="p1|p2g|p2b|p3|po|group"> (팀 스크립트 뒤에 로드) */
 (function () {
   var me = document.currentScript.dataset;
   var EVENTS = {
@@ -29,6 +29,15 @@
       teams: function () { return window.GES_TEAMS; },
       stages: [
         { id: 'main', name: 'MAIN EVENT', href: 'ges-main.html', info: '4팀 · 1개 조 · Bo3', next: '조 1위 우승', list: function () { return window.GES_LIST; } }
+      ]
+    },
+    rbhg: {
+      city: 'LOS ANGELES', title: 'RED BULL HOME<br>GROUND 2026',
+      colors: ['#ffffff', '#c1c6cd', '#929ba6', '#e7eaee'],
+      teams: function () { return window.RBHG_TEAMS; },
+      stages: [
+        { id: 'group', name: 'GROUP STAGE', href: 'rbhg-groups.html', cols: 5, info: '10팀 · 2개 조 · Bo3', next: '각 조 상위 3팀 → PlayOffs', list: function () { return window.RBHG_LIST; } },
+        { id: 'po',    name: 'PLAYOFFS', href: 'rbhg-playoffs.html', cols: 3, info: '6팀 · Single Elimination', next: '8강 Bo1 · 4강 Bo3 · 결승 Bo5', list: function () { return window.RBHG_PO_TEAMS; } }
       ]
     },
     sem: {
@@ -63,6 +72,6 @@
     '<div class="eh-steps">' + steps + '</div>' +
     '<div class="eh-info"><b>' + cur.name + '</b><span>' + cur.info + '</span><span>' + cur.next + '</span></div>' +
     '<div class="eh-label">PARTICIPATING TEAMS · ' + list.length + '</div>' +
-    '<div class="eh-teams ' + size + '">' + teams + '</div>';
+    '<div class="eh-teams ' + size + '"' + (cur.cols ? ' style="grid-template-columns:repeat(' + cur.cols + ',minmax(0,1fr))"' : '') + '>' + teams + '</div>';
   banner.insertBefore(box, banner.firstChild);
 })();
