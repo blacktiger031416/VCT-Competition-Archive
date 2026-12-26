@@ -50,7 +50,7 @@
     root = document.createElement('div'); root.className = 'upc';
     root.innerHTML = '<div class="upc-box" role="dialog" aria-modal="true" aria-label="경기 일정">' +
       '<div class="upc-head"><button type="button" class="upc-close">[ CLOSE ]</button></div>' +
-      '<iframe class="upc-frame" title="경기 일정" src="upcoming.html?v=5"></iframe></div>';
+      '<iframe class="upc-frame" title="경기 일정" src="upcoming.html?v=7"></iframe></div>';
     frame = root.querySelector('iframe');
     root.querySelector('.upc-close').onclick = close;
     root.addEventListener('pointerdown', e => { if (e.target === root) close(); });

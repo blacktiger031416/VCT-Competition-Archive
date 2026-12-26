@@ -4,7 +4,11 @@ const Upcoming=(()=>{
  const kst=t=>new Date(t+32400000).toISOString().slice(0,16);
  const date=t=>kst(t).slice(5,10).replace('-','.')+' ('+'일월화수목금토'[new Date(t+32400000).getUTCDay()]+')';
  const clock=t=>kst(t).slice(11);
- const next=(rows,now)=>rows.filter(x=>x.start>now).sort((a,b)=>a.start-b.start).slice(0,5);
+ /* 상태: done(Admin이 종료 처리) · live(Admin 지정 또는 시작 시간이 지남) · wait */
+ const state=(m,now)=>m.status==='done'?'done':m.status==='live'||m.start<=now?'live':'wait';
+ const next=(rows,now)=>rows.filter(x=>x.status!=='done').sort((a,b)=>(state(b,now)==='live')-(state(a,now)==='live')||a.start-b.start).slice(0,5);
+ const finished=rows=>rows.filter(x=>x.status==='done').sort((a,b)=>(b.endedAt||b.start)-(a.endedAt||a.start)).slice(0,5);
+ const label=(m,now,hero)=>{const st=state(m,now);return st==='done'?'종료':st==='live'?'● 진행 중':left(m.start-now,hero)};
  function left(ms,hero){
   const s=Math.ceil(ms/1000),d=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60;
   if(hero)return 'T−'+(d?d+'d ':'')+[h,m,s%60].map(pad).join(':');
@@ -44,17 +48,22 @@ const Upcoming=(()=>{
   return field
  }
  function mount(root,initial=[]){
-  let rows=initial,previous=null,timers=[];
+  let rows=initial,previous=null,timers=[],tab='next';
   const bar=el('div','bar'),nowText=el('span',''),body=el('div','');
-  bar.append(el('b','','UPCOMING MATCHES'),nowText);root.replaceChildren(bar,body);
+  const tabs=el('div','tabs'),buttons=[['next','UPCOMING'],['done','COMPLETE']].map(([id,text])=>{
+   const b=el('button','tab',text);b.type='button';b.dataset.tab=id;b.onclick=()=>show(id);tabs.append(b);return b
+  });
+  function show(id){tab=id;previous=null;tick()}
+  bar.append(tabs,nowText);root.replaceChildren(bar,body);
   function tick(){
-   const now=Date.now(),matches=next(rows,now);
+   const now=Date.now(),matches=tab==='done'?finished(rows):next(rows,now),key=matches.map(m=>state(m,now)).join();
+   for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
    nowText.textContent='KST '+clock(now);
-   if(!previous||previous.length!==matches.length||matches.some((m,i)=>m!==previous[i])){
-    previous=matches;timers=[];body.replaceChildren();
-    if(!matches.length)body.append(el('div','empty','예정된 경기가 없습니다.'));
+   if(!previous||previous.key!==key||previous.length!==matches.length||matches.some((m,i)=>m!==previous[i])){
+    previous=matches;previous.key=key;timers=[];body.replaceChildren();
+    if(!matches.length)body.append(el('div','empty',tab==='done'?'끝난 경기가 없습니다.':'예정된 경기가 없습니다.'));
     matches.forEach((m,i)=>{
-     const card=el('article',i?'match':'match hero'),meta=el('div','meta');
+     const card=el('article',(i?'match ':'match hero ')+state(m,now)),meta=el('div','meta');
      card.style.setProperty('--r',colors[m.region]||colors.Event);
      const event=m.type==='기타'||m.type==='Event Match'||m.event.toLowerCase().includes(m.type.toLowerCase())?m.event:m.type+' · '+m.event;
      const title=el('div','event-text');
@@ -78,11 +87,11 @@ const Upcoming=(()=>{
      body.append(card)
     })
    }
-   matches.forEach((m,i)=>timers[i].textContent=left(m.start-now,i===0))
+   matches.forEach((m,i)=>timers[i].textContent=label(m,now,i===0))
   }
   tick();const interval=setInterval(tick,1000);document.addEventListener('visibilitychange',tick);
-  return {update(data){rows=data;previous=null;tick()},destroy(){clearInterval(interval);document.removeEventListener('visibilitychange',tick);root.replaceChildren()}}
+  return {show,update(data){rows=data;previous=null;tick()},destroy(){clearInterval(interval);document.removeEventListener('visibilitychange',tick);root.replaceChildren()}}
  }
- return {mount,colors,kst,next,crest,left,el,eventMark}
+ return {mount,colors,kst,state,next,crest,left,el,eventMark}
 })();
 if(typeof module!=='undefined')module.exports=Upcoming;

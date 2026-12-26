@@ -103,17 +103,17 @@ function syncFields(){
 const eventField=eventLogoField(),sides=['A','B'].map(teamField);
 let draft=false;const syncPicks=globalThis.setupVctPickers?.({logos,eventLogos});
 function values(){
- return {start:Date.parse($('when').value+'+09:00'),teams:sides.map(s=>s.get()),event:eventField.get().name,eventLogo:eventField.get().logo,sub:$('sub').value,stage:$('stage').value.trim(),region:$('region').value,type:$('type').value,format:$('format').value}
+ return {start:Date.parse($('when').value+'+09:00'),teams:sides.map(s=>s.get()),event:eventField.get().name,eventLogo:eventField.get().logo,sub:$('sub').value,stage:$('stage').value.trim(),status:$('state').value,region:$('region').value,type:$('type').value,format:$('format').value}
 }
 function preview(mode){
  draft=mode;
  $('publicView').setAttribute('aria-pressed',String(!draft));$('draftView').setAttribute('aria-pressed',String(draft));
- if(!draft){widget.update(rows);$('caption').textContent='시작 시간이 가까운 5경기만 표시됩니다.';return}
+ if(!draft){widget.update(rows);$('caption').textContent='UPCOMING은 진행 중·예정 5경기, COMPLETE는 최근 끝난 5경기가 표시됩니다.';return}
  const m=values();
  m.event=m.event||m.type;m.stage=m.stage||'경기 단계';
  m.teams.forEach((t,i)=>{if(!t.name)t.name=i?'TEAM B':'TEAM A'});
- widget.update([m]);
- $('caption').textContent=m.start>Date.now()?'등록 전 미리보기 · 첫 경기 크기로 표시됩니다.':'미래의 경기 일시를 선택하세요.'
+ widget.show(m.status==='done'?'done':'next');widget.update([m]);
+ $('caption').textContent=m.status||m.start>Date.now()?'등록 전 미리보기 · 첫 경기 크기로 표시됩니다.':'미래의 일시를 고르거나 상태를 선택하세요.'
 }
 function edit(m,copy=false){
  initialized=false;editing=copy?null:m?.id??null;$('editor').reset();$('error').textContent='';$('feedback').textContent='';
@@ -121,6 +121,7 @@ function edit(m,copy=false){
  if(m)$('type').value=m.type;
  syncFields();
  if(m){$('region').value=m.region;syncFields();if(m.sub)$('sub').value=m.sub;$('format').value=m.format;$('stage').value=m.stage}
+ $('state').value=m&&!copy?m.status||'':'';
  eventField.set(m?{name:m.event,logo:m.eventLogo}:null);sides.forEach((s,i)=>s.set(m?.teams[i]));
  $('mode').textContent=editing?'경기 수정':copy?'복사한 경기 추가':'경기 추가';
  $('save').textContent=editing?'수정 저장':'＋ 경기 등록';$('cancel').hidden=!editing;initialized=true;syncPicks?.();preview(!!m)
@@ -130,23 +131,36 @@ function render(){
  refreshTeams();preview(false);
  list()
 }
+async function setStatus(m,status){
+ const next={...m,status};
+ if(status==='done')next.endedAt=Date.now();else delete next.endedAt;
+ if(await commit(rows.map(x=>x===m?next:x))){
+  if(editing===m.id)edit();
+  $('feedback').textContent=m.teams.map(t=>t.name).join(' vs ')+' · '+{live:'진행 중으로 바꿨습니다.',done:'종료 처리했습니다.','':'상태를 자동으로 되돌렸습니다.'}[status]
+ }
+}
 function list(){
- const now=Date.now(),shown=Upcoming.next(rows,now),q=norm($('find').value),filter=$('status').value;
+ const now=Date.now(),shown=[...Upcoming.next(rows,now)],q=norm($('find').value),filter=$('status').value;
  $('list').replaceChildren();let count=0;
  for(const m of [...rows].sort((a,b)=>a.start-b.start)){
-  const state=m.start<=now?'past':shown.includes(m)?'show':'wait';
+  const real=Upcoming.state(m,now),state=real!=='wait'?real:shown.includes(m)?'show':'wait';
   if(filter&&filter!=='all'&&filter!==state)continue;
   if(!norm([m.event,m.type,m.stage,...m.teams.map(t=>t.name)].join(' ')).includes(q))continue;
   count++;
-  const item=el('div','record'),info=el('div','info',m.teams.map(t=>t.name).join(' vs '));
+ const item=el('div','record'),info=el('div','info',m.teams.map(t=>t.name).join(' vs '));
   info.append(el('small','',m.event+' · '+m.stage+' · '+m.format));
   const actions=el('div','buttons');
+  if(m.status!=='done'){
+   if(state!=='live')actions.append(button('진행 중',()=>setStatus(m,'live')));
+   actions.append(button('종료',()=>setStatus(m,'done')))
+  }
+  if(m.status)actions.append(button('되돌리기',()=>setStatus(m,'')));
   actions.append(button('수정',()=>openRecord(m)),button('복사',()=>openRecord(m,true)),button('삭제',async()=>{
     if(confirm(info.firstChild?.textContent+' 경기를 삭제할까요?')&&await commit(rows.filter(x=>x!==m))){
      if(editing===m.id)edit();$('feedback').textContent='경기를 삭제했습니다.'
     }
   }));
-  item.append(el('span','badge '+state,{show:'공개 중',wait:'대기 중',past:'시작됨'}[state]),el('time','',kst(m.start).replace('T',' ')),Upcoming.eventMark(m),info,actions);
+  item.append(el('span','badge '+state,{live:'진행 중',done:'종료',show:'공개 중',wait:'대기 중'}[state]),el('time','',kst(m.start).replace('T',' ')),Upcoming.eventMark(m),info,actions);
   $('list').append(item)
  }
  $('count').textContent=count+' / '+rows.length;
@@ -157,12 +171,15 @@ $('editor').oninput=()=>{if(initialized){$('feedback').textContent='';$('error')
 $('editor').onsubmit=async e=>{
  e.preventDefault();if(pending)return $('error').textContent='로고 처리 후 다시 등록하세요.';
  const m=values();m.id=editing||String(Date.now())+'-'+Math.random().toString(36).slice(2,9);
- if(!Number.isFinite(m.start)||m.start<=Date.now())return $('error').textContent='현재보다 늦은 한국 시간을 입력하세요.';
+ const before=rows.find(x=>x.id===editing);
+ /* 지난 시각은 상태를 고른 경우나, 이미 등록된 일시를 그대로 둘 때만 */
+ if(!Number.isFinite(m.start)||(!m.status&&m.start<=Date.now()&&before?.start!==m.start))return $('error').textContent='현재보다 늦은 한국 시간을 입력하거나 상태를 선택하세요.';
+ if(m.status==='done')m.endedAt=before?.endedAt||(before?Date.now():Math.min(m.start,Date.now()));
  if(!m.event||!m.stage||m.teams.some(x=>!x.name))return $('error').textContent='대회명과 단계, 양 팀 이름을 모두 입력하세요.';
  const verb=editing?'수정':'등록';
  if(await commit([...rows.filter(x=>x.id!==editing),m])){
   edit();const rank=Upcoming.next(rows,Date.now()).indexOf(m);
-  $('feedback').textContent=m.teams.map(t=>t.name).join(' vs ')+' '+verb+' 완료 · '+(rank<0?'대기 중 (상위 5경기 진입 시 공개)':(rank+1)+'번째 공개 경기')
+  $('feedback').textContent=m.teams.map(t=>t.name).join(' vs ')+' '+verb+' 완료 · '+(m.status==='done'?'COMPLETE에 표시':rank<0?'대기 중 (상위 5경기 진입 시 공개)':(rank+1)+'번째 공개 경기')
  }
 };
 $('publicView').onclick=()=>preview(false);$('draftView').onclick=()=>preview(true);
@@ -170,6 +187,6 @@ $('manage').onclick=()=>edit();$('cancel').onclick=()=>edit();
 $('find').oninput=list;$('status').onchange=list;
 $('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}));a.download='matches.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('save').disabled=false;render();edit();
-let last=Upcoming.next(rows,Date.now()).map(m=>m.id).join(',');
-setInterval(()=>{const fresh=Upcoming.next(rows,Date.now()).map(m=>m.id).join(',');if(fresh!==last){last=fresh;list()}},1000)
+let last=Upcoming.next(rows,Date.now()).map(m=>m.id+Upcoming.state(m,Date.now())).join(',');
+setInterval(()=>{const fresh=Upcoming.next(rows,Date.now()).map(m=>m.id+Upcoming.state(m,Date.now())).join(',');if(fresh!==last){last=fresh;list()}},1000)
 };

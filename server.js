@@ -245,6 +245,7 @@ function validSchedule(rows) {
     str(m.id, 80) && Number.isSafeInteger(m.start) && m.start > 0 && m.start < 253402300800000 &&
     ["event", "type", "stage", "region", "format"].every(k => str(m[k], 80)) &&
     logo(m.eventLogo || "") &&
+    ["", "live", "done"].includes(m.status || "") && (m.endedAt === undefined || Number.isSafeInteger(m.endedAt)) &&
     Array.isArray(m.teams) && m.teams.length === 2 && m.teams.every(t => t && str(t.name, 45) && logo(t.logo))
   ) && new Set(rows.map(m => m.id)).size === rows.length;
 }
@@ -252,12 +253,16 @@ async function readSchedule() {
   const r = await pool.query("SELECT rev, data FROM upcoming_schedule WHERE id=1");
   return { rev: r.rows[0].rev, rows: JSON.parse(r.rows[0].data) };
 }
-/* 공개: 시작 전 경기만, 가까운 순 10개 */
+/* 공개: 끝나지 않은 경기(진행 중 포함) 10개 + 최근 끝난 5개 */
 app.get("/api/upcoming", async (req, res) => {
   try {
     const { rows } = await readSchedule();
     res.set("Cache-Control", "no-store");
-    res.json(rows.filter(m => m.start > Date.now()).sort((a, b) => a.start - b.start).slice(0, 10));
+    const open = rows.filter(m => m.status !== "done")
+      .sort((a, b) => (b.status === "live") - (a.status === "live") || a.start - b.start).slice(0, 10);
+    const done = rows.filter(m => m.status === "done")
+      .sort((a, b) => (b.endedAt || b.start) - (a.endedAt || a.start)).slice(0, 5);
+    res.json([...open, ...done]);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

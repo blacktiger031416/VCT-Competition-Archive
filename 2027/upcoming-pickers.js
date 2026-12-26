@@ -5,7 +5,7 @@ function setupVctPickers({logos,eventLogos}){
  let active=null,options=[],index=-1,serial=0;
  const controls=[];
  const norm=v=>v.trim().toLowerCase();
- const names={type:'대회 유형',sub:'세부 선택',region:'지역 / 테마',format:'경기 방식',status:'일정 상태',stage:'경기 단계',eventName:'대회명'};
+ const names={type:'대회 유형',sub:'세부 선택',state:'상태',region:'지역 / 테마',format:'경기 방식',status:'일정 상태',stage:'경기 단계',eventName:'대회명'};
  function close(){
   if(!active)return;
   active.box.setAttribute('aria-expanded','false');active.box.removeAttribute('aria-activedescendant');
@@ -72,8 +72,8 @@ function setupVctPickers({logos,eventLogos}){
   box.setAttribute('aria-haspopup','listbox');box.setAttribute('aria-label',name);
   const c={id,box,name,source,pool,draw(node,o){
    const v=o.value;
-   if(id==='region'||id==='status'){
-    const dot=el('span','vct-dot');dot.style.color=colors[v]||({all:'#acbed2',show:'#68efbc',wait:'#ffc471',past:'#8291a4'})[v];node.append(dot)
+   if(id==='region'||id==='status'||id==='state'){
+    const dot=el('span','vct-dot');dot.style.color=colors[v]||({all:'#acbed2',show:'#68efbc',wait:'#ffc471',live:'#ff5266',done:'#8291a4','':'#acbed2'})[v];node.append(dot)
    }else if(id==='type'||id==='sub'){
     const region=document.getElementById('region').value;
     /* OQ는 권역 로고, Event Match는 고른(없으면 첫) 대회 로고 */
