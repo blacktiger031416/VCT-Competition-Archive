@@ -16,7 +16,7 @@ try{
 }catch(e){$('notice').textContent=e.message||'관리 일정을 불러오지 못했습니다. 새로고침해 주세요.';return}
 const widget=mount($('upcoming'),rows);
 const eventLogos=new Map(),logos=new Map(),norm=s=>s.trim().toLowerCase();
-const preset=new Set(Object.values(KICKOFF_TEAMS).flatMap(g=>Object.values(g).flat()).map(t=>norm(t.name)));
+const preset=new Set(Object.values(KICKOFF_TEAMS).flatMap(g=>Object.values(g).flat()).map(t=>norm(t.name)).concat('tbd'));
 function refreshTeams(){
  eventLogos.clear();$('events').replaceChildren();
  for(const m of rows){

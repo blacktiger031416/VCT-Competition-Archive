@@ -1,6 +1,8 @@
 /* 팀 선택창 — KickOff 참가팀은 목록에서 고르고, 그 외 팀은 이름과 로고를 직접 입력 */
 const VCTTeamPicker = (() => {
   const LEAGUES = [['americas','Americas'],['emea','EMEA'],['pacific','Pacific'],['cn','China']];
+  /* 아직 확정되지 않은 팀 */
+  const TBD = { name: 'TBD', abbr: '미정', logo: '../assets/teams/VCT 2027/Base_Logo.png' };
   const el = Upcoming.el;
   const norm = s => s.trim().toLowerCase();
 
@@ -25,7 +27,7 @@ const VCTTeamPicker = (() => {
   }
 
   function openTeamPicker({ title, current, custom, onSelect }) {
-    const sections = LEAGUES.map(([id, label]) => [label, [...KICKOFF_TEAMS.partners[id], ...KICKOFF_TEAMS.oq[id]]]);
+    const sections = [['미정', [TBD]], ...LEAGUES.map(([id, label]) => [label, [...KICKOFF_TEAMS.partners[id], ...KICKOFF_TEAMS.oq[id]]])];
     if (custom.length) sections.push(['직접 등록한 팀', custom]);
     const all = sections.flatMap(s => s[1]);
     const before = document.activeElement;
