@@ -6,7 +6,7 @@
 
   const style = document.createElement('style');
   style.textContent = `
-.upc-open{position:fixed;right:1.5rem;top:4.4rem;z-index:210;font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.12em;color:#fff;background:#2a1218;border:1px solid rgba(255,70,85,.65);border-radius:4px;padding:.45rem .85rem;cursor:pointer;transition:background .15s}
+.upc-open{position:fixed;right:1.5rem;top:58px;z-index:210;font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.12em;color:#fff;background:#2a1218;border:1px solid rgba(255,70,85,.65);border-radius:4px;padding:.45rem .85rem;cursor:pointer;transition:background .15s}
 .upc-open:hover{background:#5a1c26}
 .upc{position:fixed;inset:0;z-index:600;display:flex;align-items:center;justify-content:center;background:rgba(3,6,11,.76)}
 .upc[hidden]{display:none}
@@ -22,9 +22,15 @@
   button.type = 'button'; button.className = 'upc-open'; button.textContent = 'UPCOMING';
   document.body.append(button);
 
-  /* 헤더 높이(버튼이 두 줄이 되는 좁은 화면 포함)에 맞춰 바로 아래에 둔다 */
+  /* 오른쪽 위 로그인(ADMIN) 버튼 줄 바로 아래에 둔다. auth.js가 나중에 붙이므로 load 뒤에도 다시 잰다 */
   const header = document.querySelector('.site-header');
-  if (header) new ResizeObserver(() => { button.style.top = (header.offsetHeight - 6) + 'px'; }).observe(header);
+  function place() {
+    const group = header && header.querySelector('.header-right-group');
+    if (group) button.style.top = (group.getBoundingClientRect().bottom + 8) + 'px';
+  }
+  if (header) new ResizeObserver(place).observe(header);
+  window.addEventListener('load', place);
+  window.addEventListener('resize', place);
 
   let root, frame;
   const isOpen = () => root && !root.hidden;

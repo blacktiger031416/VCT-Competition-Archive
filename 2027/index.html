@@ -17,9 +17,13 @@ body{background:#090D13;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 }
 .brand{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.6rem;letter-spacing:.12em;text-transform:uppercase}
 .brand b{color:var(--red)}
-.back-link{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.45);text-decoration:none;transition:color .15s}
-.back-link:hover{color:#fff}
-@media(max-width:600px){.hdr{flex-wrap:wrap;row-gap:.4rem;padding:.7rem 1rem}.brand{font-size:1.35rem;white-space:nowrap}.back-link{white-space:nowrap}}
+.hdr{align-items:flex-start}
+.brand-wrap{position:relative}
+.brand{line-height:32px}
+/* VCT 2027 바로 아래 — 오른쪽 UPCOMING 버튼과 같은 모양·높이 */
+.back-link{position:absolute;left:0;top:calc(100% + 8px);white-space:nowrap;font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#fff;text-decoration:none;background:#141b26;border:1px solid rgba(255,255,255,.22);border-radius:4px;padding:.45rem .85rem;transition:background .15s,border-color .15s}
+.back-link:hover{background:#243044;border-color:rgba(255,255,255,.5)}
+@media(max-width:600px){.hdr{flex-wrap:wrap;row-gap:.4rem;padding:.7rem 1rem}.brand{font-size:1.35rem;white-space:nowrap}.brand-wrap{margin-bottom:38px}}
 
 .map-section{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#1B2531,#10161E 60%,#090D13)}
 /* 세계 지도 (Graphite Silver) — 모든 탭 공용 */
@@ -30,7 +34,7 @@ body{background:#090D13;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 #pinFallback{position:absolute;right:1rem;bottom:4.5rem;z-index:60;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.3rem;max-width:60vw}
 #pinFallback button{font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.07em;color:#fff;background:#07101b;border:1px solid #66758a;border-radius:3px;padding:.3rem .6rem;cursor:pointer}
 
-.section-title{position:absolute;top:5.5rem;left:1.5rem;z-index:50;pointer-events:none}
+.section-title{position:absolute;top:6.8rem;left:1.5rem;z-index:50;pointer-events:none}
 .section-phase{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:.3rem}
 .section-name{font-family:'Barlow Condensed',sans-serif;font-size:2.8rem;font-weight:900;text-transform:uppercase;letter-spacing:.05em;line-height:1;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.5)}
 
@@ -511,16 +515,18 @@ body{background:#090D13;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
   box-shadow:0 0 10px var(--mc,#FF2244)18;
 }
 .cn-slot-oq{animation:oqSlotIn .28s ease both}
-@media(max-width:600px){.section-title{top:7.2rem}}
+@media(max-width:600px){.section-title{top:11rem}}
 </style>
 <link rel="stylesheet" href="pinpoint.css?v=3">
-<link rel="stylesheet" href="event-zoom.css?v=4">
+<link rel="stylesheet" href="event-zoom.css?v=5">
 </head>
 <body>
 
 <header class="hdr site-header">
-  <div class="brand">VCT <b>2027</b></div>
-  <a href="../index.html" class="back-link">← 2026</a>
+  <div class="brand-wrap">
+    <div class="brand">VCT <b>2027</b></div>
+    <a href="../index.html" class="back-link">← 2026</a>
+  </div>
 </header>
 
 <div class="map-section">
@@ -592,7 +598,7 @@ body{background:#090D13;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 <script src="pinpoint.js?v=6"></script>
 <script src="event-zoom-data.js?v=1"></script>
 <script src="event-zoom.js?v=3"></script>
-<script src="upcoming-modal.js?v=1"></script>
+<script src="upcoming-modal.js?v=2"></script>
 <script>
 const COLORS = {americas:'#FF8C00',emea:'#85E62C',pacific:'#00C8FF',cn:'#FF2244',masters:'#A855F7',champions:'#C5B174',event:'#FFFFFF'};
 const REGION_LABELS = {americas:'Americas',emea:'EMEA',pacific:'Pacific',cn:'China',masters:'Masters',champions:'Champions',event:'Event'};
@@ -848,7 +854,7 @@ function projectPin(p) {
 /* 제목·범례·상하단 바는 핀이 피해 간다 */
 function pinExcludes() {
   const base = document.getElementById('pinLayer').getBoundingClientRect();
-  return ['.hdr', '.upc-open', '.section-title', '.legend', '.phase-nav'].map(sel => document.querySelector(sel)).filter(Boolean).map(el => {
+  return ['.hdr', '.back-link', '.upc-open', '.section-title', '.legend', '.phase-nav'].map(sel => document.querySelector(sel)).filter(Boolean).map(el => {
     const r = el.getBoundingClientRect();
     return { x: r.left - base.left, y: r.top - base.top, width: r.width, height: r.height };
   });
