@@ -511,7 +511,7 @@ body{background:#090D13;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 }
 .cn-slot-oq{animation:oqSlotIn .28s ease both}
 </style>
-<link rel="stylesheet" href="pinpoint.css?v=1">
+<link rel="stylesheet" href="pinpoint.css?v=2">
 </head>
 <body>
 
@@ -585,7 +585,7 @@ body{background:#090D13;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 <script src="rii-teams.js?v=1"></script>
 <script src="ges-teams.js?v=1"></script>
 <script src="rbhg-teams.js?v=1"></script>
-<script src="pinpoint.js?v=3"></script>
+<script src="pinpoint.js?v=4"></script>
 <script>
 const COLORS = {americas:'#FF8C00',emea:'#85E62C',pacific:'#00C8FF',cn:'#FF2244',masters:'#A855F7',champions:'#C5B174',event:'#FFFFFF'};
 const REGION_LABELS = {americas:'Americas',emea:'EMEA',pacific:'Pacific',cn:'China',masters:'Masters',champions:'Champions',event:'Event'};
@@ -861,6 +861,8 @@ function buildMap() {
       }
 }
 
+window.addEventListener('pageshow', e => { if (e.persisted && _pinCtl) _pinCtl.deselect(); });
+
 /* 핀은 pinpoint.js 하나로 모든 탭을 그린다. 추가 방법: PINPOINT_GUIDE.md */
 const PIN_REGION = {americas:'Americas',emea:'EMEA',pacific:'Pacific',cn:'China',masters:'Masters',champions:'Champions',event:'Events'};
 let _pinCtl = null;
@@ -1088,6 +1090,7 @@ function openModal(p, phaseKey) {
 function closeModal() {
   const overlay = document.getElementById('modalOverlay');
   if (!overlay.classList.contains('open')) return;
+  if (_pinCtl) _pinCtl.deselect();   /* 창을 닫으면 핀의 선택 띠도 해제 */
   overlay.classList.add('closing');
   setTimeout(() => overlay.classList.remove('open','closing'), 200);
 }

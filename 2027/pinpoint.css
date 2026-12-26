@@ -7,7 +7,16 @@
 .vctp-overlay .vp-run,.vctp-overlay .vp-data{stroke-dasharray:16 84;animation:vp-flow 3s linear var(--f) infinite}
 .vctp-overlay .vp-run{animation-delay:calc(var(--f) + 1.3s)}
 .vctp-overlay .vp-led{animation:vp-led 3s ease-in-out calc(var(--f) + var(--j)*.11s) infinite}
-.vctp-overlay .vctp-pin:is(:hover,:focus-visible,.is-active) .vp-base{stroke:var(--s);stroke-width:1.6;fill:#182939}
+.vctp-overlay .vctp-pin:is(.is-hover,.is-active) .vp-base{stroke:var(--s);stroke-width:1.6;fill:#182939}
+/* hover: the panel grows a little and its radar locks on */
+.vctp-overlay .vp-lift,.vctp-overlay .vp-radar{transition:transform .18s cubic-bezier(.22,.8,.23,1),filter .18s}
+.vctp-overlay .vctp-pin.is-hover .vp-lift{transform:scale(1.14);filter:drop-shadow(0 0 7px var(--s))}
+.vctp-overlay .vp-wire.is-hover .vp-radar{transform:scale(1.45);filter:drop-shadow(0 0 5px var(--s))}
+.vctp-overlay .vp-lock{opacity:0;transition:opacity .18s}
+.vctp-overlay .vp-wire.is-hover .vp-lock{opacity:1;animation:vp-spin 3s linear infinite}
+/* 마우스를 올리면 칸이 커지고 핀 색으로 빛난다 */
+.vctp-overlay .vp-open{transform-origin:center;transition:transform .18s cubic-bezier(.22,.8,.23,1),filter .18s}
+.vctp-overlay .vctp-pin:is(:hover,:focus-visible) .vp-open{transform:scale(1.16);filter:drop-shadow(0 0 7px var(--s))}
 .vctp-overlay .vp-wire.is-active .vp-spin{stroke:white;opacity:1}
 @keyframes vp-open{from{clip-path:inset(0 100% 0 0);opacity:.1}to{clip-path:inset(-5%);opacity:1}}
 @keyframes vp-draw{from{stroke-dasharray:0 100}to{stroke-dasharray:100 0}}
@@ -17,4 +26,4 @@
 @keyframes vp-led{0%,55%,100%{opacity:.23}65%,77%{opacity:1}}
 .vctp-overlay.vctp-paused *{animation-play-state:paused!important}
 .vctp-overlay.vctp-paused :is(.vp-open,.vp-draw){animation:none}
-@media(prefers-reduced-motion:reduce){.vctp-overlay *{animation:none!important}.vctp-overlay :is(.vp-wave,.vp-data,.vp-run){opacity:0}}
+@media(prefers-reduced-motion:reduce){.vctp-overlay .vp-open{transition:none}.vctp-overlay *{animation:none!important}.vctp-overlay :is(.vp-wave,.vp-data,.vp-run){opacity:0}}

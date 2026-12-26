@@ -133,12 +133,13 @@ function markup(result,selected=''){
   <g fill="none" stroke-linejoin="round"><path d="${line}" stroke="#050b14" stroke-width="3" opacity=".54" class="vp-draw" pathLength="100"/>
   <path d="${line}" stroke="${col}" stroke-width="1.25" class="vp-draw" pathLength="100"/>
   <path d="${line}" stroke="white" stroke-width="2" class="vp-data" pathLength="100"/></g>
-  <g transform="translate(${a.x} ${a.y})"><circle r="25" fill="url(#${key}halo)"/>
+  <g transform="translate(${a.x} ${a.y})"><g class="vp-radar"><circle r="25" fill="url(#${key}halo)" class="vp-halo"/>
   <g stroke="${col}" fill="none"><circle r="8" opacity=".6"/><circle r="10" class="vp-wave"/><circle r="14" stroke-dasharray="14 4 1 3" class="vp-spin"/></g>
-  <circle r="4" fill="${col}"/><circle r="2" fill="white"/></g><circle cx="${end.x}" cy="${end.y}" r="2" fill="${col}"/></g>`);
+  <circle r="4" fill="${col}"/><circle r="2" fill="white"/>
+  <g class="vp-lock" fill="none" stroke="${col}" stroke-width="1.5"><circle r="20" stroke-dasharray="10 21.4"/><path d="M0 -26V-18M0 18V26M-26 0H-18M18 0H26"/></g></g></g><circle cx="${end.x}" cy="${end.y}" r="2" fill="${col}"/></g>`);
   panels.push(`<g transform="translate(${c.x} ${c.y})" class="vctp-pin${active}" style="${timing}" role="button" tabindex="0" aria-pressed="${!!active}" data-pin="${esc(p.id)}" aria-label="${esc(p.title||p.id)}">
   <title>${esc(p.title||p.id)}</title><rect x="${-H*r/60}" y="-22" width="${2*H*r/60}" height="44" fill="transparent"/>
-  <g transform="scale(${r/60})"><g class="vp-open">
+  <g class="vp-lift"><g transform="scale(${r/60})"><g class="vp-open">
   <path d="${outline}" fill="#07101b" fill-opacity=".94" class="vp-base"/><path d="${outline}" fill="url(#${key}fade)"/>
   <path d="M${-H} -21H${H}M${-H} 21H${H-10}L${H} 11" fill="none" stroke="${col}" opacity=".5" stroke-width=".8"/>
   <path d="M${-H} -21V21" stroke="${col}" stroke-width="3"/>
@@ -146,7 +147,7 @@ function markup(result,selected=''){
   <g fill="${col}">${[0,1,2,3,4].map(j=>`<path d="M${H-29+j*5} -16h3l-2 5h-3Z" class="vp-led" style="--j:${j}"/>`).join('')}</g>
   ${icon?`<image href="${esc(icon)}" x="${6-H}" y="${-size/2}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet"/>`:''}
   ${tiny?type(label,9,26,1,'white',900):type(detail,-7,8,1.1,col,700,H-34-left)+type(label,13,17,.3,'#f7fbff',900)}
-  </g></g></g>`);
+  </g></g></g></g>`);
  }
  return wires.join('')+panels.join('');
 }
@@ -166,9 +167,22 @@ function mount(container,initial=[],options={}){
  function select(id){const p=pins.find(p=>String(p.id)===id);if(!p)return;selected=p.id;for(const el of svg.querySelectorAll('.vctp-pin')){const on=el.dataset.pin===id;el.classList.toggle('is-active',on);el.setAttribute('aria-pressed',String(on))}for(const g of svg.querySelectorAll('[data-wire]'))g.classList.toggle('is-active',g.dataset.wire===id);opts.onSelect?.(p);container.dispatchEvent(new CustomEvent('vct:pin-select',{detail:p,bubbles:true}))}
  svg.addEventListener('click',e=>{const el=e.target.closest?.('[data-pin]');if(el)select(el.dataset.pin)});
  svg.addEventListener('keydown',e=>{const el=e.target.closest?.('[data-pin]');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(el.dataset.pin)}});
+ // hovering (or keyboard-focusing) a panel also lights up its radar
+ function hover(el,on){if(!el)return;const id=el.dataset.pin;el.classList.toggle('is-hover',on);for(const g of svg.querySelectorAll('[data-wire]'))if(g.dataset.wire===id)g.classList.toggle('is-hover',on)}
+ for(const [type,on] of [['pointerover',true],['focusin',true],['pointerout',false],['focusout',false]])svg.addEventListener(type,e=>{
+  const el=e.target.closest?.('[data-pin]');if(!el||el.contains(e.relatedTarget))return;
+  if(type==='focusin'&&!el.matches(':focus-visible'))return;
+  hover(el,on)
+ });
+ function deselect(){
+  selected=null;
+  if(svg.contains(document.activeElement))document.activeElement.blur();
+  for(const el of svg.querySelectorAll('.vctp-pin')){el.classList.remove('is-active','is-hover');el.setAttribute('aria-pressed','false')}
+  for(const g of svg.querySelectorAll('[data-wire]'))g.classList.remove('is-active','is-hover')
+ }
  function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)}
  const observer=new ResizeObserver(schedule);observer.observe(container);draw();
- return {update(next,newOptions={}){pins=next;opts={...opts,...newOptions};selected=null;draw()},refresh:draw,select:id=>select(String(id)),pause(on=true){svg.classList.toggle('vctp-paused',on)},getLayout:()=>latest,destroy(){cancelAnimationFrame(frame);observer.disconnect();svg.remove()}};
+ return {update(next,newOptions={}){pins=next;opts={...opts,...newOptions};selected=null;draw()},refresh:draw,select:id=>select(String(id)),deselect,pause(on=true){svg.classList.toggle('vctp-paused',on)},getLayout:()=>latest,destroy(){cancelAnimationFrame(frame);observer.disconnect();svg.remove()}};
 }
 return {palette,layout,route,panelEdge,markup,mount};
 });
