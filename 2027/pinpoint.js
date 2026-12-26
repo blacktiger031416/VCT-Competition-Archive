@@ -127,6 +127,9 @@ function lockOn(col){return `<g class="vp-lock" fill="none" stroke="${col}" stro
   <circle r="27" class="vp-dial" stroke-width="3.2" stroke-linecap="butt" pathLength="180" stroke-dasharray=".7 3.8" opacity=".75"/>
   <g class="vp-orbit"><path d="${arcs(32,[10,130,250],78)}" stroke-width="1.6"/>${[109,229,349].map(d=>`<circle cx="${polar(32,d).split(' ')[0]}" cy="${polar(32,d).split(' ')[1]}" r="1.8" fill="white" stroke="${col}" stroke-width=".8"/>`).join('')}</g>
   <g class="vp-orbit vp-back" opacity=".6"><path d="${arcs(36.5,[0,180],46)}" stroke-width=".8"/></g></g>`}
+// the hover radar on its own, for the zoomed country view (styled by pinpoint.css)
+function radarMarkup(col,key){return `<g class="vp-wire is-hover" style="--s:${col};--f:0s;--t:0s"><defs><radialGradient id="${key}halo"><stop stop-color="${col}" stop-opacity=".46"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient></defs><g class="vp-radar"><circle r="34" fill="url(#${key}halo)"/>
+ <g stroke="${col}" fill="none"><circle r="8" opacity=".6"/><circle r="10" class="vp-wave"/></g><circle r="4" fill="${col}"/><circle r="2" fill="white"/>${lockOn(col)}</g></g>`}
 function markup(result,selected=''){
  const wires=[],panels=[],uid='sig'+(++serial)+'-';
  for(const [i,p] of result.placed.entries()){
@@ -195,5 +198,5 @@ function mount(container,initial=[],options={}){
  const observer=new ResizeObserver(schedule);observer.observe(container);draw();
  return {update(next,newOptions={}){pins=next;opts={...opts,...newOptions};selected=null;draw()},refresh:draw,select:id=>select(String(id)),deselect,pause(on=true){svg.classList.toggle('vctp-paused',on)},getLayout:()=>latest,destroy(){cancelAnimationFrame(frame);observer.disconnect();svg.remove()}};
 }
-return {palette,layout,route,panelEdge,markup,mount};
+return {palette,layout,route,panelEdge,markup,mount,radarMarkup};
 });

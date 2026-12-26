@@ -512,6 +512,7 @@ body{background:#090D13;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 .cn-slot-oq{animation:oqSlotIn .28s ease both}
 </style>
 <link rel="stylesheet" href="pinpoint.css?v=3">
+<link rel="stylesheet" href="event-zoom.css?v=2">
 </head>
 <body>
 
@@ -585,7 +586,9 @@ body{background:#090D13;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 <script src="rii-teams.js?v=1"></script>
 <script src="ges-teams.js?v=1"></script>
 <script src="rbhg-teams.js?v=1"></script>
-<script src="pinpoint.js?v=5"></script>
+<script src="pinpoint.js?v=6"></script>
+<script src="event-zoom-data.js?v=1"></script>
+<script src="event-zoom.js?v=1"></script>
 <script>
 const COLORS = {americas:'#FF8C00',emea:'#85E62C',pacific:'#00C8FF',cn:'#FF2244',masters:'#A855F7',champions:'#C5B174',event:'#FFFFFF'};
 const REGION_LABELS = {americas:'Americas',emea:'EMEA',pacific:'Pacific',cn:'China',masters:'Masters',champions:'Champions',event:'Event'};
@@ -807,6 +810,7 @@ let currentPhase = 'kickoff-oq';
 function buildMap() {
       document.getElementById('mapLoading').classList.add('done');
       renderPins(currentPhase);
+      setTimeout(_zoom.preload, 1500);   /* 첫 확대가 늦지 않게 미리 받아 둔다 */
 
       /* hash로 돌아왔을 때 자동으로 해당 KickOff / KickOff OQ 도시 모달 열기 */
       const hash = location.hash;
@@ -907,10 +911,41 @@ function pinExcludes() {
   });
 }
 
+/* 핀을 누르면 개최 국가로 확대하고, '이벤트 보기'에서 기존 모달을 연다 */
+let _zoomed = null;
+const _zoom = EventZoom.create({
+  section: document.querySelector('.map-section'),
+  home() {   /* 지금 보이는 세계지도와 같은 위치 */
+    const box = document.getElementById('geoMap');
+    const k = Math.min(box.clientWidth / 1600, box.clientHeight / 770);
+    return { k, x: (box.clientWidth - 1600 * k) / 2, y: box.offsetTop + (box.clientHeight - 770 * k) / 2 - 95 * k };
+  },
+  onEnter() { openModal(_zoomed.pin, _zoomed.phaseKey); },
+  paused: () => document.getElementById('modalOverlay').classList.contains('open'),
+});
+
+function zoomTo(p, phaseKey) {
+  if (_pinCtl) _pinCtl.deselect();
+  const place = EventZoomData.place(p, phaseKey);
+  if (!place) return openModal(p, phaseKey);
+  _zoomed = { pin: p, phaseKey };
+  const oq = phaseKey.indexOf('oq') > -1, phase = phaseLabels[phaseKey], events = phaseKey === 'events';
+  const city = p.city || p.name;
+  const coord = `${Math.abs(p.lat).toFixed(3)}°${p.lat < 0 ? 'S' : 'N'}   /   ${Math.abs(p.lng).toFixed(3)}°${p.lng < 0 ? 'W' : 'E'}`;
+  _zoom.open(place, {
+    pin: [p.lng, p.lat],
+    color: VCTPinpoint.palette[PIN_REGION[p.region]],
+    kicker: `${PIN_REGION[p.region]}   /   ${oq ? phase : '2027'}`,
+    title: oq || events ? p.name : p.region === 'masters' || p.region === 'champions' ? p.name : phase,
+    location: oq ? 'Regional qualifier' : [...new Set([city, place.countries[0]])].join('  ·  '),
+    coord: oq ? '' : coord,
+  }).catch(() => openModal(p, phaseKey));   /* 지도 데이터를 못 받으면 바로 모달 */
+}
+
 function renderPins(phaseKey) {
   const list = phases[phaseKey] || [];
   const pins = list.map(p => pinData(p, phaseKey));
-  const open = id => { const p = list.find(q => q.id === id); if (p) openModal(p, phaseKey); };
+  const open = id => { const p = list.find(q => q.id === id); if (p) zoomTo(p, phaseKey); };
   const options = {
     project: projectPin,
     excludes: pinExcludes,
@@ -1112,6 +1147,7 @@ document.querySelectorAll('.phase-btn').forEach(btn => {
     btn.classList.add('active');
     currentPhase = btn.dataset.phase;
     closeModal();
+    _zoom.reset();
     const label = phaseLabels[currentPhase];
     const isOQ  = currentPhase.includes('oq');
     document.getElementById('sectionPhase').textContent = label;
