@@ -116,6 +116,17 @@ function layout(points,opts={}){
 }
 function safeImage(s){if(typeof s!=='string')return '';if(/^data:image\/(png|webp|jpeg|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/i.test(s))return s;if(/^(https?:\/\/|\.?\.?\/)?[\w%./~@+?=&:#-]+$/i.test(s)&&!/^javascript:|^data:|^vbscript:/i.test(s))return s;return ''}
 let serial=0;
+// hover radar: sweep trail, ripples, tick dial and counter-rotating arcs with orbiting dots
+const polar=(r,deg)=>{const a=deg*Math.PI/180;return `${+(Math.cos(a)*r).toFixed(2)} ${+(Math.sin(a)*r).toFixed(2)}`};
+const SWEEP=Array.from({length:9},(_,i)=>`<path d="M0 0L${polar(23,-10*(i+1))}A23 23 0 0 1 ${polar(23,-10*i)}Z" opacity="${(.5*(1-i/9)**1.6).toFixed(3)}"/>`).join('');
+const arcs=(r,starts,len)=>starts.map(s=>`M${polar(r,s)}A${r} ${r} 0 0 1 ${polar(r,s+len)}`).join('');
+function lockOn(col){return `<g class="vp-lock" fill="none" stroke="${col}" stroke-linecap="round">
+  <g class="vp-sweep" stroke="none" fill="${col}">${SWEEP}<path d="M0 0L${polar(23,0)}" stroke="white" stroke-width=".9"/></g>
+  <circle r="19" class="vp-ripple" stroke-width="1.2"/><circle r="19" class="vp-ripple vp-late" stroke="white" stroke-width=".7"/>
+  <circle r="23.5" stroke-width=".9"/>
+  <circle r="27" class="vp-dial" stroke-width="3.2" stroke-linecap="butt" pathLength="180" stroke-dasharray=".7 3.8" opacity=".75"/>
+  <g class="vp-orbit"><path d="${arcs(32,[10,130,250],78)}" stroke-width="1.6"/>${[109,229,349].map(d=>`<circle cx="${polar(32,d).split(' ')[0]}" cy="${polar(32,d).split(' ')[1]}" r="1.8" fill="white" stroke="${col}" stroke-width=".8"/>`).join('')}</g>
+  <g class="vp-orbit vp-back" opacity=".6"><path d="${arcs(36.5,[0,180],46)}" stroke-width=".8"/></g></g>`}
 function markup(result,selected=''){
  const wires=[],panels=[],uid='sig'+(++serial)+'-';
  for(const [i,p] of result.placed.entries()){
@@ -136,7 +147,7 @@ function markup(result,selected=''){
   <g transform="translate(${a.x} ${a.y})"><g class="vp-radar"><circle r="25" fill="url(#${key}halo)" class="vp-halo"/>
   <g stroke="${col}" fill="none"><circle r="8" opacity=".6"/><circle r="10" class="vp-wave"/><circle r="14" stroke-dasharray="14 4 1 3" class="vp-spin"/></g>
   <circle r="4" fill="${col}"/><circle r="2" fill="white"/>
-  <g class="vp-lock" fill="none" stroke="${col}" stroke-width="1.5"><circle r="20" stroke-dasharray="10 21.4"/><path d="M0 -26V-18M0 18V26M-26 0H-18M18 0H26"/></g></g></g><circle cx="${end.x}" cy="${end.y}" r="2" fill="${col}"/></g>`);
+  ${lockOn(col)}</g></g><circle cx="${end.x}" cy="${end.y}" r="2" fill="${col}"/></g>`);
   panels.push(`<g transform="translate(${c.x} ${c.y})" class="vctp-pin${active}" style="${timing}" role="button" tabindex="0" aria-pressed="${!!active}" data-pin="${esc(p.id)}" aria-label="${esc(p.title||p.id)}">
   <title>${esc(p.title||p.id)}</title><rect x="${-H*r/60}" y="-22" width="${2*H*r/60}" height="44" fill="transparent"/>
   <g class="vp-lift"><g transform="scale(${r/60})"><g class="vp-open">
