@@ -4,16 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VCT 2027 · 경기 일정</title>
+<!-- index.html의 모달(upcoming-modal.js) 안에 iframe으로 뜨는 내용 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&display=swap">
 <link rel="stylesheet" href="upcoming.css?v=1">
-<link rel="stylesheet" href="upcoming-page.css?v=2">
+<link rel="stylesheet" href="upcoming-page.css?v=3">
 </head>
 <body>
-<header class="hdr site-header">
-  <div class="brand">VCT <b>2027</b></div>
-  <a href="index.html" class="back-link">← 지도</a>
-</header>
-
 <div id="upPage">
   <div id="public">
     <section id="publicUpcoming" aria-label="예정 경기"><div class="empty">일정 불러오는 중…</div></section>
@@ -43,14 +39,15 @@
 <div id="list"></div></section></main>
 </div>
 
-<script src="../auth.js"></script>
 <script src="kickoff-teams.js?v=1"></script>
 <script src="upcoming-widget.js?v=1"></script>
 <script src="upcoming-pickers.js?v=1"></script>
 <script src="upcoming-team-picker.js?v=1"></script>
 <script src="upcoming-admin.js?v=1"></script>
 <script>
-if (window.vctIsAdmin && window.vctIsAdmin()) {
+let user = null;
+try { user = JSON.parse(localStorage.getItem('vct_auth_user')); } catch {}
+if (user && user.role === 'admin') {
   document.getElementById('public').remove();
   document.getElementById('admin').hidden = false;
   startUpcomingAdmin();

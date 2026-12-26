@@ -19,9 +19,7 @@ body{background:#090D13;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 .brand b{color:var(--red)}
 .back-link{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.45);text-decoration:none;transition:color .15s}
 .back-link:hover{color:#fff}
-.upcoming-link{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#fff;text-decoration:none;border:1px solid rgba(255,70,85,.6);background:rgba(255,70,85,.12);border-radius:4px;padding:.35rem .8rem;margin-left:auto;margin-right:1rem;transition:background .15s}
-.upcoming-link:hover{background:rgba(255,70,85,.3)}
-@media(max-width:600px){.hdr{flex-wrap:wrap;row-gap:.4rem;padding:.7rem 1rem}.brand{font-size:1.35rem;white-space:nowrap}.back-link{white-space:nowrap}.upcoming-link{margin-right:.7rem}}
+@media(max-width:600px){.hdr{flex-wrap:wrap;row-gap:.4rem;padding:.7rem 1rem}.brand{font-size:1.35rem;white-space:nowrap}.back-link{white-space:nowrap}}
 
 .map-section{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#1B2531,#10161E 60%,#090D13)}
 /* 세계 지도 (Graphite Silver) — 모든 탭 공용 */
@@ -522,7 +520,6 @@ body{background:#090D13;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 
 <header class="hdr site-header">
   <div class="brand">VCT <b>2027</b></div>
-  <a href="upcoming.html" class="upcoming-link">Upcoming</a>
   <a href="../index.html" class="back-link">← 2026</a>
 </header>
 
@@ -595,6 +592,7 @@ body{background:#090D13;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 <script src="pinpoint.js?v=6"></script>
 <script src="event-zoom-data.js?v=1"></script>
 <script src="event-zoom.js?v=3"></script>
+<script src="upcoming-modal.js?v=1"></script>
 <script>
 const COLORS = {americas:'#FF8C00',emea:'#85E62C',pacific:'#00C8FF',cn:'#FF2244',masters:'#A855F7',champions:'#C5B174',event:'#FFFFFF'};
 const REGION_LABELS = {americas:'Americas',emea:'EMEA',pacific:'Pacific',cn:'China',masters:'Masters',champions:'Champions',event:'Event'};
@@ -850,8 +848,8 @@ function projectPin(p) {
 /* 제목·범례·상하단 바는 핀이 피해 간다 */
 function pinExcludes() {
   const base = document.getElementById('pinLayer').getBoundingClientRect();
-  return ['.hdr', '.section-title', '.legend', '.phase-nav'].map(sel => {
-    const r = document.querySelector(sel).getBoundingClientRect();
+  return ['.hdr', '.upc-open', '.section-title', '.legend', '.phase-nav'].map(sel => document.querySelector(sel)).filter(Boolean).map(el => {
+    const r = el.getBoundingClientRect();
     return { x: r.left - base.left, y: r.top - base.top, width: r.width, height: r.height };
   });
 }
