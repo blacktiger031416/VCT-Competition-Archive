@@ -26,7 +26,8 @@ function circularRoute(anchor,center,r,kind='elbow',rx=r){
  return [anchor,bend,end]
 }
 // The panel grows sideways with its text (half = half width in 120x42 panel units). The leader meets its actual polygon edge.
-const MIN_HALF=57,MAX_HALF=150;
+const MIN_HALF=57,MAX_HALF=150,TINY_PAD=45;
+const tinyCode=(p,city)=>String(p.code||city.slice(0,3));
 let ruler=null;
 function textWidth(str,size,space,weight){
  if(ruler===null)ruler=typeof document!=='undefined'?document.createElement('canvas').getContext('2d'):false;
@@ -38,8 +39,10 @@ function labels(p){
  return {city:String(p.city||p.title||p.code||p.id).toUpperCase(),detail:String(p.subtitle||p.region||'').toUpperCase()}
 }
 function panelHalf(p,r){
- if(r<37)return MIN_HALF;
- const {city,detail}=labels(p),pad=safeImage(p.icon)?39:8;
+ const {city,detail}=labels(p),icon=safeImage(p.icon);
+ // small panels show one large code only; widen for it instead of squeezing
+ if(r<37)return clamp(Math.ceil(((icon?TINY_PAD:8)+textWidth(tinyCode(p,city),26,1,900)+11)/2),MIN_HALF,MAX_HALF);
+ const pad=icon?39:8;
  // right side: 11 units beside the city, 34 beside the subtitle (LED marks)
  const need=pad+Math.max(textWidth(city,17,.3,900)+11,textWidth(detail,8,1.1,700)+34);
  return clamp(Math.ceil(need/2),MIN_HALF,MAX_HALF);
@@ -117,8 +120,9 @@ function markup(result,selected=''){
  const wires=[],panels=[],uid='sig'+(++serial)+'-';
  for(const [i,p] of result.placed.entries()){
   const a=p.anchor,c=p.center,r=p.radius,col=p.color,key=uid+i,icon=safeImage(p.icon),tiny=r<37,
-  {city,detail}=labels(p),label=tiny?String(p.code||city.slice(0,3)):city,
-  H=p.half||MIN_HALF,left=icon?39-H:8-H,
+  {city,detail}=labels(p),label=tiny?tinyCode(p,city):city,
+  size=tiny?32:26,
+  H=p.half||MIN_HALF,left=icon?(tiny?TINY_PAD:39)-H:8-H,
   line=p.line.map((v,j)=>(j?'L':'M')+v.x+' '+v.y).join(' '),end=p.line.at(-1),
   timing=`--s:${col};--t:${Math.min(i*.09,.58)}s;--f:-${i*.73}s`, active=p.id===selected?' is-active':'';
   const outline=`M${-H} -21H${H}V11L${H-10} 21H${-H}Z`;
@@ -140,7 +144,7 @@ function markup(result,selected=''){
   <path d="M${-H} -21V21" stroke="${col}" stroke-width="3"/>
   <path d="M${-H} 21H${H-10}L${H} 11" fill="none" stroke="${col}" stroke-width="2" pathLength="100" class="vp-run"/>
   <g fill="${col}">${[0,1,2,3,4].map(j=>`<path d="M${H-29+j*5} -16h3l-2 5h-3Z" class="vp-led" style="--j:${j}"/>`).join('')}</g>
-  ${icon?`<image href="${esc(icon)}" x="${6-H}" y="-13" width="26" height="26" preserveAspectRatio="xMidYMid meet"/>`:''}
+  ${icon?`<image href="${esc(icon)}" x="${6-H}" y="${-size/2}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet"/>`:''}
   ${tiny?type(label,9,26,1,'white',900):type(detail,-7,8,1.1,col,700,H-34-left)+type(label,13,17,.3,'#f7fbff',900)}
   </g></g></g>`);
  }

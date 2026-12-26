@@ -585,7 +585,7 @@ body{background:#090D13;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 <script src="rii-teams.js?v=1"></script>
 <script src="ges-teams.js?v=1"></script>
 <script src="rbhg-teams.js?v=1"></script>
-<script src="pinpoint.js?v=2"></script>
+<script src="pinpoint.js?v=3"></script>
 <script>
 const COLORS = {americas:'#FF8C00',emea:'#85E62C',pacific:'#00C8FF',cn:'#FF2244',masters:'#A855F7',champions:'#C5B174',event:'#FFFFFF'};
 const REGION_LABELS = {americas:'Americas',emea:'EMEA',pacific:'Pacific',cn:'China',masters:'Masters',champions:'Champions',event:'Event'};
@@ -865,6 +865,15 @@ function buildMap() {
 const PIN_REGION = {americas:'Americas',emea:'EMEA',pacific:'Pacific',cn:'China',masters:'Masters',champions:'Champions',event:'Events'};
 let _pinCtl = null;
 
+/* OQ 핀은 국기(assets/flags), 그 외 리그 탭은 권역 로고 */
+const PIN_FLAG = {na:'us',lan:'mx',brazil:'br',las:'ar',eu:'eu',tr:'tr',mena:'sa',cn:'cn',kr:'kr',jp:'jp',sa:'in',th:'th',vn:'vn',sea:'ph',id:'id',oce:'au'};
+const PIN_LOGO = {americas:'vct-americas.png',emea:'vct-emea.webp',pacific:'vct-pacific.webp',cn:'vct-cn.webp',masters:'vct-logo.png',champions:'vct-logo.png'};
+
+function pinIcon(p, phaseKey) {
+  if (phaseKey.indexOf('oq') > -1 && PIN_FLAG[p.id]) return `../assets/flags/${PIN_FLAG[p.id]}.svg`;
+  return PIN_LOGO[p.region] ? `../assets/${PIN_LOGO[p.region]}` : '';
+}
+
 function pinData(p, phaseKey) {
   const img = /src="([^"]+)"/.exec(p.flag || '');   /* 대회 로고를 flag 에 <img> 로 넣은 경우 */
   return {
@@ -872,7 +881,7 @@ function pinData(p, phaseKey) {
     city: p.city || (phaseKey.indexOf('oq') > -1 ? p.sub : p.name),
     code: p.code || (p.sub && p.sub.length <= 4 ? p.sub : (p.city || p.name).slice(0, 3)),
     subtitle: p.short || PIN_REGION[p.region],
-    icon: p.icon || (img ? img[1] : ''),
+    icon: p.icon || (img ? img[1] : pinIcon(p, phaseKey)),
     lat: p.lat, lng: p.lng, offset: p.offset, color: p.color
   };
 }
