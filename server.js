@@ -48,6 +48,15 @@ async function initDB() {
     CREATE INDEX IF NOT EXISTS idx_app_data_key_pattern
     ON app_data (key text_pattern_ops)
   `).catch(() => {}); /* 이미 존재하면 무시 */
+  /* 경기 예정 일정 — Admin 전용 API로만 쓰기 (app_data와 분리) */
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS upcoming_schedule (
+      id   INTEGER PRIMARY KEY,
+      rev  INTEGER NOT NULL DEFAULT 0,
+      data TEXT NOT NULL DEFAULT '[]'
+    )
+  `);
+  await pool.query("INSERT INTO upcoming_schedule (id) VALUES (1) ON CONFLICT (id) DO NOTHING");
   console.log("DB tables ready");
 }
 initDB().catch((e) => console.error("DB init error:", e.message));
@@ -226,6 +235,52 @@ function requireAdmin(req, res, next) {
     next();
   });
 }
+
+/* ── API: 경기 예정 일정 ──────────────────────────── */
+function validSchedule(rows) {
+  const str = (v, n) => typeof v === "string" && v.trim() && v.length <= n;
+  const logo = v => typeof v === "string" && v.length < 180000 &&
+    (!v || /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(v) || /^\.\.\/assets\/teams\/[^"'<>\\]+\.(png|svg|webp|jpe?g)$/.test(v));
+  return Array.isArray(rows) && rows.length <= 500 && rows.every(m => m &&
+    str(m.id, 80) && Number.isSafeInteger(m.start) && m.start > 0 && m.start < 253402300800000 &&
+    ["event", "type", "stage", "region", "format"].every(k => str(m[k], 80)) &&
+    logo(m.eventLogo || "") &&
+    Array.isArray(m.teams) && m.teams.length === 2 && m.teams.every(t => t && str(t.name, 45) && logo(t.logo))
+  ) && new Set(rows.map(m => m.id)).size === rows.length;
+}
+async function readSchedule() {
+  const r = await pool.query("SELECT rev, data FROM upcoming_schedule WHERE id=1");
+  return { rev: r.rows[0].rev, rows: JSON.parse(r.rows[0].data) };
+}
+/* 공개: 시작 전 경기만, 가까운 순 10개 */
+app.get("/api/upcoming", async (req, res) => {
+  try {
+    const { rows } = await readSchedule();
+    res.set("Cache-Control", "no-store");
+    res.json(rows.filter(m => m.start > Date.now()).sort((a, b) => a.start - b.start).slice(0, 10));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+app.get("/api/upcoming/all", requireAdmin, async (req, res) => {
+  try {
+    res.set("Cache-Control", "no-store");
+    res.json(await readSchedule());
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+app.put("/api/upcoming", requireAdmin, async (req, res) => {
+  const { rows, rev } = req.body || {};
+  if (!Number.isSafeInteger(rev) || !validSchedule(rows)) return res.status(400).json({ error: "입력값을 확인해 주세요." });
+  try {
+    const r = await pool.query("UPDATE upcoming_schedule SET data=$1, rev=rev+1 WHERE id=1 AND rev=$2", [JSON.stringify(rows), rev]);
+    if (!r.rowCount) return res.status(409).json({ error: "다른 창에서 먼저 저장했습니다." });
+    res.json({ rev: rev + 1 });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
 /* ── API: 회원가입 ────────────────────────────────── */
 app.post("/api/auth/register", async (req, res) => {
