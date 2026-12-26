@@ -63,7 +63,7 @@ const Upcoming=(()=>{
     previous=matches;previous.key=key;timers=[];body.replaceChildren();
     if(!matches.length)body.append(el('div','empty',tab==='done'?'끝난 경기가 없습니다.':'예정된 경기가 없습니다.'));
     matches.forEach((m,i)=>{
-     const card=el('article',(i?'match ':'match hero ')+state(m,now)),meta=el('div','meta');
+     const card=el('article',(i?'match':'match hero')+' is-'+state(m,now)),meta=el('div','meta');
      card.style.setProperty('--r',colors[m.region]||colors.Event);
      const event=m.type==='기타'||m.type==='Event Match'||m.event.toLowerCase().includes(m.type.toLowerCase())?m.event:m.type+' · '+m.event;
      const title=el('div','event-text');
