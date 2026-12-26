@@ -102,10 +102,19 @@ function syncFields(){
 }
 const eventField=eventLogoField(),sides=['A','B'].map(teamField);
 let draft=false;const syncPicks=globalThis.setupVctPickers?.({logos,eventLogos});
+function readScore(){
+ const a=$('scoreA').value,b=$('scoreB').value;
+ return $('state').value==='done'&&a!==''&&b!==''?[Number(a),Number(b)]:undefined
+}
+function syncScore(){
+ $('scoreField').hidden=$('state').value!=='done';
+ sides.forEach((s,i)=>$(i?'nameB':'nameA').textContent=s.get().name||(i?'팀 B':'팀 A'))
+}
 function values(){
- return {start:Date.parse($('when').value+'+09:00'),teams:sides.map(s=>s.get()),event:eventField.get().name,eventLogo:eventField.get().logo,sub:$('sub').value,stage:$('stage').value.trim(),status:$('state').value,region:$('region').value,type:$('type').value,format:$('format').value}
+ return {start:Date.parse($('when').value+'+09:00'),teams:sides.map(s=>s.get()),event:eventField.get().name,eventLogo:eventField.get().logo,sub:$('sub').value,stage:$('stage').value.trim(),status:$('state').value,score:readScore(),region:$('region').value,type:$('type').value,format:$('format').value}
 }
 function preview(mode){
+ syncScore();
  draft=mode;
  $('publicView').setAttribute('aria-pressed',String(!draft));$('draftView').setAttribute('aria-pressed',String(draft));
  if(!draft){widget.update(rows);$('caption').textContent='UPCOMING은 진행 중·예정 5경기, COMPLETE는 최근 끝난 5경기가 표시됩니다.';return}
@@ -122,6 +131,7 @@ function edit(m,copy=false){
  syncFields();
  if(m){$('region').value=m.region;syncFields();if(m.sub)$('sub').value=m.sub;$('format').value=m.format;$('stage').value=m.stage}
  $('state').value=m&&!copy?m.status||'':'';
+ $('scoreA').value=m&&!copy?m.score?.[0]??'':'';$('scoreB').value=m&&!copy?m.score?.[1]??'':'';syncScore();
  eventField.set(m?{name:m.event,logo:m.eventLogo}:null);sides.forEach((s,i)=>s.set(m?.teams[i]));
  $('mode').textContent=editing?'경기 수정':copy?'복사한 경기 추가':'경기 추가';
  $('save').textContent=editing?'수정 저장':'＋ 경기 등록';$('cancel').hidden=!editing;initialized=true;syncPicks?.();preview(!!m)
@@ -133,10 +143,10 @@ function render(){
 }
 async function setStatus(m,status){
  const next={...m,status};
- if(status==='done')next.endedAt=Date.now();else delete next.endedAt;
+ delete next.endedAt;delete next.score;
  if(await commit(rows.map(x=>x===m?next:x))){
   if(editing===m.id)edit();
-  $('feedback').textContent=m.teams.map(t=>t.name).join(' vs ')+' · '+{live:'진행 중으로 바꿨습니다.',done:'종료 처리했습니다.','':'상태를 자동으로 되돌렸습니다.'}[status]
+  $('feedback').textContent=m.teams.map(t=>t.name).join(' vs ')+' · '+{live:'진행 중으로 바꿨습니다.','':'상태를 자동으로 되돌렸습니다.'}[status]
  }
 }
 function list(){
@@ -147,12 +157,12 @@ function list(){
   if(filter&&filter!=='all'&&filter!==state)continue;
   if(!norm([m.event,m.type,m.stage,...m.teams.map(t=>t.name)].join(' ')).includes(q))continue;
   count++;
- const item=el('div','record'),info=el('div','info',m.teams.map(t=>t.name).join(' vs '));
+ const item=el('div','record'),info=el('div','info',m.teams.map(t=>t.name).join(m.status==='done'&&m.score?' '+m.score.join(' : ')+' ':' vs '));
   info.append(el('small','',m.event+' · '+m.stage+' · '+m.format));
   const actions=el('div','buttons');
   if(m.status!=='done'){
    if(state!=='live')actions.append(button('진행 중',()=>setStatus(m,'live')));
-   actions.append(button('종료',()=>setStatus(m,'done')))
+   actions.append(button('종료',()=>{openRecord(m);$('state').value='done';syncPicks?.();preview(true);$('scoreA').focus({preventScroll:true});$('feedback').textContent='스코어를 입력하고 저장하면 COMPLETE로 넘어갑니다.'}))
   }
   if(m.status)actions.append(button('되돌리기',()=>setStatus(m,'')));
   actions.append(button('수정',()=>openRecord(m)),button('복사',()=>openRecord(m,true)),button('삭제',async()=>{
@@ -167,6 +177,7 @@ function list(){
  if(!count)$('list').append(el('div','empty',rows.length?'조건에 맞는 경기가 없습니다.':'등록된 일정이 없습니다.'))
 }
 for(const id of ['type','region','sub'])$(id).addEventListener('input',()=>{syncFields();eventField.refresh();syncPicks?.();preview(true)});
+$('state').addEventListener('input',()=>{syncScore();preview(true)});
 $('editor').oninput=()=>{if(initialized){$('feedback').textContent='';$('error').textContent='';preview(true)}};
 $('editor').onsubmit=async e=>{
  e.preventDefault();if(pending)return $('error').textContent='로고 처리 후 다시 등록하세요.';
@@ -176,6 +187,10 @@ $('editor').onsubmit=async e=>{
  if(!Number.isFinite(m.start)||(!m.status&&m.start<=Date.now()&&before?.start!==m.start))return $('error').textContent='현재보다 늦은 한국 시간을 입력하거나 상태를 선택하세요.';
  if(m.status==='done')m.endedAt=before?.endedAt||(before?Date.now():Math.min(m.start,Date.now()));
  if(!m.event||!m.stage||m.teams.some(x=>!x.name))return $('error').textContent='대회명과 단계, 양 팀 이름을 모두 입력하세요.';
+ if(m.status==='done'){
+  const filled=[$('scoreA').value,$('scoreB').value].filter(v=>v!=='').length;
+  if(filled===1||(m.score&&!m.score.every(n=>Number.isInteger(n)&&n>=0&&n<=9)))return $('error').textContent='스코어는 양 팀 모두 0~9 사이의 숫자로 입력하세요.'
+ }
  const verb=editing?'수정':'등록';
  if(await commit([...rows.filter(x=>x.id!==editing),m])){
   edit();const rank=Upcoming.next(rows,Date.now()).indexOf(m);

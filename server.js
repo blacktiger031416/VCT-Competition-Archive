@@ -245,6 +245,7 @@ function validSchedule(rows) {
     str(m.id, 80) && Number.isSafeInteger(m.start) && m.start > 0 && m.start < 253402300800000 &&
     ["event", "type", "stage", "region", "format"].every(k => str(m[k], 80)) &&
     logo(m.eventLogo || "") &&
+    (m.score === undefined || (Array.isArray(m.score) && m.score.length === 2 && m.score.every(n => Number.isInteger(n) && n >= 0 && n <= 9))) &&
     ["", "live", "done"].includes(m.status || "") && (m.endedAt === undefined || Number.isSafeInteger(m.endedAt)) &&
     Array.isArray(m.teams) && m.teams.length === 2 && m.teams.every(t => t && str(t.name, 45) && logo(t.logo))
   ) && new Set(rows.map(m => m.id)).size === rows.length;

@@ -63,6 +63,8 @@ const Upcoming=(()=>{
     previous=matches;previous.key=key;timers=[];body.replaceChildren();
     if(!matches.length)body.append(el('div','empty',tab==='done'?'끝난 경기가 없습니다.':'예정된 경기가 없습니다.'));
     matches.forEach((m,i)=>{
+     const score=state(m,now)==='done'&&Array.isArray(m.score)?m.score:null;
+     const result=k=>score&&score[0]!==score[1]?(score[k]>score[1-k]?' is-win':' is-lose'):'';
      const card=el('article',(i?'match':'match hero')+' is-'+state(m,now)),meta=el('div','meta');
      card.style.setProperty('--r',colors[m.region]||colors.Event);
      const event=m.type==='기타'||m.type==='Event Match'||m.event.toLowerCase().includes(m.type.toLowerCase())?m.event:m.type+' · '+m.event;
@@ -70,11 +72,11 @@ const Upcoming=(()=>{
      title.append(el('b','',event),el('span','',m.stage));
      meta.append(title,el('i','',m.format));
      card.append(eventMark(m),meta);
-     const pair=m.teams.map(team=>{let row=el('div','team');row.append(crest(team.name,team.logo),el('span','',team.name));return row});
+     const pair=m.teams.map((team,k)=>{let row=el('div','team'+result(k));row.append(crest(team.name,team.logo),el('span','',team.name));if(score&&i)row.append(el('b','pts',score[k]));return row});
      const timer=el(i?'em':'span',i?'':'remain');timers.push(timer);
      if(!i){
       const versus=el('div','vs'),bottom=el('div','bottom');
-      versus.append(waves(),pair[0],el('div','versus','VS'),pair[1]);
+      versus.append(waves(),pair[0],el('div',score?'versus has-score':'versus',score?score[0]+' : '+score[1]:'VS'),pair[1]);
       const stamp=el('div','stamp');stamp.append(el('span','',date(m.start)),el('strong','',clock(m.start)));
       bottom.append(stamp,timer);
       card.append(versus,bottom)
