@@ -86,15 +86,26 @@ window.EventZoom = (function () {
       return { ...spot, place, box, shape };
     }
 
+    /* 긴 대회명은 3줄 안에, 그리고 '전체 지도' 버튼과 겹치지 않게 글자를 줄인다 */
+    function fitTitle() {
+      if (info.hidden) return;
+      const h2 = info.querySelector('h2'), back = $('.ez-back');
+      h2.style.fontSize = '';
+      let px = parseFloat(getComputedStyle(h2).fontSize);
+      const tooBig = () => h2.offsetHeight > px * .96 * 3.5 || h2.scrollWidth > h2.clientWidth + 1
+        || info.getBoundingClientRect().top < back.getBoundingClientRect().bottom + 12;
+      while (px > 26 && tooBig()) h2.style.fontSize = (px -= 2) + 'px';
+    }
+
     function setPhase(text) { status.hidden = !text; status.firstChild.textContent = text; }
 
-    function unlock() { ready = true; lock = t; scanStart = null; setPhase(''); info.hidden = false; enter.disabled = false; dirty = true; }
+    function unlock() { ready = true; lock = t; scanStart = null; setPhase(''); info.hidden = false; enter.disabled = false; dirty = true; fitTitle(); }
 
     function finish() {
       cam = flight.end; flight = null; dirty = true; ready = false;
       if (!chosen) return stop();
       if (still.matches) return unlock();
-      scanStart = performance.now(); setPhase('REGION SYNCHRONIZING'); info.hidden = false; enter.disabled = true;
+      scanStart = performance.now(); setPhase('REGION SYNCHRONIZING'); info.hidden = false; enter.disabled = true; fitTitle();
     }
 
     function fly(now) {
@@ -269,6 +280,7 @@ window.EventZoom = (function () {
       size();
       if (flight) { flight.end = chosen ? goal(chosen) : home(); finish(); }
       else cam = goal(chosen);
+      fitTitle();
     });
 
     return { open, close, reset() { ticket++; stop(); }, preload: () => loadWorld().catch(() => {}), isOpen: () => !!chosen };
