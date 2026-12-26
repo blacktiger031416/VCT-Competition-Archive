@@ -29,7 +29,8 @@ const Upcoming=(()=>{
  function eventMark(m){
   const n=el('span','event-mark');n.title=m.event;n.style.setProperty('--r',colors[m.region]||colors.Event);
   const fallback=()=>{n.innerHTML='<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="'+(Object.hasOwn(symbols,m.type)?symbols[m.type]:symbols.other)+'"/></svg>'};
-  if(m.eventLogo){const img=new Image();img.alt=m.event+' 로고';img.onerror=fallback;img.src=m.eventLogo;n.append(img)}else fallback();
+  const src=(m.type==='기타'?'':VCTLogos.logo(m))||m.eventLogo;
+  if(src){const img=new Image();img.alt=m.event+' 로고';img.onerror=fallback;img.src=src;n.append(img)}else fallback();
   return n
  }
  function waves(){
@@ -55,7 +56,7 @@ const Upcoming=(()=>{
     matches.forEach((m,i)=>{
      const card=el('article',i?'match':'match hero'),meta=el('div','meta');
      card.style.setProperty('--r',colors[m.region]||colors.Event);
-     const event=m.type==='기타'||m.event.toLowerCase().includes(m.type.toLowerCase())?m.event:m.type+' · '+m.event;
+     const event=m.type==='기타'||m.type==='Event Match'||m.event.toLowerCase().includes(m.type.toLowerCase())?m.event:m.type+' · '+m.event;
      const title=el('div','event-text');
      title.append(el('b','',event),el('span','',m.stage));
      meta.append(title,el('i','',m.format));

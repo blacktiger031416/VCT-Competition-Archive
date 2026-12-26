@@ -48,7 +48,8 @@ let initialized=false, pending=0;function eventLogoField(){
  name.required=true;name.maxLength=65;name.id='eventName';name.placeholder='예) Masters Seoul';name.setAttribute('list','events');name.setAttribute('aria-label','대회명');
  file.type='file';file.hidden=true;file.accept='image/png,image/jpeg,image/webp';
  let chosen,token=0,manual=false;
- const value=()=>chosen??eventLogos.get(norm(name.value))??'';
+ /* 기타만 직접 올리고, 나머지는 선택한 대회의 로고 */
+ const value=()=>$('type').value==='기타'?chosen??eventLogos.get(norm(name.value))??'':VCTLogos.logo(picked());
  const paint=()=>{root.firstChild.replaceWith(crest(name.value,value()));if(initialized)preview(true)};
  name.oninput=()=>{token++;if(!manual)chosen=undefined;paint()};
  const upload=button('대회 로고 ↑',()=>file.click()),remove=button('×',()=>{token++;manual=false;chosen='';paint()});remove.title='로고 제거';
@@ -59,7 +60,16 @@ let initialized=false, pending=0;function eventLogoField(){
   try{const data=await readLogo(f);if(seq!==token)return;manual=true;chosen=data;paint();$('error').textContent=''}
   catch{$('error').textContent='8MB 이하 PNG, JPG, WebP 파일을 선택하세요.'}finally{pending--}
  };
- return {get:()=>({name:name.value.trim(),logo:value()}),set(t){manual=false;token++;name.value=t?.name||'';chosen=t?.logo;paint()}}
+ let auto='';
+ function refresh(){
+  const custom=$('type').value==='기타',next=VCTLogos.eventName(picked());
+  if(!name.value||name.value===auto)name.value=next;
+  auto=next;
+  upload.hidden=remove.hidden=!custom;root.classList.toggle('auto',!custom);
+  $('logoHint').textContent=custom?'대회 로고를 직접 올릴 수 있습니다.':'로고는 선택한 대회에 맞춰 자동으로 들어갑니다.';
+  root.firstChild.replaceWith(crest(name.value,value()))
+ }
+ return {get:()=>({name:name.value.trim(),logo:value()}),refresh,set(t){manual=false;token++;name.value=t?.name||'';chosen=t?.logo;auto=VCTLogos.eventName(picked());refresh()}}
 }
 function teamField(letter){
  const root=el('div','side team-side');let team={name:'',logo:''};
@@ -74,10 +84,26 @@ function teamField(letter){
  root.append(crest('',''),pick,remove);$('sides').append(root);set(null);
  return {get:()=>({...team}),set}
 }
+const picked=()=>({type:$('type').value,region:$('region').value,sub:$('sub').value});
+const LEAGUES=['Pacific','EMEA','Americas','China'],FIXED={Masters:'Masters',Champions:'Champions','Event Match':'Event'};
+/* 대회 유형에 따라 고를 수 있는 지역과 세부 선택(Qualifier / Event Match)을 바꾼다 */
+function syncFields(){
+ const type=$('type').value,region=$('region'),was=region.value;
+ const list=FIXED[type]?[FIXED[type]]:type==='기타'?Object.keys(colors):LEAGUES;
+ region.replaceChildren(...list.map(r=>new Option(r,r)));
+ region.value=list.includes(was)?was:list[0];
+ $('regionField').hidden=!!FIXED[type];
+ const sub=$('sub'),old=sub.value;
+ const items=type==='Open Qualifier'?VCTLogos.qualifiers[region.value]:type==='Event Match'?VCTLogos.events:[];
+ sub.replaceChildren(...items.map(x=>new Option(x[1],x[0])));
+ if(items.some(x=>x[0]===old))sub.value=old;
+ $('subField').hidden=!items.length;
+ $('subLabel').textContent=type==='Event Match'?'Event Match 선택':region.value+' Qualifier 선택'
+}
 const eventField=eventLogoField(),sides=['A','B'].map(teamField);
 let draft=false;const syncPicks=globalThis.setupVctPickers?.({logos,eventLogos});
 function values(){
- return {start:Date.parse($('when').value+'+09:00'),teams:sides.map(s=>s.get()),event:eventField.get().name,eventLogo:eventField.get().logo,stage:$('stage').value.trim(),region:$('region').value,type:$('type').value,format:$('format').value}
+ return {start:Date.parse($('when').value+'+09:00'),teams:sides.map(s=>s.get()),event:eventField.get().name,eventLogo:eventField.get().logo,sub:$('sub').value,stage:$('stage').value.trim(),region:$('region').value,type:$('type').value,format:$('format').value}
 }
 function preview(mode){
  draft=mode;
@@ -92,7 +118,9 @@ function preview(mode){
 function edit(m,copy=false){
  initialized=false;editing=copy?null:m?.id??null;$('editor').reset();$('error').textContent='';$('feedback').textContent='';
  $('when').value=kst(copy?Math.max(m.start+7200000,Date.now()+3600000):m?.start??Math.ceil((Date.now()+1800000)/1800000)*1800000);
- for(const field of ['type','region','format','stage'])if(m)$(field).value=m[field];
+ if(m)$('type').value=m.type;
+ syncFields();
+ if(m){$('region').value=m.region;syncFields();if(m.sub)$('sub').value=m.sub;$('format').value=m.format;$('stage').value=m.stage}
  eventField.set(m?{name:m.event,logo:m.eventLogo}:null);sides.forEach((s,i)=>s.set(m?.teams[i]));
  $('mode').textContent=editing?'경기 수정':copy?'복사한 경기 추가':'경기 추가';
  $('save').textContent=editing?'수정 저장':'＋ 경기 등록';$('cancel').hidden=!editing;initialized=true;syncPicks?.();preview(!!m)
@@ -124,6 +152,7 @@ function list(){
  $('count').textContent=count+' / '+rows.length;
  if(!count)$('list').append(el('div','empty',rows.length?'조건에 맞는 경기가 없습니다.':'등록된 일정이 없습니다.'))
 }
+for(const id of ['type','region','sub'])$(id).addEventListener('input',()=>{syncFields();eventField.refresh();syncPicks?.();preview(true)});
 $('editor').oninput=()=>{if(initialized){$('feedback').textContent='';$('error').textContent='';preview(true)}};
 $('editor').onsubmit=async e=>{
  e.preventDefault();if(pending)return $('error').textContent='로고 처리 후 다시 등록하세요.';

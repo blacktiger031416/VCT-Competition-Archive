@@ -240,7 +240,7 @@ function requireAdmin(req, res, next) {
 function validSchedule(rows) {
   const str = (v, n) => typeof v === "string" && v.trim() && v.length <= n;
   const logo = v => typeof v === "string" && v.length < 180000 &&
-    (!v || /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(v) || /^\.\.\/assets\/teams\/[^"'<>\\]+\.(png|svg|webp|jpe?g)$/.test(v));
+    (!v || /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(v) || /^\.\.\/assets\/[^"'<>\\]+\.(png|svg|webp|jpe?g)$/.test(v));
   return Array.isArray(rows) && rows.length <= 500 && rows.every(m => m &&
     str(m.id, 80) && Number.isSafeInteger(m.start) && m.start > 0 && m.start < 253402300800000 &&
     ["event", "type", "stage", "region", "format"].every(k => str(m[k], 80)) &&
