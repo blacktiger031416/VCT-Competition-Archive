@@ -43,7 +43,7 @@ window.EventZoom = (function () {
     const ui = document.createElement('div'); ui.className = 'ez-ui'; ui.hidden = true;
     ui.innerHTML = '<button type="button" class="ez-back">← 전체 지도</button>'
       + '<div class="ez-status" role="status"><span></span><i><b></b></i></div>'
-      + '<section class="ez-info"><small></small><h2></h2><b class="ez-location"></b><span class="ez-coord"></span><button type="button" class="ez-enter">이벤트 보기 ↗</button></section>';
+      + '<section class="ez-info"><div class="ez-marks"><img class="ez-flag" alt=""><img class="ez-logo" alt=""></div><small></small><h2></h2><b class="ez-location"></b><span class="ez-coord"></span><button type="button" class="ez-enter">이벤트 보기 ↗</button></section>';
     section.append(canvas, radarSvg, ui);
     const $ = s => ui.querySelector(s), info = $('.ez-info'), status = $('.ez-status'), enter = $('.ez-enter');
     const ctx = canvas.getContext('2d'), bg = document.createElement('canvas'), g = bg.getContext('2d');
@@ -224,7 +224,7 @@ window.EventZoom = (function () {
       section.classList.remove('ez-on'); radarSvg.innerHTML = ''; ui.hidden = true;
     }
 
-    /* spot: {pin:[경도,위도], color, kicker, title, location, coord} */
+    /* spot: {pin:[경도,위도], color, kicker, title, location, coord, flag, logo} */
     async function open(place, spot) {
       const mine = ++ticket;
       await loadWorld();
@@ -236,6 +236,9 @@ window.EventZoom = (function () {
       radarG = radarSvg.firstChild;
       ui.hidden = false; info.hidden = true; enter.disabled = true;
       ui.style.setProperty('--c', spot.color);
+      for (const [sel, src] of [['.ez-flag', spot.flag], ['.ez-logo', spot.logo]]) {
+        const img = info.querySelector(sel); img.hidden = !src; if (src) img.src = src;
+      }
       info.querySelector('small').textContent = spot.kicker;
       info.querySelector('h2').textContent = spot.title;
       info.querySelector('.ez-location').textContent = spot.location;

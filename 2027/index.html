@@ -512,7 +512,7 @@ body{background:#090D13;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 .cn-slot-oq{animation:oqSlotIn .28s ease both}
 </style>
 <link rel="stylesheet" href="pinpoint.css?v=3">
-<link rel="stylesheet" href="event-zoom.css?v=2">
+<link rel="stylesheet" href="event-zoom.css?v=3">
 </head>
 <body>
 
@@ -588,7 +588,7 @@ body{background:#090D13;color:#fff;font-family:'Barlow',sans-serif;overflow:hidd
 <script src="rbhg-teams.js?v=1"></script>
 <script src="pinpoint.js?v=6"></script>
 <script src="event-zoom-data.js?v=1"></script>
-<script src="event-zoom.js?v=1"></script>
+<script src="event-zoom.js?v=2"></script>
 <script>
 const COLORS = {americas:'#FF8C00',emea:'#85E62C',pacific:'#00C8FF',cn:'#FF2244',masters:'#A855F7',champions:'#C5B174',event:'#FFFFFF'};
 const REGION_LABELS = {americas:'Americas',emea:'EMEA',pacific:'Pacific',cn:'China',masters:'Masters',champions:'Champions',event:'Event'};
@@ -924,6 +924,8 @@ const _zoom = EventZoom.create({
   paused: () => document.getElementById('modalOverlay').classList.contains('open'),
 });
 
+const HOST_FLAG = {'Brazil':'br','Germany':'de','Thailand':'th','China':'cn','South Korea':'kr','Japan':'jp','Mexico':'mx','Poland':'pl','Philippines':'ph','Turkey':'tr','Spain':'es','France':'fr','United States of America':'us'};
+
 function zoomTo(p, phaseKey) {
   if (_pinCtl) _pinCtl.deselect();
   const place = EventZoomData.place(p, phaseKey);
@@ -934,6 +936,9 @@ function zoomTo(p, phaseKey) {
   const coord = `${Math.abs(p.lat).toFixed(3)}°${p.lat < 0 ? 'S' : 'N'}   /   ${Math.abs(p.lng).toFixed(3)}°${p.lng < 0 ? 'W' : 'E'}`;
   _zoom.open(place, {
     pin: [p.lng, p.lat],
+    /* 국기: OQ 는 핀과 같은 국기, 그 외는 개최국. 로고: 권역 로고(이벤트는 대회 로고) */
+    flag: `../assets/flags/${oq ? PIN_FLAG[p.id] || '' : HOST_FLAG[place.countries[0]] || ''}.svg`.replace(/.*\/\.svg$/, ''),
+    logo: pinData(p, oq ? '' : phaseKey).icon,
     color: VCTPinpoint.palette[PIN_REGION[p.region]],
     kicker: `${PIN_REGION[p.region]}   /   ${oq ? phase : '2027'}`,
     title: oq || events ? p.name : p.region === 'masters' || p.region === 'champions' ? p.name : phase,
